@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useT } from '../../i18n/useT';
 import { useAppStore } from '../../store/useAppStore';
@@ -25,16 +25,37 @@ interface RepositoryCardActionsSettingsProps {
   moveUpLabel: (action: string) => string;
   moveDownLabel: (action: string) => string;
   visibilityLabel: (action: string) => string;
+  dragHandleLabel: (action: string) => string;
 }
 
 export const RepositoryCardActionsSettings: React.FC<RepositoryCardActionsSettingsProps> = ({
-  title, hint, resetLabel, moveUpLabel, moveDownLabel, visibilityLabel,
+  title, hint, resetLabel, moveUpLabel, moveDownLabel, visibilityLabel, dragHandleLabel,
 }) => {
   const t = useT('repositories');
   const { actions, setActions } = useAppStore(useShallow((state) => ({
     actions: state.repositoryCardActions,
     setActions: state.setRepositoryCardActions,
   })));
+  const [armedId, setArmedId] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [targetId, setTargetId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!armedId || dragId) return;
+    const disarm = () => setArmedId(null);
+    window.addEventListener('pointerup', disarm, true);
+    window.addEventListener('blur', disarm);
+    return () => {
+      window.removeEventListener('pointerup', disarm, true);
+      window.removeEventListener('blur', disarm);
+    };
+  }, [armedId, dragId]);
+
+  const resetDrag = () => {
+    setArmedId(null);
+    setDragId(null);
+    setTargetId(null);
+  };
 
   const move = (index: number, delta: -1 | 1) => {
     const reordered = [...actions];
@@ -52,7 +73,38 @@ export const RepositoryCardActionsSettings: React.FC<RepositoryCardActionsSettin
           {actions.map((item, index) => {
             const label = t(ACTION_LABEL_KEYS[item.id]);
             return (
-              <div key={item.id} className="flex items-center gap-2 rounded-md border border-border px-3 py-2">
+              <div key={item.id}
+                className={`flex items-center gap-2 rounded-md border border-border px-3 py-2 ${dragId === item.id ? 'opacity-50' : ''} ${targetId === item.id ? 'bg-muted' : ''}`}
+                draggable={armedId === item.id}
+                onDragStart={(event) => {
+                  if (armedId !== item.id) { event.preventDefault(); return; }
+                  event.dataTransfer.setData('text/plain', item.id);
+                  event.dataTransfer.effectAllowed = 'move';
+                  setDragId(item.id);
+                }}
+                onDragOver={(event) => {
+                  if (!dragId || dragId === item.id) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = 'move';
+                  setTargetId(item.id);
+                }}
+                onDragLeave={() => setTargetId(null)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const source = actions.findIndex((entry) => entry.id === dragId);
+                  resetDrag();
+                  if (source < 0 || source === index) return;
+                  const reordered = [...actions];
+                  const [moved] = reordered.splice(source, 1);
+                  reordered.splice(index, 0, moved);
+                  setActions(reordered);
+                }}
+                onDragEnd={resetDrag}>
+                <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0 cursor-grab"
+                  aria-label={dragHandleLabel(label)} title={dragHandleLabel(label)}
+                  onPointerDown={() => setArmedId(item.id)}>
+                  <GripVertical className="h-4 w-4" />
+                </Button>
                 <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
                 <Button type="button" variant="ghost" size="icon" className="h-7 w-7"
                   disabled={index === 0} aria-label={moveUpLabel(label)} onClick={() => move(index, -1)}>

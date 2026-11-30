@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -104,6 +104,29 @@ describe('ThemeSettingsCard', () => {
 
     await user.click(screen.getByRole('button', { name: '恢复默认按钮排列' }));
     expect(mocks.state.setRepositoryCardActions).toHaveBeenCalledWith(DEFAULT_REPOSITORY_CARD_ACTIONS);
+  });
+
+  it('reorders quick actions by dragging the handle', () => {
+    render(<ThemeSettingsCard t={t} />);
+    const handle = screen.getByRole('button', { name: '拖拽问答此仓库调整顺序' });
+    const source = handle.closest('div[draggable]') as HTMLElement;
+    const target = screen.getByRole('button', { name: '拖拽AI 分析调整顺序' }).closest('div[draggable]') as HTMLElement;
+    const dataTransfer = { setData: vi.fn(), effectAllowed: '', dropEffect: '' };
+
+    fireEvent.pointerDown(handle);
+    fireEvent.dragStart(source, { dataTransfer });
+    fireEvent.dragOver(target, { dataTransfer });
+    fireEvent.drop(target, { dataTransfer });
+    expect((mocks.state.repositoryCardActions as typeof DEFAULT_REPOSITORY_CARD_ACTIONS).map((item) => item.id).slice(0, 2)).toEqual(['ask', 'analyze']);
+  });
+
+  it('does not reorder when a drag starts without the handle', () => {
+    render(<ThemeSettingsCard t={t} />);
+    const source = screen.getByRole('button', { name: '拖拽问答此仓库调整顺序' }).closest('div[draggable]') as HTMLElement;
+    const target = screen.getByRole('button', { name: '拖拽AI 分析调整顺序' }).closest('div[draggable]') as HTMLElement;
+    fireEvent.dragStart(source, { dataTransfer: { setData: vi.fn() } });
+    fireEvent.drop(target);
+    expect(mocks.state.setRepositoryCardActions).not.toHaveBeenCalled();
   });
 
   it('switches display mode through the mode radio group', async () => {
