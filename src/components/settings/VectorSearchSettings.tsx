@@ -79,6 +79,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
   const [formIndexMode, setFormIndexMode] = useState<'description' | 'readme'>(vectorSearchConfig.indexMode || 'readme');
   const [formReadmeMaxChars, setFormReadmeMaxChars] = useState(vectorSearchConfig.readmeMaxChars || 6000);
   const [formReadmeMaxCharsInput, setFormReadmeMaxCharsInput] = useState(String(vectorSearchConfig.readmeMaxChars || 6000));
+  const [formBatchSize, setFormBatchSize] = useState(vectorSearchConfig.batchSize ?? 32);
+  const [formBatchSizeInput, setFormBatchSizeInput] = useState(String(vectorSearchConfig.batchSize ?? 32));
+  const [formEmbedConcurrency, setFormEmbedConcurrency] = useState(vectorSearchConfig.embedConcurrency ?? 1);
+  const [formEmbedConcurrencyInput, setFormEmbedConcurrencyInput] = useState(String(vectorSearchConfig.embedConcurrency ?? 1));
   const [formSearchThreshold, setFormSearchThreshold] = useState(vectorSearchConfig.searchThreshold ?? 0.35);
   const [formSearchTopK, setFormSearchTopK] = useState(vectorSearchConfig.searchTopK ?? 30);
   const [formSearchTopKInput, setFormSearchTopKInput] = useState(String(vectorSearchConfig.searchTopK ?? 30));
@@ -119,11 +123,12 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
       workerUrl: formWorkerUrl, authToken: formAuthToken, embeddingConfigId: activeEmbeddingConfig || '',
       indexMode: formIndexMode, readmeMaxChars: formReadmeMaxChars, searchThreshold: formSearchThreshold,
       searchTopK: formSearchTopK, enableHyDE: formEnableHyDE, enableReranking: formEnableReranking,
+      batchSize: formBatchSize, embedConcurrency: formEmbedConcurrency,
     });
     setWorkerSaved(true);
     setTimeout(() => setWorkerSaved(false), 2000);
   };
-  const draft = () => ({ apiType: formApiType, baseUrl: formBaseUrl, apiKey: formApiKey, model: formModel, dimensions: formDimensions, workerUrl: formWorkerUrl, authToken: formAuthToken, indexMode: formIndexMode, readmeMaxChars: formReadmeMaxChars });
+  const draft = () => ({ apiType: formApiType, baseUrl: formBaseUrl, apiKey: formApiKey, model: formModel, dimensions: formDimensions, workerUrl: formWorkerUrl, authToken: formAuthToken, indexMode: formIndexMode, readmeMaxChars: formReadmeMaxChars, batchSize: formBatchSize, embedConcurrency: formEmbedConcurrency });
   const handleTestEmbedding = () => testEmbedding(draft());
   const handleTestWorker = () => testWorker({ workerUrl: formWorkerUrl, authToken: formAuthToken });
   const handleRebuildIndex = () => rebuildIndex(draft());
@@ -630,6 +635,52 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             </p>
           </div>
         )}
+
+        {/* 索引批次参数：限流环境下调小批次与并发 */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor="embedding-batch-size" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+              {t('vectorSearchSettings.embedding-batch-size')}
+            </label>
+            <NumberInput
+              id="embedding-batch-size"
+              min={1}
+              max={128}
+              draftValue={formBatchSizeInput}
+              onDraftChange={setFormBatchSizeInput}
+              onDraftCommit={(parsed) => {
+                const batchSize = parsed !== null && parsed > 0 ? Math.min(parsed, 128) : 32;
+                setFormBatchSize(batchSize);
+                setFormBatchSizeInput(String(batchSize));
+              }}
+              className="w-full text-sm"
+            />
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+              {t('vectorSearchSettings.embedding-batch-size-hint')}
+            </p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="embedding-concurrency" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+              {t('vectorSearchSettings.embedding-concurrency')}
+            </label>
+            <NumberInput
+              id="embedding-concurrency"
+              min={1}
+              max={8}
+              draftValue={formEmbedConcurrencyInput}
+              onDraftChange={setFormEmbedConcurrencyInput}
+              onDraftCommit={(parsed) => {
+                const concurrency = parsed !== null && parsed > 0 ? Math.min(parsed, 8) : 1;
+                setFormEmbedConcurrency(concurrency);
+                setFormEmbedConcurrencyInput(String(concurrency));
+              }}
+              className="w-full text-sm"
+            />
+            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+              {t('vectorSearchSettings.embedding-concurrency-hint')}
+            </p>
+          </div>
+        </div>
 
         {/* 保存索引配置 */}
         <Button
