@@ -43,12 +43,6 @@ const REPOSITORY_FIELD_SET: ReadonlySet<string> = new Set(REPOSITORY_FIELDS);
 const REPOSITORY_OWNER_FIELDS = ['login', 'avatar_url'] as const;
 const REPOSITORY_OWNER_FIELD_SET: ReadonlySet<string> = new Set(REPOSITORY_OWNER_FIELDS);
 const REPOSITORY_WRITE_BATCH = 40;
-const SECRET_FIELDS_BY_COLLECTION: Record<string, readonly string[]> = {
-  'configs/ai': ['apiKey', 'apiKeySecret'],
-  'configs/embedding': ['apiKey', 'apiKeySecret'],
-  'configs/webdav': ['password'],
-};
-
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
@@ -59,30 +53,6 @@ function pickFields(source: Record<string, unknown>, fields: ReadonlySet<string>
     if (fields.has(field)) picked[field] = value;
   }
   return picked;
-}
-
-/**
- * Strip stored credentials from a read response. The client keeps its own copy
- * of each secret and re-sends it on write, so serving them back only widens the
- * blast radius of a leaked URL. A boolean status is enough for the UI.
- */
-function redactConfigSecrets(config: unknown, secretFields: readonly string[]): unknown {
-  const record = asRecord(config);
-  if (!record) return config;
-  const copy: Record<string, unknown> = { ...record };
-  for (const field of secretFields) {
-    const present = typeof copy[field] === 'string' && (copy[field] as string).length > 0;
-    delete copy[field];
-    if (present) copy[field === 'password' ? 'hasPassword' : 'hasApiKey'] = true;
-  }
-  return copy;
-}
-
-function redactSecrets(collection: string, value: unknown): unknown {
-  const secretFields = SECRET_FIELDS_BY_COLLECTION[collection];
-  if (!secretFields) return value;
-  if (Array.isArray(value)) return value.map((config) => redactConfigSecrets(config, secretFields));
-  return redactConfigSecrets(value, secretFields);
 }
 
 /**
@@ -310,9 +280,11 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
       return json({ error: 'u must be an absolute https URL on an allowed host' }, 400);
     }
     // Avatars only: `github.com` used to be accepted wholesale, which turned the
-    // route into an open proxy for archives and release binaries.
-    const uploadsPath = target.hostname === 'github.com' && /^\/u\/\d+(\/|$)/.test(target.pathname);
-    if (target.protocol !== 'https:' || !(AVATAR_HOSTS.has(target.hostname) || uploadsPath)) {
+    // route into an open proxy for archives and release binaries. Keep the two
+    // avatar shapes the app generates: `/u/<id>` uploads and `/<login>.png`.
+    const githubAvatarPath = target.hostname === 'github.com'
+      && /^\/(?:u\/\d+|[A-Za-z0-9][A-Za-z0-9-]*\.png)(?:\/|$)/.test(target.pathname);
+    if (target.protocol !== 'https:' || !(AVATAR_HOSTS.has(target.hostname) || githubAvatarPath)) {
       return json({ error: 'u must be an absolute https URL on an allowed host' }, 400);
     }
     const declaredLength = Number(target.searchParams.get('size') || 0);
@@ -466,7 +438,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
       return json({ error: error instanceof Error ? error.message : String(error), code: 'VECTOR_CLEANUP_FAILED' }, 503);
     }
   }
-  if (path === 'configs/ai' && request.method === 'GET') return json(redactSecrets('configs/ai', await getAIConfigs(env)));
+  if (path === 'configs/ai' && request.method === 'GET') return json(await getAIConfigs(env));
   if (path === 'configs/ai/bulk' && request.method === 'PUT') {
     const body = await request.json() as { configs?: AIConfig[] };
     if (!Array.isArray(body.configs)) return json({ error: 'configs array required' }, 400);
@@ -521,7 +493,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   const collection = path.match(/^(releases|configs\/(?:webdav|embedding))(?:\/bulk)?$/)?.[1];
   if (collection && request.method === 'GET') {
     const value = await readState(env, collection, []);
-    if (collection !== 'releases') return json(redactSecrets(collection, value));
+    if (collection !== 'releases') return json(value);
     // Releases are one of the largest payloads; answer conditional GETs with
     // 304 so an unchanged client revalidates without re-downloading them.
     const payload = value;

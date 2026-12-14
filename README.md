@@ -81,4 +81,4 @@ npx tsc -p tsconfig.json --noEmit
 
 ## Security
 
-Never commit tokens, API keys, `.env` files, D1 data, or generated deployment state. Use Wrangler Secrets for `GITHUB_TOKEN` and `API_SECRET`, and keep `--keep-vars` on every deployment. Stored AI, embedding, and WebDAV credentials are never returned by `GET /api/configs/*`; responses only report `hasApiKey` / `hasPassword`.
+Never commit tokens, API keys, `.env` files, D1 data, or generated deployment state. Use Wrangler Secrets for `GITHUB_TOKEN` and `API_SECRET`, and keep `--keep-vars` on every deployment. Set `API_SECRET` on any deployment whose URL is not private: `GET /api/configs/*` returns the stored AI keys and WebDAV passwords, because the browser needs them for its direct-call paths.

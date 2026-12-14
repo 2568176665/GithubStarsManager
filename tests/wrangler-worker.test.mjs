@@ -354,12 +354,7 @@ test('Worker runs all configured features in the Wrangler local environment', as
       body: jsonBody({ configs: [aiConfig] }),
     });
     assert.deepEqual(aiBulk.body, { synced: 1, skipped: 0, errors: [] });
-    const readAIConfigs = (await request(baseUrl, '/api/configs/ai')).body;
-    assert.equal(readAIConfigs.length, 1);
-    assert.equal(readAIConfigs[0].id, 'ai-1');
-    // Stored credentials are never echoed back; the client keeps its own copy.
-    assert.equal('apiKey' in readAIConfigs[0], false);
-    assert.equal(readAIConfigs[0].hasApiKey, true);
+    assert.deepEqual((await request(baseUrl, '/api/configs/ai')).body, [aiConfig]);
     const aiProxy = await request(baseUrl, '/api/proxy/ai', {
       method: 'POST',
       body: jsonBody({ configId: 'ai-1', body: { messages: [{ role: 'user', content: 'hello' }] } }),

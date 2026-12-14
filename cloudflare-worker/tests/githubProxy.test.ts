@@ -92,10 +92,9 @@ describe('Cloudflare Worker GitHub proxy', () => {
       env
     );
     expect(readResponse.status).toBe(200);
-    // Stored credentials are redacted on read; a status flag is all the UI needs.
-    const configWithoutSecret: Record<string, unknown> = { ...config };
-    delete configWithoutSecret.apiKey;
-    expect(await readResponse.json()).toEqual([{ ...configWithoutSecret, hasApiKey: true }]);
+    // The client protocol treats a missing apiKey as a decrypt failure, so the
+    // read has to answer with the stored config unchanged.
+    expect(await readResponse.json()).toEqual([config]);
   });
 
   it('proxies AI requests using the persisted D1 config', async () => {
@@ -144,6 +143,30 @@ describe('Cloudflare Worker GitHub proxy', () => {
         body: JSON.stringify({ messages: [{ role: 'user', content: 'hello' }], model: 'd1-model' }),
       })
     );
+  });
+
+  it('proxies GitHub avatars but refuses other github.com paths', async () => {
+    const upstreamFetch = vi.fn().mockResolvedValue(
+      new Response(new Uint8Array([1, 2, 3]), {
+        status: 200,
+        headers: { 'Content-Type': 'image/png', 'Content-Length': '3' },
+      })
+    );
+    vi.stubGlobal('fetch', upstreamFetch);
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
+    const avatar = (target: string) => worker.fetch(
+      new Request(`https://gsm.example/api/avatar?u=${encodeURIComponent(target)}`),
+      env,
+    );
+
+    expect((await avatar('https://github.com/RinDig.png')).status).toBe(200);
+    expect((await avatar('https://avatars.githubusercontent.com/u/7?v=4')).status).toBe(200);
+    expect((await avatar('https://github.com/u/39087231')).status).toBe(200);
+
+    // Release archives and other repositories paths must not become a proxy.
+    expect((await avatar('https://github.com/owner/repo/releases/download/v1/a.zip')).status).toBe(400);
+    expect((await avatar('https://evil.example/RinDig.png')).status).toBe(400);
+    expect(upstreamFetch).toHaveBeenCalledTimes(3);
   });
 
   it('persists the complete settings snapshot in D1 without the GitHub token', async () => {

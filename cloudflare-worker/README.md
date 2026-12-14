@@ -85,6 +85,6 @@ npx wrangler secret put API_SECRET
 
 配置 `API_SECRET` 后，它必须与前端「设置 → 后端」里填写的 API 密钥一致，否则同步与搜索请求返回 401。另一个可选的 `ALLOWED_ORIGIN` 变量（逗号分隔）把 CORS 限定到指定来源。
 
-存储的 AI、Embedding、WebDAV 凭据不会经 `GET /api/configs/*` 回传，响应里只有 `hasApiKey` / `hasPassword`。
+`GET /api/configs/*` 会原样返回 D1 里保存的 AI apiKey、WebDAV password，因为前端直连路径要用它们；不想让别人拿到就别把 Worker 地址当公开服务，配置 `API_SECRET` 收紧访问。
 
 部署 Worker 时始终保留 `--keep-vars`，避免部署配置覆盖线上已有变量。
