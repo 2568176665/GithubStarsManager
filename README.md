@@ -79,6 +79,8 @@ cd cloudflare-worker
 npx tsc -p tsconfig.json --noEmit
 ```
 
+`npm run test:smoke` checks a deployed Worker end to end: every SPA route, the bundled assets, each `/api` read route, FTS search, avatars, and the optional write round trip (`npm run test:smoke -- --write`). Point it elsewhere with `SMOKE_BASE_URL` and pass `SMOKE_API_SECRET` when the target has that secret set.
+
 ## Security
 
 Never commit tokens, API keys, `.env` files, D1 data, or generated deployment state. Use Wrangler Secrets for `GITHUB_TOKEN` and `API_SECRET`, and keep `--keep-vars` on every deployment. Set `API_SECRET` on any deployment whose URL is not private: `GET /api/configs/*` returns the stored AI keys and WebDAV passwords, because the browser needs them for its direct-call paths.

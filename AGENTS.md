@@ -19,6 +19,7 @@ Run `npm ci` at the repository root first; run `npm ci` in `cloudflare-worker/` 
 - `npm run lint`, `npm run typecheck`, and `npm run check:boundaries` run ESLint, TypeScript, and layering checks.
 - `npm run test:run` runs frontend Vitest tests; `npm run test` starts watch mode and `npm run test:coverage` writes reports.
 - `npm run test:wrangler` runs Worker integration tests.
+- `npm run test:smoke` 冒烟已部署的 Worker：全部 SPA 路由、静态资源、各 `/api` 读接口、FTS 搜索、头像与可选写回环（`-- --write`）。目标用 `SMOKE_BASE_URL` 覆盖，配了 `API_SECRET` 时传 `SMOKE_API_SECRET`。
 - `cd cloudflare-worker && npm run dev` runs the Worker locally.
 - `cd cloudflare-worker && npx tsc -p tsconfig.json --noEmit` type-checks Worker code.
 - `npm run deploy` builds `dist/` and deploys the Worker with its Assets and D1 binding.
