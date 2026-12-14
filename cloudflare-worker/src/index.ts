@@ -279,20 +279,15 @@ function requestSecret(request: Request): string {
 }
 
 /**
- * Gate every /api route behind the Worker secret.
+ * Optional shared-secret gate for every /api route.
  *
- * Without a configured secret the whole API stays closed (503) instead of
- * silently serving the owner's stars, AI keys and GitHub token to anyone who
- * knows the URL.
+ * A private Worker URL is the only thing protecting the owner's stars, AI keys
+ * and GitHub token, so setting API_SECRET is recommended; leaving it unset
+ * keeps the historical no-auth behavior instead of locking the app out.
  */
 function authorizeApiRequest(request: Request, env: Env, url: URL): Response | null {
   const expected = (env.API_SECRET || '').trim();
-  if (!expected) {
-    return json({
-      error: 'Worker API secret is not configured. Set the API_SECRET secret and enter it in Settings.',
-      code: 'API_SECRET_NOT_CONFIGURED',
-    }, 503);
-  }
+  if (!expected) return null;
   if (!secretEquals(requestSecret(request), expected)) {
     return json({ error: 'Unauthorized', code: 'UNAUTHORIZED' }, 401);
   }

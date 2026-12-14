@@ -238,16 +238,19 @@ describe('worker API authentication', () => {
     expect(response.status).toBe(401);
   });
 
-  it('stays closed when no secret is configured', async () => {
+  it('serves requests when no secret is configured', async () => {
     const mock = createD1Mock();
+    await put(mock, { repositories: [REPOSITORY_ROW] });
     const response = await worker.fetch(
-      new Request('https://gsm.example/api/configs/ai', { headers: authHeaders() }),
+      new Request('https://gsm.example/api/repositories'),
       env(mock, null),
       ctx,
     );
 
-    expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ code: 'API_SECRET_NOT_CONFIGURED' });
+    // The secret is opt-in: an unconfigured Worker must keep working exactly
+    // like before the gate existed.
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ total: 1 });
   });
 
   it('keeps health and avatar public', async () => {

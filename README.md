@@ -23,7 +23,7 @@ A browser-first app for organizing, rediscovering, and following GitHub starred 
 - `src/` — Vite + React browser app and its local cache.
 - `cloudflare-worker/` — Worker SPA entry point, `/api/*` routes, Wrangler config, and D1 migrations.
 - `GITHUB_TOKEN` — Worker Secret used for the managed GitHub session and GitHub API proxy.
-- `API_SECRET` — Worker Secret that every `/api/*` route requires, except `/api/health` and `/api/avatar`. The browser sends it as `Authorization: Bearer <secret>` using the value entered in Settings → Backend.
+- `API_SECRET` — optional Worker Secret. When set, every `/api/*` route except `/api/health` and `/api/avatar` requires it; the browser sends `Authorization: Bearer <secret>` using the value entered in Settings → Backend. When unset, the API stays open as before.
 - `ALLOWED_ORIGIN` — optional Worker variable limiting CORS to one or more comma-separated origins.
 - D1 — synchronized repositories, Releases, settings, and service configuration.
 
@@ -48,14 +48,15 @@ npm run dev
 
 ## Deploy to Cloudflare
 
-Configure the D1 database in `cloudflare-worker/wrangler.toml` and set the Worker Secrets when setting up a new environment. `API_SECRET` is required: without it the Worker answers `503 API_SECRET_NOT_CONFIGURED` to every data route, including Settings → Backend, so create it before the first deploy and paste the same value there. Apply D1 migrations only when there are unapplied schema changes:
+Configure the D1 database in `cloudflare-worker/wrangler.toml` and set `GITHUB_TOKEN` as a Worker Secret when setting up a new environment. Apply D1 migrations only when there are unapplied schema changes:
 
 ```bash
 cd cloudflare-worker
 npx wrangler d1 migrations apply github-stars-manager --remote
 npx wrangler secret put GITHUB_TOKEN
-npx wrangler secret put API_SECRET
 ```
+
+The Worker URL is the only thing standing between your data and the public internet. To close it, set `API_SECRET` as a Worker Secret and enter the same value in Settings → Backend; from then on every `/api/*` call must carry it as `Authorization: Bearer <secret>`.
 
 Deploy from the repository root:
 

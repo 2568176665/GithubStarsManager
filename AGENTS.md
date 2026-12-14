@@ -29,7 +29,7 @@ Run `npm ci` at the repository root first; run `npm ci` in `cloudflare-worker/` 
 
 `GITHUB_TOKEN` 必须使用 `npx wrangler secret put GITHUB_TOKEN` 配置为 Worker Secret。不要把线上 Secret 写入仓库。
 
-`API_SECRET` 同样走 `wrangler secret put`，且必须与前端「设置 → 后端」填写的密钥一致：`/api/*` 除 `/api/health`、`/api/avatar` 外都校验它，未配置时返回 503。新增 `/api` 路由时接入同一校验，不要把凭据（apiKey/password/token）回传到 GET 响应里。
+`API_SECRET` 是可选的访问密钥，同样走 `wrangler secret put`；配置后 `/api/*` 除 `/api/health`、`/api/avatar` 外都校验它，且必须与前端「设置 → 后端」填写的密钥一致，未配置时保持无鉴权放行。新增 `/api` 路由要接入同一校验，不要把凭据（apiKey/password/token）回传到 GET 响应里。
 
 ### 上游同步
 
