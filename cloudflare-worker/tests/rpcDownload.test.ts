@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 
+const TEST_SECRET = 'test-secret';
+const authHeaders = (extra: Record<string, string> = {}) => ({ Authorization: `Bearer ${TEST_SECRET}`, ...extra });
+
 const createD1Mock = (initial?: unknown) => {
   let value: string | null = initial === undefined ? null : JSON.stringify(initial);
 
@@ -19,7 +22,7 @@ const createD1Mock = (initial?: unknown) => {
 
 const request = (path: string, method: string, body: unknown) => new Request(`https://gsm.example/api/${path}`, {
   method,
-  headers: { 'Content-Type': 'application/json' },
+  headers: authHeaders({ 'Content-Type': 'application/json' }),
   body: JSON.stringify(body),
 });
 
@@ -31,7 +34,7 @@ describe('Worker RPC download validation', () => {
   });
 
   it('returns stable codes for RPC settings validation failures', async () => {
-    const env = { DB: createD1Mock() } as never;
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
 
     const missingHost = await worker.fetch(request('settings/rpc-download', 'PUT', { enabled: true, port: 6800 }), env);
     expect(missingHost.status).toBe(400);
@@ -52,7 +55,7 @@ describe('Worker RPC download validation', () => {
   });
 
   it('returns stable codes for RPC connection test validation failures', async () => {
-    const env = {} as never;
+    const env = { API_SECRET: TEST_SECRET } as never;
 
     const missingHost = await worker.fetch(request('settings/rpc-download/test', 'POST', { port: 6800 }), env);
     expect(missingHost.status).toBe(400);
@@ -64,7 +67,7 @@ describe('Worker RPC download validation', () => {
   });
 
   it('returns stable codes for disabled and incomplete RPC downloads', async () => {
-    const env = { DB: createD1Mock() } as never;
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
 
     const disabled = await worker.fetch(request('download/rpc', 'POST', { url: 'https://example.com/file.zip' }), env);
     expect(disabled.status).toBe(400);
@@ -77,19 +80,19 @@ describe('Worker RPC download validation', () => {
   });
 
   it('returns host and port validation codes for persisted RPC download settings', async () => {
-    const missingHostEnv = { DB: createD1Mock({ enabled: true, host: '', port: 6800 }) } as never;
+    const missingHostEnv = { DB: createD1Mock({ enabled: true, host: '', port: 6800 }), API_SECRET: TEST_SECRET } as never;
     const missingHost = await worker.fetch(request('download/rpc', 'POST', { url: 'https://example.com/file.zip' }), missingHostEnv);
     expect(missingHost.status).toBe(400);
     expect(await responseBody(missingHost)).toMatchObject({ code: 'RPC_HOST_REQUIRED' });
 
-    const invalidPortEnv = { DB: createD1Mock({ enabled: true, host: 'aria2', port: 65536 }) } as never;
+    const invalidPortEnv = { DB: createD1Mock({ enabled: true, host: 'aria2', port: 65536 }), API_SECRET: TEST_SECRET } as never;
     const invalidPort = await worker.fetch(request('download/rpc', 'POST', { url: 'https://example.com/file.zip' }), invalidPortEnv);
     expect(invalidPort.status).toBe(400);
     expect(await responseBody(invalidPort)).toMatchObject({ code: 'RPC_PORT_INVALID' });
   });
 
   it('proxies a valid download to aria2', async () => {
-    const env = { DB: createD1Mock() } as never;
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
     await worker.fetch(request('settings/rpc-download', 'PUT', { enabled: true, host: 'aria2.example', port: '6800', secret: 'secret' }), env);
     const upstreamFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ result: 'gid-1' }), { status: 200 }));
     vi.stubGlobal('fetch', upstreamFetch);
@@ -112,7 +115,7 @@ describe('Worker RPC download validation', () => {
   });
 
   it('returns 502 when aria2 returns an upstream HTTP error', async () => {
-    const env = { DB: createD1Mock() } as never;
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
     await worker.fetch(request('settings/rpc-download', 'PUT', { enabled: true, host: 'aria2.example', port: 6800 }), env);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('bad gateway', { status: 503 })));
 

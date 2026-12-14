@@ -1,3 +1,5 @@
+import { normalizeLicense } from '../../src/utils/licenseFilter';
+
 const MAX_README_CHARS = 12_000;
 const SEARCH_PROJECTION_VERSION = 1;
 const DEFAULT_LIMIT = 30;
@@ -51,6 +53,7 @@ interface SearchDocument {
   updated_at: string | null;
   pushed_at: string | null;
   starred_at: string | null;
+  source_hash?: string;
   bm25_score?: number;
 }
 
@@ -70,7 +73,6 @@ const SEARCH_FIELDS = [
 ] as const;
 
 const STRONG_FIELDS = new Set(['full_name', 'name', 'topics', 'tags']);
-const NO_LICENSE_SENTINEL = '__NO_LICENSE__';
 const FIELD_WEIGHTS: Record<string, number> = {
   full_name: 12,
   name: 10,
@@ -102,19 +104,6 @@ function values(value: unknown): string[] {
 
 function joinValues(value: unknown): string {
   return values(value).join('\n');
-}
-
-function normalizeLicense(value: unknown): string {
-  let resolved = '';
-  if (typeof value === 'string') resolved = value.trim();
-  else if (isRecord(value)) {
-    const spdx = text(value.spdx_id);
-    const key = text(value.key);
-    resolved = spdx || key;
-  }
-  return !resolved || ['noassertion', 'other', 'none', 'no-license'].includes(resolved.toLocaleLowerCase())
-    ? NO_LICENSE_SENTINEL
-    : resolved;
 }
 
 function integer(value: unknown, fallback: number): number {
@@ -197,6 +186,7 @@ function documentParams(document: SearchDocument): unknown[] {
     document.pushed_at,
     document.starred_at,
     Date.now(),
+    document.source_hash ?? '',
   ];
 }
 
@@ -219,18 +209,26 @@ function ftsParams(document: SearchDocument): unknown[] {
 }
 
 async function storedRepositories(env: Env): Promise<JsonRecord[]> {
-  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind('repositories').first<{ value: string }>();
-  if (!row) return [];
-  try {
-    const parsed = JSON.parse(row.value);
-    return Array.isArray(parsed) ? parsed.filter(isRecord) : [];
-  } catch {
-    return [];
+  const result = await env.DB.prepare('SELECT payload FROM repositories ORDER BY id').all<{ payload: string }>();
+  const repositories: JsonRecord[] = [];
+  for (const row of result.results ?? []) {
+    try {
+      const parsed = JSON.parse(row.payload);
+      if (isRecord(parsed)) repositories.push(parsed);
+    } catch {
+      // Skip an unreadable row instead of failing the whole projection.
+    }
   }
+  return repositories;
 }
 
 async function projectionCount(env: Env): Promise<number> {
   const row = await env.DB.prepare('SELECT COUNT(*) AS count FROM repository_search_documents').first<{ count: number }>();
+  return Number(row?.count ?? 0);
+}
+
+async function storedRepositoryCount(env: Env): Promise<number> {
+  const row = await env.DB.prepare('SELECT COUNT(*) AS count FROM repositories').first<{ count: number }>();
   return Number(row?.count ?? 0);
 }
 
@@ -250,42 +248,108 @@ async function readProjectionMeta<T>(env: Env, key: string, fallback: T): Promis
   }
 }
 
-export async function refreshSearchProjection(env: Env, repositories: unknown[]): Promise<void> {
-  const existingReadmes = await env.DB.prepare(
-    'SELECT repository_id, readme FROM repository_search_documents WHERE readme <> \'\'',
-  ).all<{ repository_id: number; readme: string }>();
-  const readmeById = new Map(existingReadmes.results.map((row) => [row.repository_id, row.readme]));
-  const documents = repositories
-    .filter(isRecord)
-    .map((repository) => repositoryToDocument(repository, readmeById.get(Number(repository.id)) || ''))
-    .filter((document): document is SearchDocument => document !== null);
-
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM repository_search_fts'),
-    env.DB.prepare('DELETE FROM repository_search_documents'),
+/**
+ * Cheap 32-bit digest over the indexed fields. Used to skip documents whose
+ * payload did not change, so one edited repository no longer rewrites the whole
+ * projection. The readme lives outside the payload and is hashed separately by
+ * being excluded here.
+ */
+function documentHash(document: SearchDocument): string {
+  const payload = JSON.stringify([
+    document.repository_id, document.full_name, document.name, document.description,
+    document.topics, document.tags, document.ai_summary, document.custom_description,
+    document.language, document.ai_platforms, document.custom_category, document.license,
+    document.stargazers_count, document.subscribed_to_releases, document.analyzed_at,
+    document.analysis_failed, document.category_locked, document.last_edited,
+    document.updated_at, document.pushed_at, document.starred_at,
   ]);
-
-  // Keep each D1 batch below the platform statement limit: one document uses
-  // two statements (the projection row and its FTS row).
-  for (let index = 0; index < documents.length; index += 40) {
-    const batch = documents.slice(index, index + 40).flatMap((document) => [
-      env.DB.prepare(
-        `INSERT INTO repository_search_documents (
-          repository_id, full_name, name, description, topics, tags, ai_summary,
-          custom_description, language, ai_platforms, custom_category, license, readme,
-          stargazers_count, subscribed_to_releases, analyzed_at, analysis_failed,
-          category_locked, last_edited, updated_at, pushed_at, starred_at, indexed_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(...documentParams(document)),
-      env.DB.prepare(
-        `INSERT INTO repository_search_fts (
-          repository_id, full_name, name, topics, tags, description, ai_summary,
-          custom_description, language, ai_platforms, custom_category, license, readme
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(...ftsParams(document)),
-    ]);
-    await env.DB.batch(batch);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < payload.length; index++) {
+    hash ^= payload.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
   }
+  return `${payload.length.toString(36)}:${hash.toString(36)}`;
+}
+
+/**
+ * Refresh the search projection for the repositories that were just stored.
+ * Only documents whose digest changed are rewritten; ids that disappeared (or
+ * were passed in `removedIds`) are dropped. Statements stay well under the D1
+ * per-batch and per-statement limits.
+ */
+export async function refreshSearchProjection(
+  env: Env,
+  repositories: unknown[],
+  removedIds: number[] = [],
+): Promise<void> {
+  const existingRows = await env.DB.prepare(
+    'SELECT repository_id, source_hash, readme FROM repository_search_documents',
+  ).all<{ repository_id: number; source_hash: string; readme: string }>();
+  const existing = new Map<number, { hash: string; readme: string }>();
+  for (const row of existingRows.results ?? []) {
+    existing.set(Number(row.repository_id), { hash: row.source_hash ?? '', readme: row.readme ?? '' });
+  }
+
+  const kept = new Set<number>();
+  const changed: SearchDocument[] = [];
+  for (const repository of repositories) {
+    if (!isRecord(repository)) continue;
+    const repositoryId = Number(repository.id);
+    if (!Number.isSafeInteger(repositoryId)) continue;
+    kept.add(repositoryId);
+    const previous = existing.get(repositoryId);
+    const document = repositoryToDocument(repository, previous?.readme ?? '');
+    if (!document) continue;
+    const hash = documentHash(document);
+    if (previous && previous.hash === hash) continue;
+    document.source_hash = hash;
+    changed.push(document);
+  }
+
+  const removed = new Set<number>(removedIds.filter((id) => Number.isSafeInteger(id)));
+  for (const repositoryId of existing.keys()) {
+    if (!kept.has(repositoryId)) removed.add(repositoryId);
+  }
+
+  const statements: D1PreparedStatement[] = [];
+  const flush = async (): Promise<void> => {
+    if (statements.length === 0) return;
+    await env.DB.batch(statements.splice(0, statements.length));
+  };
+
+  for (const repositoryId of removed) {
+    statements.push(
+      env.DB.prepare('DELETE FROM repository_search_fts WHERE CAST(repository_id AS INTEGER) = ?').bind(repositoryId),
+      env.DB.prepare('DELETE FROM repository_search_documents WHERE repository_id = ?').bind(repositoryId),
+    );
+    if (statements.length >= 60) await flush();
+  }
+
+  // Two statements per document; 25 documents keep a batch near 50 statements.
+  for (let index = 0; index < changed.length; index += 25) {
+    const slice = changed.slice(index, index + 25);
+    for (const document of slice) {
+      statements.push(
+        env.DB.prepare('DELETE FROM repository_search_fts WHERE CAST(repository_id AS INTEGER) = ?').bind(document.repository_id),
+        env.DB.prepare(
+          `INSERT OR REPLACE INTO repository_search_documents (
+            repository_id, full_name, name, description, topics, tags, ai_summary,
+            custom_description, language, ai_platforms, custom_category, license, readme,
+            stargazers_count, subscribed_to_releases, analyzed_at, analysis_failed,
+            category_locked, last_edited, updated_at, pushed_at, starred_at, indexed_at, source_hash
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).bind(...documentParams(document)),
+        env.DB.prepare(
+          `INSERT INTO repository_search_fts (
+            repository_id, full_name, name, topics, tags, description, ai_summary,
+            custom_description, language, ai_platforms, custom_category, license, readme
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).bind(...ftsParams(document)),
+      );
+    }
+    await flush();
+  }
+  await flush();
 
   await writeProjectionMeta(env, 'projection_version', SEARCH_PROJECTION_VERSION);
   await writeProjectionMeta(env, 'last_synced_at', new Date().toISOString());
@@ -293,11 +357,10 @@ export async function refreshSearchProjection(env: Env, repositories: unknown[])
 
 export async function ensureSearchProjection(env: Env): Promise<void> {
   const version = await readProjectionMeta<number>(env, 'projection_version', 0);
-  const stored = await storedRepositories(env);
   const count = await projectionCount(env);
-  if (version !== SEARCH_PROJECTION_VERSION || count !== stored.length) {
-    await refreshSearchProjection(env, stored);
-  }
+  const storedCount = await storedRepositoryCount(env);
+  if (version === SEARCH_PROJECTION_VERSION && count === storedCount) return;
+  await refreshSearchProjection(env, await storedRepositories(env));
 }
 
 function normalizeQuery(query: unknown): string {
@@ -322,22 +385,22 @@ function filterSql(filters: JsonRecord | undefined): { sql: string; bindings: un
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0) : [];
   };
 
-  const languages = list('languages');
+  const languages = list('languages').slice(0, 20);
   if (languages.length) {
     clauses.push(`d.language IN (${languages.map(() => '?').join(', ')})`);
     bindings.push(...languages);
   }
-  const licenses = list('licenses');
+  const licenses = list('licenses').slice(0, 20);
   if (licenses.length) {
     clauses.push(`d.license IN (${licenses.map(() => '?').join(', ')})`);
     bindings.push(...licenses);
   }
-  const tags = list('tags');
+  const tags = list('tags').slice(0, 20);
   if (tags.length) {
     clauses.push(`(${tags.map(() => 'lower(d.topics || \'\\n\' || d.tags) LIKE ?').join(' OR ')})`);
     bindings.push(...tags.map((tag) => `%${tag.toLocaleLowerCase()}%`));
   }
-  const platforms = list('platforms');
+  const platforms = list('platforms').slice(0, 20);
   if (platforms.length) {
     clauses.push(`(${platforms.map(() => 'lower(d.ai_platforms) LIKE ?').join(' OR ')})`);
     bindings.push(...platforms.map((platform) => `%${platform.toLocaleLowerCase()}%`));
@@ -547,7 +610,7 @@ export async function cacheRepositoryReadme(env: Env, input: JsonRecord): Promis
   await env.DB.batch([
     env.DB.prepare('UPDATE repository_search_documents SET readme = ?, indexed_at = ? WHERE repository_id = ?')
       .bind(readme, Date.now(), repositoryId),
-    env.DB.prepare('DELETE FROM repository_search_fts WHERE repository_id = ?').bind(String(repositoryId)),
+    env.DB.prepare('DELETE FROM repository_search_fts WHERE CAST(repository_id AS INTEGER) = ?').bind(repositoryId),
     env.DB.prepare(
       `INSERT INTO repository_search_fts (
         repository_id, full_name, name, topics, tags, description, ai_summary,

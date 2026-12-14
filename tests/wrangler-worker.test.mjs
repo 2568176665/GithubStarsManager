@@ -90,10 +90,13 @@ async function readResponse(response) {
   }
 }
 
+const TEST_SECRET = 'test-secret';
+
 async function request(baseUrl, path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
     ...options,
     headers: {
+      Authorization: `Bearer ${TEST_SECRET}`,
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...(options.headers || {}),
     },
@@ -157,6 +160,7 @@ test('Worker runs all configured features in the Wrangler local environment', as
         database_id: 'test-database-id',
         migrations_dir: join(workerRoot, 'migrations'),
       }],
+      vars: { API_SECRET: TEST_SECRET },
     };
     await writeFile(configPath, JSON.stringify(config, null, 2));
 
@@ -186,6 +190,9 @@ test('Worker runs all configured features in the Wrangler local environment', as
       mode: 'worker-env',
       service: 'github-stars-manager',
     });
+
+    const unauthenticated = await fetch(`${baseUrl}/api/repositories`);
+    assert.equal(unauthenticated.status, 401);
 
     const cors = await request(baseUrl, '/api/health', { method: 'OPTIONS' });
     assert.equal(cors.response.status, 200);
@@ -347,7 +354,12 @@ test('Worker runs all configured features in the Wrangler local environment', as
       body: jsonBody({ configs: [aiConfig] }),
     });
     assert.deepEqual(aiBulk.body, { synced: 1, skipped: 0, errors: [] });
-    assert.deepEqual((await request(baseUrl, '/api/configs/ai')).body, [aiConfig]);
+    const readAIConfigs = (await request(baseUrl, '/api/configs/ai')).body;
+    assert.equal(readAIConfigs.length, 1);
+    assert.equal(readAIConfigs[0].id, 'ai-1');
+    // Stored credentials are never echoed back; the client keeps its own copy.
+    assert.equal('apiKey' in readAIConfigs[0], false);
+    assert.equal(readAIConfigs[0].hasApiKey, true);
     const aiProxy = await request(baseUrl, '/api/proxy/ai', {
       method: 'POST',
       body: jsonBody({ configId: 'ai-1', body: { messages: [{ role: 'user', content: 'hello' }] } }),

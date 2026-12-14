@@ -18,7 +18,8 @@ const CORS_HEADERS: Record<string, string> = {
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: CORS_HEADERS });
 
-const AVATAR_HOSTS = new Set(['avatars.githubusercontent.com', 'github.com', 'camo.githubusercontent.com']);
+const AVATAR_HOSTS = new Set(['avatars.githubusercontent.com', 'camo.githubusercontent.com']);
+const MAX_AVATAR_BYTES = 5_000_000;
 
 /**
  * Fields of a repository row that this app reads: the `Repository` contract in
@@ -41,6 +42,12 @@ const REPOSITORY_FIELDS = [
 const REPOSITORY_FIELD_SET: ReadonlySet<string> = new Set(REPOSITORY_FIELDS);
 const REPOSITORY_OWNER_FIELDS = ['login', 'avatar_url'] as const;
 const REPOSITORY_OWNER_FIELD_SET: ReadonlySet<string> = new Set(REPOSITORY_OWNER_FIELDS);
+const REPOSITORY_WRITE_BATCH = 40;
+const SECRET_FIELDS_BY_COLLECTION: Record<string, readonly string[]> = {
+  'configs/ai': ['apiKey', 'apiKeySecret'],
+  'configs/embedding': ['apiKey', 'apiKeySecret'],
+  'configs/webdav': ['password'],
+};
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -54,7 +61,33 @@ function pickFields(source: Record<string, unknown>, fields: ReadonlySet<string>
   return picked;
 }
 
-/** Drop every repository field the app never reads; absent fields stay absent. */
+/**
+ * Strip stored credentials from a read response. The client keeps its own copy
+ * of each secret and re-sends it on write, so serving them back only widens the
+ * blast radius of a leaked URL. A boolean status is enough for the UI.
+ */
+function redactConfigSecrets(config: unknown, secretFields: readonly string[]): unknown {
+  const record = asRecord(config);
+  if (!record) return config;
+  const copy: Record<string, unknown> = { ...record };
+  for (const field of secretFields) {
+    const present = typeof copy[field] === 'string' && (copy[field] as string).length > 0;
+    delete copy[field];
+    if (present) copy[field === 'password' ? 'hasPassword' : 'hasApiKey'] = true;
+  }
+  return copy;
+}
+
+function redactSecrets(collection: string, value: unknown): unknown {
+  const secretFields = SECRET_FIELDS_BY_COLLECTION[collection];
+  if (!secretFields) return value;
+  if (Array.isArray(value)) return value.map((config) => redactConfigSecrets(config, secretFields));
+  return redactConfigSecrets(value, secretFields);
+}
+
+/**
+ * Drop every repository field the app never reads; absent fields stay absent.
+ */
 function projectRepository(row: unknown): unknown {
   const source = asRecord(row);
   if (!source) return row;
@@ -65,46 +98,53 @@ function projectRepository(row: unknown): unknown {
 }
 
 /**
- * The client writes back the objects it was served, so undoing the GET
- * projection is what keeps stored rows lossless: fields outside the projection
- * come from the previous row unless the payload already carries them (a fresh
- * GitHub fetch does).
+ * One row per repository keeps every write well under the 2 MB per-row limit
+ * (the whole library used to live in a single `sync_state` value) and keeps the
+ * payload proportional to what actually changed.
  */
-function restoreProjectedFields(incoming: Record<string, unknown>, previous: Record<string, unknown>): Record<string, unknown> {
-  const merged: Record<string, unknown> = { ...incoming };
-  for (const [field, value] of Object.entries(previous)) {
-    if (!REPOSITORY_FIELD_SET.has(field) && !(field in merged)) merged[field] = value;
-  }
-  const previousOwner = asRecord(previous.owner);
-  const incomingOwner = asRecord(merged.owner);
-  if (previousOwner && incomingOwner) {
-    const owner: Record<string, unknown> = { ...incomingOwner };
-    for (const [field, value] of Object.entries(previousOwner)) {
-      if (!REPOSITORY_OWNER_FIELD_SET.has(field) && !(field in owner)) owner[field] = value;
-    }
-    merged.owner = owner;
-  }
-  return merged;
+function repositoryRowId(record: Record<string, unknown>): number | null {
+  return typeof record.id === 'number' && Number.isSafeInteger(record.id) ? record.id : null;
 }
 
-/**
- * Re-attach the fields the GET projection strips, so a client that only ever
- * saw the projected payload cannot erase them from D1.
- */
-async function restoreProjectedRepositories(env: Env, incoming: unknown[]): Promise<unknown[]> {
-  const stored = await readState(env, 'repositories', []);
-  if (!Array.isArray(stored)) return incoming;
-  const previousById = new Map<unknown, Record<string, unknown>>();
-  for (const row of stored) {
-    const record = asRecord(row);
-    if (record && record.id !== undefined) previousById.set(record.id, record);
+async function readRepositoryRows(env: Env): Promise<Array<{ id: number; payload: Record<string, unknown> }>> {
+  const result = await env.DB.prepare('SELECT id, payload FROM repositories ORDER BY id')
+    .all<{ id: number; payload: string }>();
+  const rows: Array<{ id: number; payload: Record<string, unknown> }> = [];
+  for (const row of result.results ?? []) {
+    try {
+      const record = asRecord(JSON.parse(row.payload));
+      if (record) rows.push({ id: row.id, payload: record });
+    } catch {
+      // A corrupt row must not take down the whole list.
+    }
   }
-  if (previousById.size === 0) return incoming;
-  return incoming.map((repository) => {
-    const record = asRecord(repository);
-    const previous = record ? previousById.get(record.id) : undefined;
-    return record && previous ? restoreProjectedFields(record, previous) : repository;
-  });
+  return rows;
+}
+
+async function storedRepositoryIds(env: Env): Promise<number[]> {
+  const result = await env.DB.prepare('SELECT id FROM repositories').all<{ id: number }>();
+  return (result.results ?? []).map((row) => Number(row.id));
+}
+
+async function writeRepositoryRows(env: Env, repositories: Array<Record<string, unknown>>): Promise<void> {
+  const now = Date.now();
+  for (let index = 0; index < repositories.length; index += REPOSITORY_WRITE_BATCH) {
+    const batch = repositories.slice(index, index + REPOSITORY_WRITE_BATCH).map((repository) =>
+      env.DB.prepare(
+        'INSERT INTO repositories (id, payload, updated_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at',
+      ).bind(repositoryRowId(repository), JSON.stringify(repository), now),
+    );
+    await env.DB.batch(batch);
+  }
+}
+
+async function deleteRepositoryRows(env: Env, ids: number[]): Promise<void> {
+  for (let index = 0; index < ids.length; index += REPOSITORY_WRITE_BATCH) {
+    const batch = ids.slice(index, index + REPOSITORY_WRITE_BATCH).map((id) =>
+      env.DB.prepare('DELETE FROM repositories WHERE id = ?').bind(id),
+    );
+    await env.DB.batch(batch);
+  }
 }
 
 function parseRpcPort(value: unknown): number | null {
@@ -169,17 +209,9 @@ function withoutDeprecatedSettings(value: unknown): Record<string, unknown> {
 }
 
 async function readSettings(env: Env): Promise<Record<string, unknown>> {
-  const stored = await readState(env, 'settings', {});
-  const sanitized = withoutDeprecatedSettings(stored);
-  // Also clean up settings written by older runtimes so removed credentials
-  // and runtime-specific settings are removed from D1 at the next read.
-  if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
-    const storedKeys = Object.keys(stored as Record<string, unknown>);
-    if (storedKeys.length !== Object.keys(sanitized).length) {
-      await writeState(env, 'settings', sanitized);
-    }
-  }
-  return sanitized;
+  // Read-only: sanitizing on read used to write to D1, which made a failed
+  // write break a plain GET and let concurrent reads race on the same row.
+  return withoutDeprecatedSettings(await readState(env, 'settings', {}));
 }
 
 type AIConfig = {
@@ -228,6 +260,50 @@ async function saveAIConfigs(env: Env, configs: AIConfig[]): Promise<void> {
   await writeState(env, 'configs/ai', configs);
 }
 
+/** Constant-time-ish comparison so a wrong secret cannot be timed out byte by byte. */
+function secretEquals(candidate: string, expected: string): boolean {
+  const left = new TextEncoder().encode(candidate);
+  const right = new TextEncoder().encode(expected);
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let index = 0; index < length; index++) {
+    diff |= (left[index] ?? 0) ^ (right[index] ?? 0);
+  }
+  return diff === 0;
+}
+
+function requestSecret(request: Request): string {
+  const header = request.headers.get('Authorization') || '';
+  if (header.toLowerCase().startsWith('bearer ')) return header.slice(7).trim();
+  return (request.headers.get('X-Api-Secret') || '').trim();
+}
+
+/**
+ * Gate every /api route behind the Worker secret.
+ *
+ * Without a configured secret the whole API stays closed (503) instead of
+ * silently serving the owner's stars, AI keys and GitHub token to anyone who
+ * knows the URL.
+ */
+function authorizeApiRequest(request: Request, env: Env, url: URL): Response | null {
+  const expected = (env.API_SECRET || '').trim();
+  if (!expected) {
+    return json({
+      error: 'Worker API secret is not configured. Set the API_SECRET secret and enter it in Settings.',
+      code: 'API_SECRET_NOT_CONFIGURED',
+    }, 503);
+  }
+  if (!secretEquals(requestSecret(request), expected)) {
+    return json({ error: 'Unauthorized', code: 'UNAUTHORIZED' }, 401);
+  }
+  const allowedOrigin = (env.ALLOWED_ORIGIN || '').trim();
+  const origin = request.headers.get('Origin') || '';
+  if (allowedOrigin && origin && origin !== allowedOrigin && origin !== url.origin) {
+    return json({ error: 'Origin not allowed', code: 'ORIGIN_NOT_ALLOWED' }, 403);
+  }
+  return null;
+}
+
 async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/health') return json({ status: 'ok', mode: 'worker-env', service: 'github-stars-manager' });
@@ -238,20 +314,39 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     } catch {
       return json({ error: 'u must be an absolute https URL on an allowed host' }, 400);
     }
-    if (target.protocol !== 'https:' || !AVATAR_HOSTS.has(target.hostname)) {
+    // Avatars only: `github.com` used to be accepted wholesale, which turned the
+    // route into an open proxy for archives and release binaries.
+    const uploadsPath = target.hostname === 'github.com' && /^\/u\/\d+(\/|$)/.test(target.pathname);
+    if (target.protocol !== 'https:' || !(AVATAR_HOSTS.has(target.hostname) || uploadsPath)) {
       return json({ error: 'u must be an absolute https URL on an allowed host' }, 400);
     }
+    const declaredLength = Number(target.searchParams.get('size') || 0);
+    if (declaredLength > MAX_AVATAR_BYTES) return new Response(null, { status: 413, headers: CORS_HEADERS });
     const targetUrl = target.toString();
     const upstream = await fetch(targetUrl, { cf: { cacheEverything: true, cacheTtl: 86400, cacheKey: targetUrl } });
+    const contentType = upstream.headers.get('Content-Type') || '';
+    const contentLength = Number(upstream.headers.get('Content-Length') || 0);
+    if (!upstream.ok || !contentType.startsWith('image/') || contentLength > MAX_AVATAR_BYTES) {
+      return new Response(null, {
+        status: upstream.ok ? 502 : upstream.status,
+        headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' },
+      });
+    }
     return new Response(upstream.body, {
       status: upstream.status,
       headers: {
         ...CORS_HEADERS,
-        'Content-Type': upstream.headers.get('Content-Type') || 'image/png',
-        'Cache-Control': upstream.ok ? 'public, max-age=86400' : 'no-store',
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=86400',
       },
     });
   }
+
+  // Everything else needs the shared Worker secret. `/api/health` and
+  // `/api/avatar` stay public: one is a probe, the other only proxies public
+  // GitHub images from an <img> tag that cannot send headers.
+  const unauthorized = authorizeApiRequest(request, env, url);
+  if (unauthorized) return unauthorized;
   if (url.pathname === '/api/session' && request.method === 'GET') {
     if (!env.GITHUB_TOKEN) return json({ error: 'GITHUB_TOKEN is not configured' }, 503);
     const response = await fetch('https://api.github.com/user', {
@@ -268,9 +363,16 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
       : typeof payload.body === 'string'
         ? payload.body
         : JSON.stringify(payload.body);
+    // Only forward headers that shape the upstream request. Passing the client
+    // map through verbatim let a caller replace the Authorization header.
+    const forwarded: Record<string, string> = {};
+    for (const name of ['Accept', 'Content-Type', 'X-GitHub-Api-Version', 'If-None-Match']) {
+      const value = payload.headers?.[name] ?? payload.headers?.[name.toLowerCase()];
+      if (typeof value === 'string' && value) forwarded[name] = value;
+    }
     const response = await fetch(`https://api.github.com${endpoint}`, {
       method: payload.method || 'GET',
-      headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'github-stars-manager-worker', ...(payload.headers || {}) },
+      headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'github-stars-manager-worker', ...forwarded, Authorization: `Bearer ${env.GITHUB_TOKEN}` },
       body: requestBody,
     });
     return new Response(response.body, { status: response.status, headers: { ...CORS_HEADERS, 'Content-Type': response.headers.get('Content-Type') || 'application/json' } });
@@ -369,7 +471,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
       return json({ error: error instanceof Error ? error.message : String(error), code: 'VECTOR_CLEANUP_FAILED' }, 503);
     }
   }
-  if (path === 'configs/ai' && request.method === 'GET') return json(await getAIConfigs(env));
+  if (path === 'configs/ai' && request.method === 'GET') return json(redactSecrets('configs/ai', await getAIConfigs(env)));
   if (path === 'configs/ai/bulk' && request.method === 'PUT') {
     const body = await request.json() as { configs?: AIConfig[] };
     if (!Array.isArray(body.configs)) return json({ error: 'configs array required' }, 400);
@@ -377,14 +479,57 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     return json({ synced: body.configs.length, skipped: 0, errors: [] });
   }
 
-  const collection = path.match(/^(repositories|releases|configs\/(?:webdav|embedding))(?:\/bulk)?$/)?.[1];
+  if (path === 'repositories' && request.method === 'GET') {
+    const rows = await readRepositoryRows(env);
+    const payload = rows.map((row) => projectRepository(row.payload));
+    const body = JSON.stringify({ repositories: payload, total: payload.length });
+    const etag = await strongEtag(body);
+    const headers = { ...CORS_HEADERS, ETag: etag, 'Cache-Control': 'no-store' };
+    if (etagMatches(request.headers.get('If-None-Match'), etag)) {
+      return new Response(null, { status: 304, headers });
+    }
+    return new Response(body, {
+      status: 200,
+      headers: { ...headers, 'Content-Type': 'application/json' },
+    });
+  }
+  if (path === 'repositories' && request.method === 'PUT') {
+    const body = await request.json() as { repositories?: unknown; removedIds?: unknown; isFullSync?: unknown };
+    if (!Array.isArray(body.repositories)) return json({ error: 'repositories array required' }, 400);
+    const records = body.repositories
+      .map(asRecord)
+      .filter((record): record is Record<string, unknown> => record !== null && repositoryRowId(record) !== null);
+
+    const removed = new Set<number>();
+    if (Array.isArray(body.removedIds)) {
+      for (const candidate of body.removedIds) {
+        if (typeof candidate === 'number' && Number.isSafeInteger(candidate)) removed.add(candidate);
+      }
+    }
+    // A full sync replaces the stored set: anything the client no longer holds
+    // is deleted, so an unstar from one device still reaches D1.
+    if (body.isFullSync === true) {
+      const kept = new Set(records.map((record) => repositoryRowId(record) as number));
+      for (const id of await storedRepositoryIds(env)) {
+        if (!kept.has(id)) removed.add(id);
+      }
+    }
+
+    const removedIds = [...removed];
+    await deleteRepositoryRows(env, removedIds);
+    await writeRepositoryRows(env, records);
+    ctx.waitUntil(refreshSearchProjection(env, records, removedIds).catch((error) => {
+      console.error(JSON.stringify({ message: 'Search projection refresh failed', error: error instanceof Error ? error.message : String(error) }));
+    }));
+    return json({ success: true, synced: records.length, removed: removedIds.length });
+  }
+  const collection = path.match(/^(releases|configs\/(?:webdav|embedding))(?:\/bulk)?$/)?.[1];
   if (collection && request.method === 'GET') {
     const value = await readState(env, collection, []);
-    if (collection !== 'repositories' && collection !== 'releases') return json(value);
-    // These two collections are the largest payloads; answer conditional GETs
-    // with 304 so an unchanged client revalidates without re-downloading them.
-    // Project before hashing so the ETag covers exactly what is served.
-    const payload = collection === 'repositories' && Array.isArray(value) ? value.map(projectRepository) : value;
+    if (collection !== 'releases') return json(redactSecrets(collection, value));
+    // Releases are one of the largest payloads; answer conditional GETs with
+    // 304 so an unchanged client revalidates without re-downloading them.
+    const payload = value;
     const body = JSON.stringify({ [collection]: payload, total: Array.isArray(payload) ? payload.length : 0 });
     const etag = await strongEtag(body);
     const headers = { ...CORS_HEADERS, ETag: etag, 'Cache-Control': 'no-store' };
@@ -399,15 +544,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   if (collection && request.method === 'PUT') {
     const body = await request.json() as Record<string, unknown>;
     const incoming = body[collection] ?? body.configs ?? [];
-    const value = collection === 'repositories' && Array.isArray(incoming)
-      ? await restoreProjectedRepositories(env, incoming)
-      : incoming;
-    await writeState(env, collection, value);
-    if (collection === 'repositories' && Array.isArray(value)) {
-      ctx.waitUntil(refreshSearchProjection(env, value).catch((error) => {
-        console.error(JSON.stringify({ message: 'Search projection refresh failed', error: error instanceof Error ? error.message : String(error) }));
-      }));
-    }
+    await writeState(env, collection, incoming);
     return json({ success: true });
   }
   if (path === 'configs/vector-search' && request.method === 'GET') return json(await readState(env, path, {}));

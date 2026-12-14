@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import worker from '../src/index';
 
+const TEST_SECRET = 'test-secret';
+const authHeaders = (extra: Record<string, string> = {}) => ({ Authorization: `Bearer ${TEST_SECRET}`, ...extra });
+
 /**
- * The repositories GET response is projected down to the fields the app reads,
- * and PUT restores everything outside that projection from the stored row. Both
- * halves are needed: without the restore, a client that only ever saw the
- * projected payload would erase those fields from D1 on its next write-back.
+ * The repositories GET response is projected down to the fields the app reads.
+ * Storage keeps one row per repository: a single row for the whole library used
+ * to hit D1's 2 MB per-value limit, and a full-array PUT made two open tabs
+ * delete each other's stars.
  */
 const REPOSITORY_ROW = {
   id: 42,
@@ -29,7 +32,6 @@ const REPOSITORY_ROW = {
   fork: false,
   url: 'https://api.github.com/repos/owner/demo',
   forks_url: 'https://api.github.com/repos/owner/demo/forks',
-  collaborators_url: 'https://api.github.com/repos/owner/demo/collaborators{/collaborator}',
   clone_url: 'https://github.com/owner/demo.git',
   ssh_url: 'git@github.com:owner/demo.git',
   homepage: 'https://example.com',
@@ -41,7 +43,6 @@ const REPOSITORY_ROW = {
   open_issues_count: 5,
   language: 'TypeScript',
   has_issues: true,
-  has_wiki: true,
   visibility: 'public',
   archived: false,
   disabled: false,
@@ -65,52 +66,103 @@ const SERVED_FIELDS = [
   'topics', 'updated_at',
 ].sort();
 
+type Execution = { results?: unknown[]; first?: unknown };
+
 const createD1Mock = () => {
-  const rows = new Map<string, string>();
+  const repositories = new Map<number, string>();
+  const state = new Map<string, string>();
+
+  const execute = (rawSql: string, args: unknown[]): Execution => {
+    const sql = rawSql.replace(/\s+/g, ' ').trim();
+    if (sql.startsWith('SELECT id, payload FROM repositories')) {
+      return {
+        results: [...repositories.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([id, payload]) => ({ id, payload })),
+      };
+    }
+    if (sql.startsWith('SELECT id FROM repositories')) {
+      return { results: [...repositories.keys()].map((id) => ({ id })) };
+    }
+    if (sql.startsWith('SELECT COUNT(*) AS count FROM repositories')) {
+      return { first: { count: repositories.size } };
+    }
+    if (sql.startsWith('SELECT COUNT(*) AS count FROM repository_search_documents')) {
+      return { first: { count: 0 } };
+    }
+    if (sql.startsWith('INSERT INTO repositories') || sql.startsWith('INSERT OR REPLACE INTO repositories')) {
+      repositories.set(Number(args[0]), String(args[1]));
+      return { first: { success: true } };
+    }
+    if (sql.startsWith('DELETE FROM repositories')) {
+      repositories.delete(Number(args[0]));
+      return { first: { success: true } };
+    }
+    if (sql.startsWith('INSERT INTO sync_state') || sql.startsWith('INSERT INTO repository_search')) {
+      if (sql.includes('sync_state')) state.set(String(args[0]), String(args[1]));
+      return { first: { success: true } };
+    }
+    if (sql.startsWith('SELECT value FROM sync_state')) {
+      const value = state.get(String(args[0]));
+      return { first: value === undefined ? null : { value } };
+    }
+    return {};
+  };
+
+  const statement = (sql: string, args: unknown[] = []) => ({
+    all: async () => ({ results: execute(sql, args).results ?? [] }),
+    first: async () => execute(sql, args).first ?? null,
+    run: async () => {
+      execute(sql, args);
+      return { success: true };
+    },
+  });
+
   const db = {
     prepare: (sql: string) => ({
-      all: async () => ({ results: [] }),
-      bind: (...args: unknown[]) => ({
-        first: async () => {
-          if (!sql.startsWith('SELECT')) return null;
-          const stored = rows.get(String(args[0]));
-          return stored === undefined ? null : { value: stored };
-        },
-        run: async () => {
-          rows.set(String(args[0]), String(args[1]));
-          return { success: true };
-        },
-        all: async () => ({ results: [] }),
-      }),
+      ...statement(sql),
+      bind: (...args: unknown[]) => statement(sql, args),
     }),
-    batch: async () => [],
+    batch: async (statements: Array<{ run: () => Promise<unknown> }>) => {
+      for (const item of statements) await item.run();
+      return [];
+    },
   } as never;
-  return { db, rows, storedRepositories: () => JSON.parse(rows.get('repositories') ?? '[]') as Record<string, unknown>[] };
+
+  return { db, repositories };
 };
 
-const env = (mock: ReturnType<typeof createD1Mock>) => ({ DB: mock.db } as never);
-const ctx = { waitUntil: () => {} } as never;
+const env = (mock: ReturnType<typeof createD1Mock>, secret: string | null = TEST_SECRET) => ({
+  DB: mock.db,
+  ...(secret === null ? {} : { API_SECRET: secret }),
+} as never);
 
-const put = (mock: ReturnType<typeof createD1Mock>, repositories: unknown[]) => worker.fetch(
+// The projection refresh runs in the background; settle it instead of leaking
+// unhandled rejections from the stub database.
+const ctx = { waitUntil: (promise: Promise<unknown>) => { void Promise.resolve(promise).catch(() => {}); } } as never;
+
+const put = (mock: ReturnType<typeof createD1Mock>, body: Record<string, unknown>, headers: Record<string, string> = {}) => worker.fetch(
   new Request('https://gsm.example/api/repositories', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ repositories, isFullSync: true }),
+    headers: authHeaders({ 'Content-Type': 'application/json', ...headers }),
+    body: JSON.stringify(body),
   }),
   env(mock),
   ctx,
 );
 
-const get = (mock: ReturnType<typeof createD1Mock>, headers?: Record<string, string>) => worker.fetch(
-  new Request('https://gsm.example/api/repositories', { headers }),
+const get = (mock: ReturnType<typeof createD1Mock>, headers: Record<string, string> = {}) => worker.fetch(
+  new Request('https://gsm.example/api/repositories', { headers: authHeaders(headers) }),
   env(mock),
   ctx,
 );
 
+const storedIds = (mock: ReturnType<typeof createD1Mock>) => [...mock.repositories.keys()].sort((a, b) => a - b);
+
 describe('repositories payload projection', () => {
   it('serves only the fields the app reads and keeps the projected ETag stable', async () => {
     const mock = createD1Mock();
-    await put(mock, [REPOSITORY_ROW]);
+    await put(mock, { repositories: [REPOSITORY_ROW] });
 
     const response = await get(mock);
     const body = await response.json() as { repositories: Record<string, unknown>[]; total: number };
@@ -127,34 +179,83 @@ describe('repositories payload projection', () => {
     expect(revalidated.status).toBe(304);
   });
 
-  it('keeps the stripped fields in D1 when the client writes back a projected row', async () => {
+  it('unions concurrent pushes instead of replacing the stored set', async () => {
     const mock = createD1Mock();
-    await put(mock, [REPOSITORY_ROW]);
+    await put(mock, { repositories: [REPOSITORY_ROW] });
+    // A second tab that never saw repo 42 pushes its own list; it must not
+    // delete the first tab's star.
+    await put(mock, { repositories: [{ id: 7, full_name: 'other/one' }] });
 
-    const projected = {
-      ...REPOSITORY_ROW,
-      owner: { login: 'owner', avatar_url: REPOSITORY_ROW.owner.avatar_url },
-    } as Record<string, unknown>;
-    for (const field of ['node_id', 'url', 'forks_url', 'collaborators_url', 'clone_url', 'ssh_url', 'homepage', 'size', 'watchers_count', 'has_issues', 'has_wiki', 'visibility']) {
-      delete projected[field];
-    }
-    await put(mock, [projected]);
-
-    const stored = mock.storedRepositories()[0];
-    expect(stored.homepage).toBe('https://example.com');
-    expect(stored.node_id).toBe('R_kgDOTest');
-    expect(stored.clone_url).toBe('https://github.com/owner/demo.git');
-    expect(stored.forks_url).toBe('https://api.github.com/repos/owner/demo/forks');
-    expect((stored.owner as Record<string, unknown>).id).toBe(7);
-    expect((stored.owner as Record<string, unknown>).type).toBe('User');
-    expect((stored.owner as Record<string, unknown>).login).toBe('owner');
+    expect(storedIds(mock)).toEqual([7, 42]);
   });
 
-  it('lets a fresh GitHub payload overwrite the preserved fields', async () => {
+  it('deletes only the ids the client reports as removed', async () => {
     const mock = createD1Mock();
-    await put(mock, [REPOSITORY_ROW]);
-    await put(mock, [{ ...REPOSITORY_ROW, homepage: 'https://updated.example.com' }]);
+    await put(mock, { repositories: [REPOSITORY_ROW, { id: 7, full_name: 'other/one' }] });
+    await put(mock, { repositories: [{ id: 7, full_name: 'other/one' }], removedIds: [42] });
 
-    expect(mock.storedRepositories()[0].homepage).toBe('https://updated.example.com');
+    expect(storedIds(mock)).toEqual([7]);
+  });
+
+  it('replaces the stored set when a full sync is requested', async () => {
+    const mock = createD1Mock();
+    await put(mock, { repositories: [REPOSITORY_ROW, { id: 7, full_name: 'other/one' }] });
+    await put(mock, { repositories: [{ id: 7, full_name: 'other/one' }], isFullSync: true });
+
+    expect(storedIds(mock)).toEqual([7]);
+  });
+
+  it('skips rows without a numeric id instead of storing junk', async () => {
+    const mock = createD1Mock();
+    const response = await put(mock, { repositories: [{ id: 42, full_name: 'ok/repo' }, { full_name: 'no/id' }] });
+
+    expect(response.status).toBe(200);
+    expect(storedIds(mock)).toEqual([42]);
+  });
+});
+
+describe('worker API authentication', () => {
+  it('rejects requests without the shared secret', async () => {
+    const mock = createD1Mock();
+    const response = await worker.fetch(
+      new Request('https://gsm.example/api/repositories'),
+      env(mock),
+      ctx,
+    );
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+
+  it('rejects a wrong secret', async () => {
+    const mock = createD1Mock();
+    const response = await worker.fetch(
+      new Request('https://gsm.example/api/repositories', { headers: { Authorization: 'Bearer nope' } }),
+      env(mock),
+      ctx,
+    );
+
+    expect(response.status).toBe(401);
+  });
+
+  it('stays closed when no secret is configured', async () => {
+    const mock = createD1Mock();
+    const response = await worker.fetch(
+      new Request('https://gsm.example/api/configs/ai', { headers: authHeaders() }),
+      env(mock, null),
+      ctx,
+    );
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ code: 'API_SECRET_NOT_CONFIGURED' });
+  });
+
+  it('keeps health and avatar public', async () => {
+    const mock = createD1Mock();
+    const health = await worker.fetch(new Request('https://gsm.example/api/health'), env(mock, null), ctx);
+    expect(health.status).toBe(200);
+
+    const avatar = await worker.fetch(new Request('https://gsm.example/api/avatar?u=https://evil.example/a.png'), env(mock, null), ctx);
+    expect(avatar.status).toBe(400);
   });
 });
