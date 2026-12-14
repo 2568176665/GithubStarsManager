@@ -219,6 +219,9 @@ test('Worker runs all configured features in the Wrangler local environment', as
     });
     assert.equal(lexicalSearch.response.status, 200);
     assert.equal(lexicalSearch.body.quality, 'identity');
+    // bm25() takes the table name, not the alias: with `bm25(f, ...)` D1 throws
+    // and every query silently degrades to the LIKE fallback.
+    assert.equal(lexicalSearch.body.source, 'fts');
     assert.equal(lexicalSearch.body.total, 1);
     assert.deepEqual(lexicalSearch.body.items.map((item) => item.id), [1]);
     assert.ok(lexicalSearch.body.items[0].matchedFields.includes('full_name'));

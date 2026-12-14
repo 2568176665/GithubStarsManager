@@ -485,7 +485,7 @@ function rankDocuments(documents: SearchDocument[], query: string): SearchDocume
 async function ftsRows(env: Env, query: string, filters: JsonRecord | undefined, limit: number, offset: number): Promise<SearchDocument[]> {
   const { sql, bindings } = filterSql(filters);
   const result = await env.DB.prepare(
-    `SELECT d.*, bm25(f, 0, 12, 10, 7, 7, 5, 5, 4, 3, 3, 2, 2, 1) AS bm25_score
+    `SELECT d.*, bm25(repository_search_fts, 0, 12, 10, 7, 7, 5, 5, 4, 3, 3, 2, 2, 1) AS bm25_score
      FROM repository_search_fts f
      JOIN repository_search_documents d ON d.repository_id = CAST(f.repository_id AS INTEGER)
      WHERE repository_search_fts MATCH ?${sql}
