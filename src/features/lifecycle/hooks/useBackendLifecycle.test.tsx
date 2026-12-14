@@ -11,8 +11,6 @@ const mocks = vi.hoisted(() => {
       init: vi.fn(async () => { calls.push('backend.init'); }),
       isAvailable: true,
     },
-    tryRestoreAuthFromBackend: vi.fn(async () => { calls.push('restore-auth'); return false; }),
-    syncLocalGitHubTokenToBackend: vi.fn(),
     syncFromBackend: vi.fn(async () => { calls.push('sync-from-backend'); }),
     loadDeferredReleases: vi.fn(async () => { calls.push('load-deferred-releases'); }),
     startAutoSync: vi.fn(() => { calls.push('start-auto-sync'); return unsubscribe; }),
@@ -22,8 +20,6 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('../../../services/backendAdapter', () => ({ backend: mocks.backend }));
 vi.mock('../../../services/autoSync', () => ({
-  tryRestoreAuthFromBackend: mocks.tryRestoreAuthFromBackend,
-  syncLocalGitHubTokenToBackend: mocks.syncLocalGitHubTokenToBackend,
   syncFromBackend: mocks.syncFromBackend,
   loadDeferredReleases: mocks.loadDeferredReleases,
   startAutoSync: mocks.startAutoSync,
@@ -39,7 +35,7 @@ describe('useBackendLifecycle', () => {
     mocks.backend.isAvailable = true;
   });
 
-  it('waits for hydration and restores authentication before backend data synchronization', async () => {
+  it('waits for hydration, then synchronizes without any token write', async () => {
     const { rerender } = renderHook(({ hasHydrated }) => useBackendLifecycle(hasHydrated), {
       initialProps: { hasHydrated: false },
     });
@@ -49,15 +45,14 @@ describe('useBackendLifecycle', () => {
     rerender({ hasHydrated: true });
     await waitFor(() => expect(mocks.startAutoSync).toHaveBeenCalledOnce());
 
+    // This Worker keeps the GitHub token as a Worker Secret and strips
+    // github_token from PUT /settings, so startup has nothing to restore or
+    // sync before the data pull.
     expect(mocks.calls).toEqual([
       'backend.init',
-      'restore-auth',
       'sync-from-backend',
       'start-auto-sync',
     ]);
-    // The Worker strips github_token from PUT /settings, so startup must not
-    // spend a request on it; manual settings actions still trigger the sync.
-    expect(mocks.syncLocalGitHubTokenToBackend).not.toHaveBeenCalled();
   });
 
   it('schedules the releases pull off the startup path and cancels it on unmount', async () => {
@@ -102,7 +97,6 @@ describe('useBackendLifecycle', () => {
     renderHook(() => useBackendLifecycle(true));
     await waitFor(() => expect(consoleError).toHaveBeenCalled());
 
-    expect(mocks.tryRestoreAuthFromBackend).not.toHaveBeenCalled();
     expect(mocks.syncFromBackend).not.toHaveBeenCalled();
     expect(mocks.startAutoSync).not.toHaveBeenCalled();
     consoleError.mockRestore();

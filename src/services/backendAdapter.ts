@@ -717,13 +717,18 @@ class BackendAdapter {
 
   // === Data Sync ===
 
-  async syncRepositories(repos: Repository[]): Promise<void> {
+  /**
+   * Upsert the local repositories and delete the ids that disappeared locally.
+   * Sending removals explicitly (instead of "replace everything") keeps two
+   * open tabs from deleting each other's stars.
+   */
+  async syncRepositories(repos: Repository[], removedIds: number[] = []): Promise<void> {
     if (!this._backendUrl) return;
 
     const res = await this.fetchWithRetry(`${this._backendUrl}/repositories`, {
       method: 'PUT',
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ repositories: repos, isFullSync: true })
+      body: JSON.stringify({ repositories: repos, removedIds }),
     }, 120000, 3);
     if (!res.ok) await this.throwTranslatedError(res, 'Sync repositories error');
   }

@@ -1471,5 +1471,13 @@
     "download": "Télécharger",
     "detected-from-filenames-and-release-metadata-no": "Détecté à partir des noms de fichiers et des métadonnées de la Release. Aucun contrôle de sécurité n'est effectué et rien ne s'exécute automatiquement. Vous pouvez toujours choisir un autre fichier dans la liste ci-dessous.",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "{{v1}} fichier(s) écarté(s) car ils ne concernent pas cet appareil (code source, sommes de contrôle, signatures, symboles de débogage, blockmaps, autres plateformes ou architectures)."
+  },
+  "syncFailureBanner": {
+    "title": "Les modifications n’atteignent pas le serveur",
+    "detail-unauthorized": "Le secret d’API est absent ou incorrect. Saisissez-le à nouveau dans Réglages → Backend.",
+    "detail-api-secret-missing": "Le serveur n’a pas encore de secret d’API. Définissez API_SECRET sur le Worker, puis saisissez-le dans Réglages → Backend.",
+    "detail-failed": "La synchronisation a échoué. Les données locales sont conservées et une nouvelle tentative aura lieu à la prochaine modification.",
+    "retry": "Réessayer",
+    "dismiss": "Fermer"
   }
 }

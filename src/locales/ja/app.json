@@ -1471,5 +1471,13 @@
     "download": "ダウンロード",
     "detected-from-filenames-and-release-metadata-no": "ファイル名と Release メタデータから判定しています。安全性の検証は行わず、自動実行も行いません。下のアセット一覧からいつでも別のアセットを選べます。",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "このデバイスに該当しないアセット（ソースコード、チェックサム、署名、デバッグシンボル、blockmap、他のプラットフォームやアーキテクチャ）を {{v1}} 件除外しました。"
+  },
+  "syncFailureBanner": {
+    "title": "変更がサーバーに同期されていません",
+    "detail-unauthorized": "API シークレットが未設定か正しくありません。「設定 → バックエンド」で再入力してください。",
+    "detail-api-secret-missing": "サーバーに API シークレットが未設定です。Worker の API_SECRET を設定し、「設定 → バックエンド」で入力してください。",
+    "detail-failed": "同期に失敗しました。ローカルのデータは保持され、次回の変更時に再試行します。",
+    "retry": "再試行",
+    "dismiss": "閉じる"
   }
 }

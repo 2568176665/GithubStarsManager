@@ -50,8 +50,6 @@ const mocks = vi.hoisted(() => {
       fetchWebDAVConfigs: vi.fn(),
       fetchSettings: vi.fn(),
     },
-    tryRestoreAuthFromBackend: vi.fn(),
-    syncLocalGitHubTokenToBackend: vi.fn(),
     toast: vi.fn(),
     confirm: vi.fn(),
   };
@@ -59,10 +57,6 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('../../store/useAppStore', () => ({ useAppStore: mocks.useAppStore }));
 vi.mock('../../services/backendAdapter', () => ({ backend: mocks.backend }));
-vi.mock('../../services/autoSync', () => ({
-  tryRestoreAuthFromBackend: mocks.tryRestoreAuthFromBackend,
-  syncLocalGitHubTokenToBackend: mocks.syncLocalGitHubTokenToBackend,
-}));
 vi.mock('../../hooks/useDialog', () => ({
   useDialog: () => ({ toast: mocks.toast, confirm: mocks.confirm }),
 }));
@@ -70,16 +64,14 @@ vi.mock('../../hooks/useDialog', () => ({
 const health = { version: '0.1.0', timestamp: '2026-08-19T00:00:00Z' };
 const t = makeT('en', 'app');
 
-describe('BackendPanel token synchronization', () => {
+describe('BackendPanel connection status', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.backend.init.mockResolvedValue(undefined);
     mocks.backend.verifyAuth.mockResolvedValue(true);
-    mocks.syncLocalGitHubTokenToBackend.mockResolvedValue(true);
-    mocks.tryRestoreAuthFromBackend.mockResolvedValue(false);
   });
 
-  it('syncs the local GitHub token when the backend becomes reachable on panel mount', async () => {
+  it('reports a reachable backend on mount', async () => {
     mocks.backend.checkHealth.mockResolvedValue(health);
 
     render(<BackendPanel t={t} />);
@@ -88,11 +80,10 @@ describe('BackendPanel token synchronization', () => {
       await Promise.resolve();
     });
 
-    expect(mocks.syncLocalGitHubTokenToBackend).toHaveBeenCalledOnce();
     expect(screen.getByText('Connected')).toBeTruthy();
   });
 
-  it('syncs the local GitHub token after a successful manual test connection', async () => {
+  it('reports success after a manual test connection', async () => {
     mocks.backend.checkHealth.mockResolvedValueOnce(null).mockResolvedValue(health);
 
     render(<BackendPanel t={t} />);
@@ -100,7 +91,6 @@ describe('BackendPanel token synchronization', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(mocks.syncLocalGitHubTokenToBackend).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText('Test Connection'));
 
@@ -108,10 +98,11 @@ describe('BackendPanel token synchronization', () => {
       await Promise.resolve();
     });
 
-    expect(mocks.syncLocalGitHubTokenToBackend).toHaveBeenCalledOnce();
+    expect(mocks.backend.checkHealth).toHaveBeenCalled();
+    expect(screen.getByText('Connected')).toBeTruthy();
   });
 
-  it('does not sync the token when the backend is unreachable', async () => {
+  it('reports an unreachable backend', async () => {
     mocks.backend.checkHealth.mockResolvedValue(null);
 
     render(<BackendPanel t={t} />);
@@ -120,7 +111,6 @@ describe('BackendPanel token synchronization', () => {
       await Promise.resolve();
     });
 
-    expect(mocks.syncLocalGitHubTokenToBackend).not.toHaveBeenCalled();
     expect(screen.getByText('Not Connected')).toBeTruthy();
   });
 });

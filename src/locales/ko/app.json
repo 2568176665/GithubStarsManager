@@ -1471,5 +1471,13 @@
     "download": "다운로드",
     "detected-from-filenames-and-release-metadata-no": "파일 이름과 Release 메타데이터로 판별합니다. 보안 검사는 하지 않으며 자동으로 실행되지 않습니다. 아래 자산 목록에서 언제든 다른 자산을 선택할 수 있습니다.",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "이 기기에 해당하지 않는 자산 {{v1}}개를 제외했습니다(소스 코드, 체크섬, 서명, 디버그 기호, blockmap, 다른 플랫폼 또는 아키텍처)."
+  },
+  "syncFailureBanner": {
+    "title": "변경 사항이 서버에 동기화되지 않았습니다",
+    "detail-unauthorized": "API 시크릿이 없거나 올바르지 않습니다. 설정 → 백엔드에서 다시 입력하세요.",
+    "detail-api-secret-missing": "서버에 API 시크릿이 설정되지 않았습니다. Worker에 API_SECRET을 설정한 뒤 설정 → 백엔드에서 입력하세요.",
+    "detail-failed": "동기화에 실패했습니다. 로컬 데이터는 유지되며 다음 변경 시 다시 시도합니다.",
+    "retry": "다시 시도",
+    "dismiss": "닫기"
   }
 }

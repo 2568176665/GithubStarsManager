@@ -544,6 +544,9 @@ export interface AppState {
   vectorSearchStatus?: VectorSearchStatus;
   vectorIndexingState: VectorIndexingState;
 
+  /** Runtime-only message shown when a push to the Worker fails. */
+  syncError: string | null;
+
   // Similar repositories view (triggered by "查找相似仓库")
   similarView: SimilarViewState | null;
 

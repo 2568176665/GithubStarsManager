@@ -21,6 +21,7 @@ import { changeAppLanguage, preloadNamespaces } from './i18n';
 import { useAutoUpdateCheck } from './hooks/useAutoUpdateCheck';
 import { logger } from './services/logger';
 import { UpdateNotificationBanner } from './components/UpdateNotificationBanner';
+import { SyncFailureBanner } from './components/SyncFailureBanner';
 import { ListsPushIndicator } from './components/ListsPushIndicator';
 import { useBackendLifecycle } from './features/lifecycle/hooks/useBackendLifecycle';
 import type { AppState } from './types';
@@ -392,6 +393,7 @@ function App() {
   return (
     <div className="ui-shell min-h-screen transition-colors duration-200">
       <UpdateNotificationBanner />
+      <SyncFailureBanner />
       <Header />
       <main className="app-main">
         <AppRouteSync />

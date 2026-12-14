@@ -1471,5 +1471,13 @@
     "download": "下载",
     "detected-from-filenames-and-release-metadata-no": "按文件名与 Release 元数据识别，未验证安装包安全性，也不会自动运行。你始终可以在下方资产列表中手动选择其他资产。",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "已排除 {{v1}} 个不适用于当前设备的资产（源代码、校验和、签名、调试符号、blockmap、其他平台/架构）。"
+  },
+  "syncFailureBanner": {
+    "title": "改动尚未同步到服务器",
+    "detail-unauthorized": "API 密钥缺失或不正确，请在「设置 → 后端」重新填写。",
+    "detail-api-secret-missing": "服务器尚未配置 API 密钥。请先为 Worker 设置 API_SECRET，再到「设置 → 后端」填写。",
+    "detail-failed": "同步失败。本地数据已保留，下次改动时会重试。",
+    "retry": "重试",
+    "dismiss": "关闭"
   }
 }

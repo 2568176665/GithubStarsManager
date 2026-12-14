@@ -5,7 +5,6 @@ import {
   startAutoSync,
   stopAutoSync,
   syncFromBackend,
-  tryRestoreAuthFromBackend,
 } from '../../../services/autoSync';
 
 /** Delay used when requestIdleCallback is unavailable. */
@@ -65,12 +64,9 @@ export const useBackendLifecycle = (hasHydrated: boolean): void => {
       try {
         await backend.init();
         if (backend.isAvailable && !cancelled) {
-          // Session restoration must precede the data pull so a fresh browser
-          // receives authentication state before it consumes backend records.
-          await tryRestoreAuthFromBackend();
-          // No local-token sync here: this Worker strips github_token from
-          // PUT /settings (it uses the GITHUB_TOKEN secret), so the request
-          // would only cost a cross-border round trip plus a D1 write.
+          // No session restore and no token sync here: this Worker keeps the
+          // GitHub token as a Worker Secret and strips github_token from
+          // PUT /settings, so both calls could only ever fail.
           if (!cancelled) {
             await syncFromBackend();
           }

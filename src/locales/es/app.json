@@ -1471,5 +1471,13 @@
     "download": "Descargar",
     "detected-from-filenames-and-release-metadata-no": "Se detecta a partir de nombres de archivo y metadatos del Release. No se comprueba la seguridad ni se ejecuta nada automáticamente. Siempre puedes elegir otro recurso en la lista de abajo.",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "Se excluyeron {{v1}} recursos que no aplican a este dispositivo (código fuente, sumas de verificación, firmas, símbolos de depuración, blockmaps, otras plataformas o arquitecturas)."
+  },
+  "syncFailureBanner": {
+    "title": "Los cambios no llegan al servidor",
+    "detail-unauthorized": "Falta el secreto de API o es incorrecto. Vuelve a introducirlo en Ajustes → Backend.",
+    "detail-api-secret-missing": "El servidor aún no tiene secreto de API. Configura API_SECRET en el Worker y luego introdúcelo en Ajustes → Backend.",
+    "detail-failed": "La sincronización falló. Los datos locales se conservan y se reintentará en el próximo cambio.",
+    "retry": "Reintentar",
+    "dismiss": "Cerrar"
   }
 }

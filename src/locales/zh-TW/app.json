@@ -1471,5 +1471,13 @@
     "download": "下載",
     "detected-from-filenames-and-release-metadata-no": "依檔名與 Release 中繼資料辨識，未驗證安裝包安全性，也不會自動執行。你隨時可以在下方資產清單中手動選擇其他資產。",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "已排除 {{v1}} 個不適用於目前裝置的資產（原始碼、校驗和、簽章、偵錯符號、blockmap、其他平台/架構）。"
+  },
+  "syncFailureBanner": {
+    "title": "變更尚未同步到伺服器",
+    "detail-unauthorized": "API 密鑰缺失或不正確，請在「設定 → 後端」重新填寫。",
+    "detail-api-secret-missing": "伺服器尚未設定 API 密鑰。請先為 Worker 設定 API_SECRET，再到「設定 → 後端」填寫。",
+    "detail-failed": "同步失敗。本機資料已保留，下次變更時會重試。",
+    "retry": "重試",
+    "dismiss": "關閉"
   }
 }

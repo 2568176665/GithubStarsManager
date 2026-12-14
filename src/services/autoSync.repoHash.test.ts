@@ -460,7 +460,10 @@ describe('backend pushes requested during another sync', () => {
     await pull;
     expect(await outcome).toBe('Failed to sync to backend');
     expect(useAppStore.getState().repositories.map(repo => repo.full_name)).toContain('owner/repo-2');
-    expect(backend.syncRepositories).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ full_name: 'owner/repo-2' })]));
+    expect(backend.syncRepositories).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ full_name: 'owner/repo-2' })]),
+      expect.any(Array),
+    );
     vi.mocked(backend.syncRepositories).mockResolvedValue(undefined);
     await expect(forceSyncToBackend()).resolves.toBeUndefined();
   });

@@ -110,6 +110,8 @@ export interface AppActions {
   setVectorSearchConfig: (config: Partial<VectorSearchConfig>) => void;
   setVectorSearchStatus: (status: VectorSearchStatus | undefined) => void;
   setVectorIndexingState: (state: Partial<VectorIndexingState>) => void;
+  /** Runtime-only banner text for a failed push; never persisted. */
+  setSyncError: (message: string | null) => void;
 
   // MCP service (local prefs; backend SQLite is source of truth when connected)
   setMcpConfig: (config: Partial<McpServiceConfig>) => void;

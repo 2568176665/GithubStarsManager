@@ -46,7 +46,6 @@ const mocks = vi.hoisted(() => {
     syncFromBackend: vi.fn(),
     startAutoSync: vi.fn(),
     stopAutoSync: vi.fn(),
-    tryRestoreAuthFromBackend: vi.fn(),
     startMcpElectronBridge: vi.fn(),
     stopMcpElectronBridge: vi.fn(),
     refreshMcpElectronBridge: vi.fn(),
@@ -88,7 +87,6 @@ vi.mock('./services/autoSync', async () => {
     syncFromBackend: mocks.syncFromBackend,
     startAutoSync: mocks.startAutoSync,
     stopAutoSync: mocks.stopAutoSync,
-    tryRestoreAuthFromBackend: mocks.tryRestoreAuthFromBackend,
   };
 });
 
@@ -134,28 +132,18 @@ describe('App backend initialization', () => {
     mocks.loadedViews.clear();
     mocks.backend.isAvailable = true;
     mocks.backend.init.mockResolvedValue(undefined);
-    mocks.tryRestoreAuthFromBackend.mockResolvedValue(false);
     mocks.startAutoSync.mockReturnValue(vi.fn());
   });
 
-  it('restores authentication before loading backend data without syncing the local token', async () => {
-    let finishRestore!: (restored: boolean) => void;
-    mocks.tryRestoreAuthFromBackend.mockReturnValue(new Promise<boolean>((resolve) => {
-      finishRestore = resolve;
-    }));
+  it('loads backend data before starting auto sync without writing settings', async () => {
     render(<MemoryRouter><App /></MemoryRouter>);
 
     await act(async () => {
       await Promise.resolve();
     });
-    expect(mocks.tryRestoreAuthFromBackend).toHaveBeenCalledOnce();
-    expect(mocks.syncFromBackend).not.toHaveBeenCalled();
-    expect(mocks.startAutoSync).not.toHaveBeenCalled();
 
-    await act(async () => {
-      finishRestore(false);
-    });
-
+    // The Worker strips github_token from settings writes and keeps the token
+    // as a Secret, so startup never has credentials to push back.
     expect(mocks.backend.syncSettings).not.toHaveBeenCalled();
     expect(mocks.syncFromBackend).toHaveBeenCalledOnce();
     expect(mocks.startAutoSync).toHaveBeenCalledOnce();

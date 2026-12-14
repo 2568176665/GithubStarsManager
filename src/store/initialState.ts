@@ -52,6 +52,7 @@ export const createInitialState = (): AppState => ({
       vectorSearchConfig: { ...defaultVectorSearchConfig },
       vectorSearchStatus: { ...defaultVectorSearchStatus },
       vectorIndexingState: { isIndexing: false, phase: null, phaseDone: 0, phaseTotal: 0, result: null },
+      syncError: null,
       mcpConfig: { ...defaultMcpConfig },
       similarView: null,
       webdavConfigs: [],

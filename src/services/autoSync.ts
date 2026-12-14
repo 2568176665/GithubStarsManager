@@ -2,7 +2,6 @@ import { backend } from './backendAdapter';
 import { useAppStore } from '../store/useAppStore';
 import { mergeRepositoriesPreservingLocalMetadata, stripLocalRepositoryFields } from '../utils/repositoryMerge';
 import { normalizeAssetFilters } from '../utils/assetFilters';
-import { createGitHubApiService } from './githubApiFactory';
 import { logger } from './logger';
 import type { Repository } from '../types';
 
@@ -66,6 +65,24 @@ const _lastHash = {
   settings: '',
 };
 
+/**
+ * Repository ids the client believes exist on the server. A push sends the full
+ * upsert list plus the ids that vanished locally, so two open tabs union their
+ * stars instead of deleting each other's.
+ */
+let _knownRemoteRepoIds: Set<number> = new Set();
+
+/** Runtime-only banner code for a failed push; the banner owns the wording. */
+function reportSyncFailure(reasons: unknown[]): void {
+  const messages = reasons.map((reason) => reason instanceof Error ? reason.message : String(reason)).join(' ');
+  const message = /\b401\b|unauthoriz/i.test(messages)
+    ? 'unauthorized'
+    : /API_SECRET_NOT_CONFIGURED|\b503\b/i.test(messages)
+      ? 'api-secret-missing'
+      : 'failed';
+  useAppStore.getState().setSyncError(message);
+}
+
 // Track the current sync-from-backend promise so force sync can wait
 let _syncPromise: Promise<void> | null = null;
 
@@ -110,8 +127,19 @@ export function resetSyncHashes(): void {
   _lastHash.settings = '';
 }
 
+/**
+ * Short fingerprint of a sync slice. The old implementation stored the whole
+ * JSON payload as the "hash", which kept several megabytes of strings alive per
+ * tab; the digest keeps the comparison cheap in memory as well as in time.
+ */
 function quickHash(data: unknown): string {
-  return JSON.stringify(data);
+  const payload = JSON.stringify(data);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < payload.length; index++) {
+    hash ^= payload.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `${payload.length.toString(36)}:${hash.toString(36)}`;
 }
 
 /**
@@ -188,93 +216,6 @@ export function shouldQueueVectorSearchRepairPush(backendConfig: unknown, localC
 function setRepositorySyncVisualState(isSyncing: boolean): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent('gsm:repository-sync-visual-state', { detail: { isSyncing } }));
-}
-
-let _isRestoringAuth = false;
-
-/**
- * Cross-browser/device session recovery (Issue #259).
- *
- * Only runs on a genuine bootstrap: no local session AND the client already
- * holds the backend API_SECRET (so it can authenticate). It NEVER overwrites an
- * existing local session — existing users' credentials and data are untouched.
- *
- * Bootstrap guard: the caller must have configured backendApiSecret once in
- * this browser (BackendPanel). With that, the backend hands back the GitHub
- * token it stores, and we re-validate it against the GitHub API before logging in.
- */
-export async function tryRestoreAuthFromBackend(): Promise<boolean> {
-  if (!backend.isAvailable || _isRestoringAuth) return false;
-
-  const state = useAppStore.getState();
-
-  // Never clobber an existing session (single-account safety guard).
-  if (state.user && state.githubToken) return false;
-
-  // Without an authenticated backend we have nothing to restore from.
-  if (!state.backendApiSecret) return false;
-
-  _isRestoringAuth = true;
-  try {
-    const restored = await backend.restoreAuth();
-    if (!restored?.github_token) return false;
-
-    // Re-check right before applying: the user may have logged in meanwhile.
-    const latest = useAppStore.getState();
-    if (latest.user || latest.githubToken) return false;
-
-    // 直连校验待恢复的 token 本身再采纳其身份；走代理时服务端用的是库里
-    // 当前 token，校验的就不是即将写入本地的这份凭据了。
-    const githubApi = createGitHubApiService(restored.github_token, { direct: true });
-    const user = await githubApi.getCurrentUser();
-
-    useAppStore.getState().setGitHubToken(restored.github_token);
-    useAppStore.getState().setUser(user);
-    logger.info('sync.restoreAuth', 'Restored session from backend', { login: user.login });
-    return true;
-  } catch (err) {
-    logger.warn('sync.restoreAuth', 'Failed to restore session from backend', { error: err instanceof Error ? err.message : String(err) });
-    return false;
-  } finally {
-    _isRestoringAuth = false;
-  }
-}
-
-/**
- * Repair the backend copy of an already authenticated local GitHub token.
- *
- * Lists GraphQL requests use the backend proxy, which reads the encrypted token
- * from backend settings instead of receiving the frontend token. Existing local
- * sessions can therefore have a working token while the backend copy is absent
- * (for example, when the backend was enabled after login or a previous settings
- * sync failed). Keep this repair separate from session restoration so it never
- * overwrites the local account with backend auth data.
- */
-const LOCAL_TOKEN_SYNC_TIMEOUT_MS = 5000;
-
-export async function syncLocalGitHubTokenToBackend(
-  timeoutMs = LOCAL_TOKEN_SYNC_TIMEOUT_MS,
-): Promise<boolean> {
-  if (!backend.isAvailable) return false;
-
-  const { githubToken } = useAppStore.getState();
-  if (!githubToken) return false;
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    await backend.syncSettings({ github_token: githubToken }, controller.signal);
-    logger.info('sync.githubToken', 'Synchronized local GitHub token to backend');
-    return true;
-  } catch (err) {
-    logger.warn('sync.githubToken', 'Failed to synchronize local GitHub token to backend', {
-      error: err instanceof Error ? err.message : String(err),
-    });
-    return false;
-  } finally {
-    clearTimeout(timeoutId);
-  }
 }
 
 /**
@@ -497,6 +438,8 @@ export async function syncFromBackend(options: { force?: boolean } = {}): Promis
           ? backendRepos
           : mergeRepositoriesPreservingLocalMetadata(backendRepos, localRepos);
         state.setRepositories(merged, options.force ? { allowEmpty: true } : undefined);
+        // The pull is now the basis for the next push's deletion set.
+        _knownRemoteRepoIds = new Set(backendRepos.map((repo) => repo.id));
         // Commit the RAW backend hash, not the merged one. The merge preserves
         // local-only metadata (e.g. vector_indexed_at) the backend never stores,
         // so hashing `merged` here made the next poll's backend hash differ
@@ -721,8 +664,11 @@ async function pushToBackend(): Promise<boolean> {
   try {
     const state = useAppStore.getState();
 
+    const currentRepoIds = new Set(state.repositories.map((repo) => repo.id));
+    const removedRepoIds = [..._knownRemoteRepoIds].filter((id) => !currentRepoIds.has(id));
+
     const results = await Promise.allSettled([
-      backend.syncRepositories(state.repositories),
+      backend.syncRepositories(state.repositories, removedRepoIds),
       backend.syncReleases(state.releases),
       backend.syncAIConfigs(state.aiConfigs),
       backend.syncWebDAVConfigs(state.webdavConfigs),
@@ -747,15 +693,21 @@ async function pushToBackend(): Promise<boolean> {
     if (failures.length > 0) {
       logger.warn('sync.pushToBackend', `Synced to backend with ${failures.length} error(s)`, { failureCount: failures.length, durationMs: Date.now() - pushStartTime });
       _hasPendingLocalChanges = true;
+      // Silent failures used to let users keep editing while nothing reached D1.
+      reportSyncFailure(failures.map((failure) => (failure as PromiseRejectedResult).reason));
     } else {
       logger.info('sync.pushToBackend', 'Synced to backend', { durationMs: Date.now() - pushStartTime });
+      useAppStore.getState().setSyncError(null);
     }
 
     // Only update _lastHash for successfully synced slices.
     // Hash the raw pushed payload (local-only fields like vector_indexed_at are
     // never stored by the backend), so the next pull compares against the same
     // projection and doesn't re-apply setRepositories after a push.
-    if (reposSync.status === 'fulfilled') _lastHash.repos = quickHash(stripLocalRepositoryFields(state.repositories));
+    if (reposSync.status === 'fulfilled') {
+      _lastHash.repos = quickHash(stripLocalRepositoryFields(state.repositories));
+      _knownRemoteRepoIds = currentRepoIds;
+    }
     if (releasesSync.status === 'fulfilled') _lastHash.releases = quickHash(state.releases);
     if (aiSync.status === 'fulfilled') _lastHash.ai = quickHash(state.aiConfigs);
     if (webdavSync.status === 'fulfilled') _lastHash.webdav = quickHash(state.webdavConfigs);

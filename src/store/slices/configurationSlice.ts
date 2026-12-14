@@ -23,6 +23,7 @@ export const createConfigurationSlice: AppStoreSlice<Pick<import('../types').App
   | 'setVectorSearchConfig'
   | 'setVectorSearchStatus'
   | 'setVectorIndexingState'
+  | 'setSyncError'
   | 'setMcpConfig'
 >> = (set) => ({
       // AI actions
@@ -39,6 +40,7 @@ export const createConfigurationSlice: AppStoreSlice<Pick<import('../types').App
         activeAIConfig: state.activeAIConfig === id ? null : state.activeAIConfig
       })),
       setActiveAIConfig: (activeAIConfig) => set({ activeAIConfig }),
+      setSyncError: (syncError) => set({ syncError }),
       setAIConfigs: (aiConfigs) => set({ aiConfigs }),
       setRepositoryChatSettings: (settings) => set((state) => ({
         repositoryChatSettings: { ...state.repositoryChatSettings, ...settings },

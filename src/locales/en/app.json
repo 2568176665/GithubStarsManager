@@ -1471,5 +1471,13 @@
     "download": "Download",
     "detected-from-filenames-and-release-metadata-no": "Detected from filenames and release metadata. No safety check is performed and nothing runs automatically. You can always pick another asset in the list below.",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "Excluded {{v1}} asset(s) that do not apply to this device (source code, checksums, signatures, debug symbols, blockmaps, other platforms or architectures)."
+  },
+  "syncFailureBanner": {
+    "title": "Changes are not reaching the server",
+    "detail-unauthorized": "The API secret is missing or wrong. Re-enter it in Settings → Backend.",
+    "detail-api-secret-missing": "The server has no API secret yet. Set the API_SECRET secret on the Worker, then enter it in Settings → Backend.",
+    "detail-failed": "Sync failed. Local data is kept and will be retried on the next change.",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
   }
 }

@@ -7,7 +7,6 @@ import { useAppStore } from '../../../store/useAppStore';
 import { useDialog } from '../../../hooks/useDialog';
 import { backend } from '../../../services/backendAdapter';
 import { normalizeBackendUrl } from '../../../utils/backendUrl';
-import { syncLocalGitHubTokenToBackend, tryRestoreAuthFromBackend } from '../../../services/autoSync';
 
 type BackendStatus = 'connected' | 'disconnected' | 'checking';
 
@@ -70,7 +69,6 @@ export const useBackendSettingsActions = (): BackendSettingsActions => {
       if (healthData) {
         setStatus('connected');
         setHealth({ version: healthData.version, timestamp: healthData.timestamp });
-        if (syncToken) void syncLocalGitHubTokenToBackend();
         return true;
       }
     } catch {
@@ -108,9 +106,6 @@ export const useBackendSettingsActions = (): BackendSettingsActions => {
       // login screen prefill).
       backend.rememberActiveUrl();
       toast(t('useBackendSettingsActions.backend-connection-successful'), 'success');
-      // These are deliberate manual settings actions; app-start restoration is not moved here.
-      void tryRestoreAuthFromBackend();
-      void syncLocalGitHubTokenToBackend();
     } catch {
       await backend.init(previousUrl ?? undefined);
       setStatus('disconnected');

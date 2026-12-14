@@ -1471,5 +1471,13 @@
     "download": "Herunterladen",
     "detected-from-filenames-and-release-metadata-no": "Erkannt anhand von Dateinamen und Release-Metadaten. Es findet keine Sicherheitsprüfung statt und es wird nichts automatisch ausgeführt. Du kannst unten jederzeit eine andere Datei auswählen.",
     "excluded-v1-asset-s-that-do-not-apply-to-this-de": "{{v1}} Datei(en) ausgeschlossen, die nicht zu diesem Gerät passen (Quellcode, Prüfsummen, Signaturen, Debug-Symbole, Blockmaps, andere Plattformen oder Architekturen)."
+  },
+  "syncFailureBanner": {
+    "title": "Änderungen erreichen den Server nicht",
+    "detail-unauthorized": "Das API-Geheimnis fehlt oder ist falsch. Gib es erneut unter Einstellungen → Backend ein.",
+    "detail-api-secret-missing": "Der Server hat noch kein API-Geheimnis. Setze API_SECRET im Worker und gib es dann unter Einstellungen → Backend ein.",
+    "detail-failed": "Synchronisierung fehlgeschlagen. Lokale Daten bleiben erhalten und werden bei der nächsten Änderung erneut gesendet.",
+    "retry": "Erneut versuchen",
+    "dismiss": "Schließen"
   }
 }
