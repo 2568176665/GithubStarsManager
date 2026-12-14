@@ -803,7 +803,7 @@ export class GitHubApiService {
   }
 
   async getAllStarredRepositories(): Promise<Repository[]> {
-    let allRepos: Repository[] = [];
+    const allRepos: Repository[] = [];
     let page = 1;
     const perPage = 100;
 
@@ -811,13 +811,17 @@ export class GitHubApiService {
       const repos = await this.getStarredRepositories(page, perPage);
       if (repos.length === 0) break;
 
-      allRepos = [...allRepos, ...repos];
+      // push instead of re-spreading: the old copy made the loop quadratic in
+      // the number of pages, which matters for libraries with thousands of stars.
+      allRepos.push(...repos);
 
       if (repos.length < perPage) break;
       page++;
 
-      // Rate limiting protection
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Only pace the loop while the remaining quota is genuinely low.
+      if (this.rateLimitRemaining !== null && this.rateLimitRemaining <= 100) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
     }
 
     return allRepos;
@@ -1061,7 +1065,7 @@ export class GitHubApiService {
   }
 
   async getAllWatchedRepositories(): Promise<Repository[]> {
-    let allRepos: Repository[] = [];
+    const allRepos: Repository[] = [];
     let page = 1;
     const perPage = 100;
 
@@ -1069,7 +1073,7 @@ export class GitHubApiService {
       const repos = await this.getWatchedRepositories(page, perPage);
       if (repos.length === 0) break;
 
-      allRepos = [...allRepos, ...repos];
+      allRepos.push(...repos);
 
       if (repos.length < perPage) break;
       page++;

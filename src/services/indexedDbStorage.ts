@@ -46,20 +46,47 @@ const safeLocalStorageRemove = (key: string): void => {
   }
 };
 
+/**
+ * One cached connection for the whole tab.
+ *
+ * `indexedDB.open` is the slow part of a read or write; opening (and closing) a
+ * fresh connection per transaction cost one open per flush and one per shard
+ * during hydration. The cache is dropped on `versionchange`/`close` so a schema
+ * upgrade in another tab cannot leave every later transaction failing.
+ */
+let dbPromise: Promise<IDBDatabase> | null = null;
+
 /** 仅对「打开数据库」设超时；事务本身由 oncomplete/onabort/onerror 保证收敛。 */
-const openDb = (): Promise<IDBDatabase> => withTimeout(new Promise<IDBDatabase>((resolve, reject) => {
-  const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+const openDb = (): Promise<IDBDatabase> => {
+  if (!dbPromise) {
+    dbPromise = withTimeout(new Promise<IDBDatabase>((resolve, reject) => {
+      const request = window.indexedDB.open(DB_NAME, DB_VERSION);
 
-  request.onupgradeneeded = () => {
-    const db = request.result;
-    if (!db.objectStoreNames.contains(STORE_NAME)) {
-      db.createObjectStore(STORE_NAME);
-    }
-  };
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
 
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => reject(request.error);
-}), 2000);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => {
+          dbPromise = null;
+        };
+        db.onclose = () => {
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error);
+    }), 2000).catch((error) => {
+      dbPromise = null;
+      throw error;
+    });
+  }
+  return dbPromise;
+};
 
 const idbGet = async (key: string): Promise<string | null> => {
   const db = await openDb();
@@ -70,13 +97,10 @@ const idbGet = async (key: string): Promise<string | null> => {
 
     req.onsuccess = () => resolve((req.result as string | undefined) ?? null);
     req.onerror = () => reject(req.error);
-    tx.oncomplete = () => db.close();
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB read transaction aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
@@ -89,15 +113,12 @@ const idbSet = async (key: string, value: string): Promise<void> => {
     tx.objectStore(STORE_NAME).put(value, key);
 
     tx.oncomplete = () => {
-      db.close();
       resolve();
     };
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB write transaction aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
@@ -110,15 +131,12 @@ const idbDelete = async (key: string): Promise<void> => {
     tx.objectStore(STORE_NAME).delete(key);
 
     tx.oncomplete = () => {
-      db.close();
       resolve();
     };
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB delete transaction aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
@@ -135,15 +153,12 @@ const idbSetMany = async (entries: ReadonlyArray<readonly [string, string]>): Pr
     }
 
     tx.oncomplete = () => {
-      db.close();
       resolve();
     };
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB batch transaction aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
@@ -165,15 +180,12 @@ const idbGetMany = async (keys: ReadonlyArray<string>): Promise<Array<string | n
     });
 
     tx.oncomplete = () => {
-      db.close();
       resolve(results);
     };
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB batch read transaction aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
@@ -188,13 +200,10 @@ const idbHasKey = async (key: string): Promise<boolean> => {
 
     req.onsuccess = () => resolve(req.result !== undefined);
     req.onerror = () => reject(req.error);
-    tx.oncomplete = () => db.close();
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB key probe aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
@@ -212,15 +221,12 @@ const idbDeleteWithDerivedKeys = async (name: string): Promise<void> => {
     }
 
     tx.oncomplete = () => {
-      db.close();
       resolve();
     };
     tx.onabort = () => {
-      db.close();
       reject(tx.error ?? new Error('[storage] IndexedDB delete transaction aborted'));
     };
     tx.onerror = () => {
-      db.close();
       reject(tx.error);
     };
   });
