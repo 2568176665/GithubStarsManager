@@ -134,7 +134,14 @@
     "choose-the-sources-checked-when-refreshing-relea": "Selecione as fontes a serem verificadas ao atualizar a versão. A duplicação será removida automaticamente quando várias fontes contiverem o mesmo warehouse.",
     "custom-repositories": "Lista de armazém personalizada",
     "when-custom-source-is-enabled-refresh-checks-rep": "Quando as fontes personalizadas são verificadas, a atualização verificará os repositórios nesta lista.",
-    "done": "Terminar"
+    "done": "Terminar",
+    "batch-all-duplicates": "Todos os {{skipped}} repositórios já estão na lista.",
+    "batch-none-added-with-invalid": "Nenhum repositório adicionado ({{skipped}} duplicados, {{invalid}} inválidos).",
+    "batch-added-summary": "{{added}} repositórios adicionados.",
+    "batch-added-with-skipped": "{{added}} repositórios adicionados ({{skipped}} duplicados, {{invalid}} inválidos).",
+    "batch-input-hint": "Suporta várias linhas ou itens separados por vírgula. Pressione Ctrl/Cmd + Enter para adicionar.",
+    "batch-input-placeholder": "Um por linha: owner/repo ou URL de repositório do GitHub",
+    "watch-sync-api-limit-note": "Devido às limitações da API do GitHub, apenas repositórios acompanhados com \"All Activity\" são sincronizados. Adicione repositórios configurados como \"Custom → Releases only\" na lista personalizada abaixo."
   },
   "releaseTimeline": {
     "no-release-subscriptions": "Sem assinatura de lançamento",
@@ -204,7 +211,11 @@
     "all-releases": "Todas as releases",
     "release-count": "{{count}} lançamentos",
     "no-assets-for-device": "Nenhum recurso encontrado para {{device}}",
-    "disable-current-system-filter": "Desativar o filtro “Este dispositivo”"
+    "disable-current-system-filter": "Desativar o filtro “Este dispositivo”",
+    "unsubscribe-source": "Cancelar inscrição de {{repo}}",
+    "search-sources": "Pesquisar fontes",
+    "search-source-repositories": "Pesquisar repositório…",
+    "no-matching-source-repositories": "Nenhum repositório de origem correspondente"
   },
   "repositoryReleaseSheet": {
     "this-release-has-no-downloadable-assets": "Não há recursos para download para esta versão.",
@@ -250,7 +261,8 @@
     "confirm-unstar": "Confirmar Cancelar Estrela",
     "cancel": "Cancelar",
     "confirm-unstar-2": "Confirmar cancelamento",
-    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "Tem certeza de que deseja cancelar a estrela \"{{v1}}\"? Isso removerá o repositório da sua coleção GitHub."
+    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "Tem certeza de que deseja cancelar a estrela \"{{v1}}\"? Isso removerá o repositório da sua coleção GitHub.",
+    "archived-star-disabled-hint": "Este repositório está arquivado; o GitHub restringe operações de Star/Unstar"
   },
   "useReleaseTimelineActions": {
     "all-marked-as-read": "Todos marcados como lidos",
@@ -276,5 +288,15 @@
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "{{v1}} Os repositórios de observação foram sincronizados.",
     "failed-to-sync-watch-repositories-check-network": "Falha ao sincronizar o armazém do Watch, verifique as permissões de rede ou token."
+  },
+  "releaseSourceUnsubscribeModal": {
+    "title": "Cancelar inscrição de releases",
+    "description-single": "Confirmar o cancelamento da assinatura da origem de release ativa deste repositório?",
+    "description-multiple": "Este repositório vem de múltiplas origens. Selecione de quais cancelar a inscrição:",
+    "source-starred-hint": "Cancelar a inscrição de releases do repositório com estrela",
+    "source-watch-hint": "Ocultar na origem sincronizada Watch e parar de verificar releases",
+    "source-custom-hint": "Remover da lista personalizada de repositórios",
+    "confirm": "Confirmar cancelamento",
+    "confirming": "Cancelando inscrição…"
   }
 }

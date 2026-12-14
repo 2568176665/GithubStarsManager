@@ -1,6 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Repository } from '../../../types';
+import { GitHubArchivedRepositoryError } from '../../../services/githubApi';
+import {
+  CUSTOM_RELEASE_SOURCE_ID,
+  STARRED_RELEASE_SOURCE_ID,
+  WATCH_CUSTOM_RELEASE_SOURCE_ID,
+  createCustomReleaseRepository,
+} from '../../../utils/releaseSources';
 import { useRepositoryCardActions } from './useRepositoryCardActions';
 import { useAppStore } from '../../../store/useAppStore';
 
@@ -60,12 +67,16 @@ vi.mock('../../../services/autoSync', () => ({
   forceSyncToBackend: mocks.forceSyncToBackend,
 }));
 
-vi.mock('../../../services/githubApi', () => ({
-  GitHubApiService: class {
-    unstarRepository = mocks.unstarRepository;
-    getRepositoryReadme = mocks.getRepositoryReadme;
-  },
-}));
+vi.mock('../../../services/githubApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../services/githubApi')>();
+  return {
+    ...actual,
+    GitHubApiService: class {
+      unstarRepository = mocks.unstarRepository;
+      getRepositoryReadme = mocks.getRepositoryReadme;
+    },
+  };
+});
 
 vi.mock('../../../services/logger', () => ({
   logger: { info: mocks.loggerInfo },
@@ -93,6 +104,11 @@ const repository: Repository = {
 
 const createStoreState = () => ({
   releaseSubscriptions: new Set<number>(),
+  releaseSourceSettings: {
+    enabledSourceIds: [STARRED_RELEASE_SOURCE_ID],
+    watchCustomReleaseRepos: [] as ReturnType<typeof createCustomReleaseRepository>[],
+    customReleaseRepos: [] as ReturnType<typeof createCustomReleaseRepository>[],
+  },
   analyzingRepositoryIds: new Set<number>(),
   githubToken: 'github-token',
   activeAIConfig: 'ai-config',
@@ -343,5 +359,103 @@ describe('useRepositoryCardActions', () => {
     expect(storeState.deleteRepository).toHaveBeenCalledWith(repository.id);
     expect(mocks.forceSyncToBackend).toHaveBeenCalledOnce();
     expect(mocks.toast).toHaveBeenCalledWith('已成功取消 Star', 'success');
+  });
+
+  it('exposes strict tri-state isArchived and blocks unstar before confirm when repository is archived', async () => {
+    const { result: unknownResult } = renderActions({ ...repository, archived: undefined });
+    expect(unknownResult.current.isArchived).toBe(false);
+
+    const { result: unarchivedResult } = renderActions({ ...repository, archived: false });
+    expect(unarchivedResult.current.isArchived).toBe(false);
+
+    const { result: archivedResult } = renderActions({ ...repository, archived: true });
+    expect(archivedResult.current.isArchived).toBe(true);
+
+    await act(async () => {
+      await archivedResult.current.unstar();
+    });
+
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(mocks.unstarRepository).not.toHaveBeenCalled();
+    expect(storeState.deleteRepository).not.toHaveBeenCalled();
+    expect(mocks.forceSyncToBackend).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      '该仓库已归档，GitHub 限制了对其的 Star/Unstar 操作。',
+      'warning',
+    );
+  });
+
+  it('shows the archived restriction toast when remote unstar rejects with GitHubArchivedRepositoryError', async () => {
+    mocks.unstarRepository.mockRejectedValue(new GitHubArchivedRepositoryError());
+    const { result } = renderActions({ ...repository, archived: undefined });
+
+    await act(async () => {
+      await result.current.unstar();
+    });
+
+    expect(mocks.confirm).toHaveBeenCalledOnce();
+    expect(storeState.deleteRepository).not.toHaveBeenCalled();
+    expect(mocks.forceSyncToBackend).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      '该仓库已归档，GitHub 限制了对其的 Star/Unstar 操作。',
+      'warning',
+    );
+  });
+
+  it('treats external watch/custom sources as tracked and shows a soft toast when removing starred subscription while external sources remain active', () => {
+    storeState.releaseSourceSettings = {
+      enabledSourceIds: [STARRED_RELEASE_SOURCE_ID, WATCH_CUSTOM_RELEASE_SOURCE_ID, CUSTOM_RELEASE_SOURCE_ID],
+      watchCustomReleaseRepos: [createCustomReleaseRepository('owner/example-repository', WATCH_CUSTOM_RELEASE_SOURCE_ID)!],
+      customReleaseRepos: [],
+    };
+    const { result, rerender } = renderActions();
+
+    expect(result.current.isSubscribed).toBe(true);
+    expect(result.current.isStarredSubscribed).toBe(false);
+    expect(result.current.externalReleaseSources).toEqual([WATCH_CUSTOM_RELEASE_SOURCE_ID]);
+
+    act(() => {
+      result.current.toggleReleaseSubscription();
+    });
+    expect(storeState.toggleReleaseSubscription).toHaveBeenCalledWith(repository.id);
+    expect(mocks.toast).not.toHaveBeenCalled();
+
+    storeState.releaseSubscriptions = new Set([repository.id]);
+    rerender();
+    expect(result.current.isStarredSubscribed).toBe(true);
+    expect(result.current.activeReleaseSources).toEqual([STARRED_RELEASE_SOURCE_ID, WATCH_CUSTOM_RELEASE_SOURCE_ID]);
+
+    act(() => {
+      result.current.toggleReleaseSubscription();
+    });
+    expect(storeState.toggleReleaseSubscription).toHaveBeenLastCalledWith(repository.id);
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.stringContaining('Watch 仓库'),
+      'info',
+    );
+  });
+
+  it('treats starred subscription as inactive and shows an info toast without mutating store when starred release source is disabled', () => {
+    storeState.releaseSubscriptions = new Set([repository.id]);
+    storeState.releaseSourceSettings = {
+      enabledSourceIds: [WATCH_CUSTOM_RELEASE_SOURCE_ID],
+      watchCustomReleaseRepos: [],
+      customReleaseRepos: [],
+    };
+    const { result } = renderActions();
+
+    expect(result.current.isStarredSourceEnabled).toBe(false);
+    expect(result.current.isStarredSubscribed).toBe(false);
+    expect(result.current.isSubscribed).toBe(false);
+
+    act(() => {
+      result.current.toggleReleaseSubscription();
+    });
+
+    expect(storeState.toggleReleaseSubscription).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledWith(
+      '星标订阅来源已关闭，请在 Release 来源设置中启用后再订阅。',
+      'info',
+    );
   });
 });

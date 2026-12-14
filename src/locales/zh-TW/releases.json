@@ -134,7 +134,14 @@
     "choose-the-sources-checked-when-refreshing-relea": "選擇刷新 Release 時要檢查的來源。多個來源包含同一倉庫時會自動去重。",
     "custom-repositories": "自訂倉庫列表",
     "when-custom-source-is-enabled-refresh-checks-rep": "勾選自訂來源後，刷新會檢查此清單中的倉庫。",
-    "done": "完成"
+    "done": "完成",
+    "batch-all-duplicates": "輸入的 {{skipped}} 個儲存庫均已在清單中。",
+    "batch-none-added-with-invalid": "未新增任何儲存庫（{{skipped}} 個重複，{{invalid}} 筆無效）。",
+    "batch-added-summary": "已新增 {{added}} 個儲存庫。",
+    "batch-added-with-skipped": "已新增 {{added}} 個儲存庫（略過 {{skipped}} 個重複，{{invalid}} 筆無效）。",
+    "batch-input-hint": "支援多行貼上或逗號分隔批次新增，按 Ctrl/Cmd + Enter 快速送出",
+    "batch-input-placeholder": "支援貼上多行，每行一個 owner/repo 或 GitHub 儲存庫連結",
+    "watch-sync-api-limit-note": "受限於 GitHub API，僅同步完整 Watch 的儲存庫；在 GitHub 網頁設為「Custom → Releases only」的儲存庫請透過下方自訂清單新增。"
   },
   "releaseTimeline": {
     "no-release-subscriptions": "沒有Release訂閱",
@@ -204,7 +211,11 @@
     "all-releases": "全部發布版本",
     "release-count": "{{count}} 則 Release",
     "no-assets-for-device": "找不到適用於 {{device}} 的資產",
-    "disable-current-system-filter": "關閉「目前系統」篩選器"
+    "disable-current-system-filter": "關閉「目前系統」篩選器",
+    "unsubscribe-source": "取消訂閱 {{repo}}",
+    "search-sources": "搜尋來源倉庫",
+    "search-source-repositories": "搜尋倉庫名稱…",
+    "no-matching-source-repositories": "沒有符合的來源倉庫"
   },
   "repositoryReleaseSheet": {
     "this-release-has-no-downloadable-assets": "該 Release 沒有可下載的資產。",
@@ -250,7 +261,8 @@
     "confirm-unstar": "確認取消 Star",
     "cancel": "取消",
     "confirm-unstar-2": "確認取消",
-    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "確定要取消 Star \"{{v1}}\" 嗎？這將會從您的 GitHub 收藏中移除該倉庫。"
+    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "確定要取消 Star \"{{v1}}\" 嗎？這將會從您的 GitHub 收藏中移除該倉庫。",
+    "archived-star-disabled-hint": "該倉庫已封存，GitHub 限制了對其的 Star/Unstar 操作"
   },
   "useReleaseTimelineActions": {
     "all-marked-as-read": "已全部標記為已讀",
@@ -276,5 +288,15 @@
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "已同步 {{v1}} 個 Watch 倉庫。",
     "failed-to-sync-watch-repositories-check-network": "同步 Watch 倉庫失敗，請檢查網路或 Token 權限。"
+  },
+  "releaseSourceUnsubscribeModal": {
+    "title": "取消訂閱 Release",
+    "description-single": "確認取消訂閱該倉庫的目前 Release 來源？",
+    "description-multiple": "該倉庫來自多個訂閱來源，請選擇要取消訂閱的來源：",
+    "source-starred-hint": "取消星標倉庫的 Release 鈴鐺訂閱",
+    "source-watch-hint": "在 Watch 同步來源中隱藏並不再檢查 Release",
+    "source-custom-hint": "從自訂訂閱列表中移除",
+    "confirm": "確認取消訂閱",
+    "confirming": "取消訂閱中…"
   }
 }

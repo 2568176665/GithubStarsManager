@@ -134,7 +134,14 @@
     "choose-the-sources-checked-when-refreshing-relea": "Выберите источники для проверки при обновлении выпуска. Дублирование будет автоматически удалено, если несколько источников содержат один и тот же склад.",
     "custom-repositories": "Пользовательский список складов",
     "when-custom-source-is-enabled-refresh-checks-rep": "Когда пользовательские источники проверены, обновление проверит репозитории в этом списке.",
-    "done": "Заканчивать"
+    "done": "Заканчивать",
+    "batch-all-duplicates": "Все указанные репозитории ({{skipped}}) уже есть в списке.",
+    "batch-none-added-with-invalid": "Новые репозитории не добавлены (дубликатов: {{skipped}}, некорректных: {{invalid}}).",
+    "batch-added-summary": "Добавлено репозиториев: {{added}}.",
+    "batch-added-with-skipped": "Добавлено репозиториев: {{added}} (дубликатов: {{skipped}}, некорректных: {{invalid}}).",
+    "batch-input-hint": "Поддерживается ввод нескольких строк или через запятую. Нажмите Ctrl/Cmd + Enter для добавления.",
+    "batch-input-placeholder": "По одному на строку: owner/repo или ссылка на репозиторий GitHub",
+    "watch-sync-api-limit-note": "Из-за ограничений GitHub API синхронизируются только репозитории с отслеживанием «All Activity». Репозитории в режиме «Custom → Releases only» добавляйте через пользовательский список ниже."
   },
   "releaseTimeline": {
     "no-release-subscriptions": "Нет подписки на выпуск",
@@ -204,7 +211,11 @@
     "all-releases": "Все Release",
     "release-count": "Release: {{count}}",
     "no-assets-for-device": "Не найдено файлов для {{device}}",
-    "disable-current-system-filter": "Отключить фильтр «Это устройство»"
+    "disable-current-system-filter": "Отключить фильтр «Это устройство»",
+    "unsubscribe-source": "Отписаться от {{repo}}",
+    "search-sources": "Поиск источников",
+    "search-source-repositories": "Поиск репозитория…",
+    "no-matching-source-repositories": "Нет подходящих исходных репозиториев"
   },
   "repositoryReleaseSheet": {
     "this-release-has-no-downloadable-assets": "Для этого выпуска нет загружаемых ресурсов.",
@@ -250,7 +261,8 @@
     "confirm-unstar": "Подтвердить Отменить Звездочку",
     "cancel": "Отмена",
     "confirm-unstar-2": "Подтвердить отмену",
-    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "Вы уверены, что хотите отменить звезду \"{{v1}}\"? Это приведет к удалению репозитория из вашей коллекции GitHub."
+    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "Вы уверены, что хотите отменить звезду \"{{v1}}\"? Это приведет к удалению репозитория из вашей коллекции GitHub.",
+    "archived-star-disabled-hint": "Этот репозиторий находится в архиве; GitHub ограничивает операции Star/Unstar"
   },
   "useReleaseTimelineActions": {
     "all-marked-as-read": "Все отмечено как прочитанное",
@@ -276,5 +288,15 @@
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "{{v1}} Репозитории часов синхронизированы.",
     "failed-to-sync-watch-repositories-check-network": "Не удалось синхронизировать хранилище Watch. Проверьте разрешения сети или токена."
+  },
+  "releaseSourceUnsubscribeModal": {
+    "title": "Отписаться от релизов",
+    "description-single": "Подтвердить отписку от активного источника релизов этого репозитория?",
+    "description-multiple": "Этот репозиторий добавлен из нескольких источников. Выберите источники для отписки:",
+    "source-starred-hint": "Отключить подписку на релизы избранного репозитория",
+    "source-watch-hint": "Скрыть из источника синхронизации Watch и прекратить проверку релизов",
+    "source-custom-hint": "Удалить из пользовательского списка репозиториев",
+    "confirm": "Подтвердить отписку",
+    "confirming": "Отписка…"
   }
 }

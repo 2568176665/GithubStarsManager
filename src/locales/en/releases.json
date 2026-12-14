@@ -134,7 +134,14 @@
     "choose-the-sources-checked-when-refreshing-relea": "Choose the sources checked when refreshing releases. Repositories appearing in multiple sources are deduplicated.",
     "custom-repositories": "Custom repositories",
     "when-custom-source-is-enabled-refresh-checks-rep": "When custom source is enabled, refresh checks repositories in this list.",
-    "done": "Done"
+    "done": "Done",
+    "batch-all-duplicates": "All {{skipped}} repositories are already in the list.",
+    "batch-none-added-with-invalid": "No repositories added ({{skipped}} duplicate, {{invalid}} invalid).",
+    "batch-added-summary": "Added {{added}} repositories.",
+    "batch-added-with-skipped": "Added {{added}} repositories ({{skipped}} duplicate, {{invalid}} invalid).",
+    "batch-input-hint": "Paste multiple lines or comma-separated entries. Press Ctrl/Cmd + Enter to add.",
+    "batch-input-placeholder": "One per line: owner/repo or GitHub repository URL",
+    "watch-sync-api-limit-note": "Due to GitHub API limits, only repositories watched with \"All Activity\" are synced. Add repositories set to \"Custom → Releases only\" on GitHub using the custom list below."
   },
   "releaseTimeline": {
     "filters": "Release filters",
@@ -204,7 +211,11 @@
     "all-releases": "All releases",
     "release-count": "{{count}} releases",
     "no-assets-for-device": "No assets found for {{device}}",
-    "disable-current-system-filter": "Turn off \"This device\" filter"
+    "disable-current-system-filter": "Turn off \"This device\" filter",
+    "unsubscribe-source": "Unsubscribe {{repo}}",
+    "search-sources": "Search sources",
+    "search-source-repositories": "Search repositories…",
+    "no-matching-source-repositories": "No matching source repositories"
   },
   "repositoryReleaseSheet": {
     "this-release-has-no-downloadable-assets": "This release has no downloadable assets.",
@@ -250,7 +261,8 @@
     "confirm-unstar": "Confirm Unstar",
     "cancel": "Cancel",
     "confirm-unstar-2": "Confirm Unstar",
-    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "Are you sure you want to unstar \"{{v1}}\"? This will remove the repository from your GitHub stars."
+    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "Are you sure you want to unstar \"{{v1}}\"? This will remove the repository from your GitHub stars.",
+    "archived-star-disabled-hint": "This repository is archived; GitHub restricts Star/Unstar operations"
   },
   "useReleaseTimelineActions": {
     "all-marked-as-read": "All marked as read",
@@ -276,5 +288,15 @@
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "Synced {{v1}} Watch repositories.",
     "failed-to-sync-watch-repositories-check-network": "Failed to sync Watch repositories. Check network or token permissions."
+  },
+  "releaseSourceUnsubscribeModal": {
+    "title": "Unsubscribe from Releases",
+    "description-single": "Confirm unsubscribing from this repository's active release source?",
+    "description-multiple": "This repository comes from multiple sources. Choose which source(s) to unsubscribe from:",
+    "source-starred-hint": "Unsubscribe from starred repository releases",
+    "source-watch-hint": "Hide from Watch sync source and stop checking releases",
+    "source-custom-hint": "Remove from custom release repository list",
+    "confirm": "Confirm Unsubscribe",
+    "confirming": "Unsubscribing…"
   }
 }

@@ -134,7 +134,14 @@
     "choose-the-sources-checked-when-refreshing-relea": "Release를 새로 고칠 때 확인할 소스를 선택하세요. 여러 소스에 동일한 창고가 포함되어 있으면 중복이 자동으로 제거됩니다.",
     "custom-repositories": "맞춤 창고 목록",
     "when-custom-source-is-enabled-refresh-checks-rep": "사용자 정의 소스를 선택하면 새로 고침을 통해 이 목록의 저장소가 확인됩니다.",
-    "done": "마치다"
+    "done": "마치다",
+    "batch-all-duplicates": "입력한 {{skipped}}개 저장소가 모두 이미 목록에 있습니다.",
+    "batch-none-added-with-invalid": "추가된 저장소가 없습니다 (중복 {{skipped}}개, 잘못된 항목 {{invalid}}개).",
+    "batch-added-summary": "저장소 {{added}}개를 추가했습니다.",
+    "batch-added-with-skipped": "저장소 {{added}}개를 추가했습니다 (중복 {{skipped}}개, 잘못된 항목 {{invalid}}개).",
+    "batch-input-hint": "여러 줄 붙여넣기 또는 쉼표 구분 일괄 추가 지원 (Ctrl/Cmd + Enter로 빠른 추가)",
+    "batch-input-placeholder": "한 줄에 하나씩 owner/repo 또는 GitHub 저장소 URL 입력",
+    "watch-sync-api-limit-note": "GitHub API 제한으로 인해 \"All Activity\"로 Watch한 저장소만 동기화됩니다. GitHub에서 \"Custom → Releases only\"로 설정한 저장소는 아래 사용자 지정 목록에서 추가하세요."
   },
   "releaseTimeline": {
     "no-release-subscriptions": "릴리스 구독 없음",
@@ -204,7 +211,11 @@
     "all-releases": "모든 Release",
     "release-count": "Release {{count}}개",
     "no-assets-for-device": "{{device}}에 사용할 수 있는 자산이 없습니다",
-    "disable-current-system-filter": "“이 기기” 필터 끄기"
+    "disable-current-system-filter": "“이 기기” 필터 끄기",
+    "unsubscribe-source": "{{repo}} 구독 취소",
+    "search-sources": "소스 검색",
+    "search-source-repositories": "저장소 이름 검색…",
+    "no-matching-source-repositories": "일치하는 소스 저장소가 없습니다"
   },
   "repositoryReleaseSheet": {
     "this-release-has-no-downloadable-assets": "이 릴리스에는 다운로드 가능한 자산이 없습니다.",
@@ -250,7 +261,8 @@
     "confirm-unstar": "확인 취소 별표",
     "cancel": "취소",
     "confirm-unstar-2": "취소 확인",
-    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "별표 \"{{v1}}\"을(를) 취소하시겠습니까? 그러면 GitHub 컬렉션에서 저장소가 제거됩니다."
+    "are-you-sure-you-want-to-unstar-v1-this-will-rem": "별표 \"{{v1}}\"을(를) 취소하시겠습니까? 그러면 GitHub 컬렉션에서 저장소가 제거됩니다.",
+    "archived-star-disabled-hint": "이 저장소는 보관됨 상태이며, GitHub에서 Star/Unstar 작업을 제한하고 있습니다"
   },
   "useReleaseTimelineActions": {
     "all-marked-as-read": "모두 읽음으로 표시됨",
@@ -276,5 +288,15 @@
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "{{v1}} 감시 저장소가 동기화되었습니다.",
     "failed-to-sync-watch-repositories-check-network": "Watch Warehouse를 동기화하지 못했습니다. 네트워크 또는 토큰 권한을 확인하세요."
+  },
+  "releaseSourceUnsubscribeModal": {
+    "title": "릴리스 구독 취소",
+    "description-single": "이 저장소의 현재 릴리스 소스 구독을 취소하시겠습니까?",
+    "description-multiple": "이 저장소는 여러 구독 소스에 포함되어 있습니다. 구독 취소할 소스를 선택하세요:",
+    "source-starred-hint": "스타 저장소의 릴리스 알림 구독 취소",
+    "source-watch-hint": "Watch 동기화 소스에서 숨기고 릴리스 확인 중지",
+    "source-custom-hint": "커스텀 릴리스 저장소 목록에서 제거",
+    "confirm": "구독 취소 확인",
+    "confirming": "구독 취소 중…"
   }
 }
