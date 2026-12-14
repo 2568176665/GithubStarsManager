@@ -57,6 +57,8 @@ Use TypeScript with two-space indentation, single quotes, semicolons, and the ex
 
 不要给与首屏代码共享依赖的第三方库做 per-package `manualChunks`：拆出 `radix-<name>` 会把 dialog/menu 也在用的内部模块拖进首屏，实测首屏从 9 个请求涨到 13 个。
 
+`src/index.css` 按「短规则一行、长规则展开」书写：声明数 ≤10 的规则压成单行，其余保持多行，缩进按嵌套层级固定 2 空格。修改样式时直接改原有块，不要在同一上下文再追加同名选择器块（历史遗留的重复块会放大文件体积并掩盖真正生效的声明）；删除规则前先在 `src/` 里确认类名没有任何引用。
+
 ## Testing Guidelines
 
 Frontend tests use Vitest; frontend UI tests use Testing Library with `jsdom`. Add focused tests for behavior changes, colocated with the implementation or under a feature’s `__tests__/` directory. No coverage threshold is enforced, but run coverage for substantial changes.

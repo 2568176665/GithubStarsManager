@@ -684,4 +684,17 @@
     </changelog>
     <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
   </version>
+  <version>
+    <number>0.9.3</number>
+    <releaseDate>2026-12-14</releaseDate>
+    <changelog>
+      <item>feat: 同步上游 v0.9.3：仓库页「已订阅 Release」改为统一 star/watch/自定义三来源筛选，侧栏来源列表支持搜索与悬停退订。</item>
+      <item>feat: 自定义 Release 来源支持多行或逗号分隔批量导入，并提示 Watch API 只能同步「All Activity」仓库的限制。</item>
+      <item>feat: 向量搜索新增索引批次大小与并发数设置；遇到 429 按 Retry-After 指数退避并共享冷却，400 invalid_json 自动二分拆批隔离脏数据，请求前清洗非法 Unicode 字符。</item>
+      <item>fix: 归档仓库取消 Star 会被 GitHub 以 403 拒绝，现精准识别并前置禁用，批量取消时跳过归档仓库并汇总提示。</item>
+      <item>feat: 新增可访问的 HSV 颜色选择器组件；下拉选择框文本统一左对齐。</item>
+      <item>perf: 重排 index.css，删除无引用规则并把短规则压成单行，7097 行降到 3195 行，样式声明保持不变。</item>
+    </changelog>
+    <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
+  </version>
 </versions>
