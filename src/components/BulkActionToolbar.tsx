@@ -5,10 +5,12 @@ import { Repository } from '../types';
 import { useAppStore } from '../store/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from './ui/button';
+import { isArchivedRepository } from '../utils/repositoryHealth';
 
 interface BulkActionToolbarProps {
   selectedCount: number;
   repositories: Repository[];
+  allSelectedArchived?: boolean;
   onSelectAll: () => void;
   onDeselectAll: () => void;
   onBulkAction: (action: string, repos: Repository[]) => Promise<void>;
@@ -26,6 +28,7 @@ interface TooltipState {
 export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
   selectedCount,
   repositories,
+  allSelectedArchived,
   onSelectAll,
   onDeselectAll,
   onBulkAction,
@@ -166,6 +169,15 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
   };
 
   const t = useT('app');
+  const isUnstarDisabledByArchive = allSelectedArchived ?? (
+    repositories.length > 0 && repositories.every((repo) => isArchivedRepository(repo) === true)
+  );
+
+  React.useEffect(() => {
+    if (isUnstarDisabledByArchive && showConfirm === 'unstar') {
+      setShowConfirm(null);
+    }
+  }, [isUnstarDisabledByArchive, showConfirm]);
 
   if (!shouldRender) return null;
 
@@ -217,9 +229,17 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={t('bulkActionToolbar.unstar-selected-repositories')}
-              onClick={(e) => handleAction('unstar', e)}
-              disabled={isProcessing}
+              aria-label={isUnstarDisabledByArchive
+                ? t('repositories:bulkActionToolbar.all-selected-archived-unstar-disabled')
+                : t('bulkActionToolbar.unstar-selected-repositories')}
+              title={isUnstarDisabledByArchive
+                ? t('repositories:bulkActionToolbar.all-selected-archived-unstar-disabled')
+                : t('bulkActionToolbar.unstar-selected-repositories')}
+              onClick={(e) => {
+                if (isUnstarDisabledByArchive) return;
+                void handleAction('unstar', e);
+              }}
+              disabled={isProcessing || isUnstarDisabledByArchive}
               className={`flex-shrink-0 flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 p-0 rounded-lg transition-colors ${
                 showConfirm === 'unstar'
                   ? 'bg-destructive text-destructive-foreground hover:opacity-90'

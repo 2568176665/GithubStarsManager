@@ -8,6 +8,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useDiscoveryRepoActions } from '../features/discovery/hooks/useDiscoveryRepoActions';
 import { useTranslatedDescription } from '../hooks/useTranslatedDescription';
 import { avatarSrc } from '../services/avatarUrl';
+import { isArchivedRepository } from '../utils/repositoryHealth';
 import { ReadmeModal } from './ReadmeModal';
 import { WeeklyIssueModal } from './WeeklyIssueModal';
 import { XTweetModal } from './XTweetModal';
@@ -35,8 +36,16 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
   const translatedDescription = useTranslatedDescription(repo.description);
   const displayDescription = translatedDescription ?? repo.description ?? null;
 
-  const { analyze, star, executeUnstar, isAnalyzing, isStarring, isStarred } =
-    useDiscoveryRepoActions({ repo });
+  const {
+    analyze,
+    star,
+    executeUnstar,
+    isAnalyzing,
+    isStarring,
+    isStarred,
+    isArchived: isArchivedFromActions,
+  } = useDiscoveryRepoActions({ repo });
+  const isArchived = isArchivedFromActions ?? isArchivedRepository(repo) === true;
 
   const [readmeModalOpen, setReadmeModalOpen] = useState(false);
   // 取消Star确认对话框状态（确认 UI 留 View；动作本体在 useDiscoveryRepoActions）
@@ -85,7 +94,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
   // 处理添加/取消Star：已 Star 时打开自定义确认 Modal，否则执行添加
   const handleStar = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!githubToken || isStarring) return;
+    if (!githubToken || isStarring || isArchived) return;
     if (isStarred) {
       setUnstarConfirmOpen(true);
       return;
@@ -264,13 +273,17 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
               <Button
                 size="icon"
                 onClick={handleStar}
-                disabled={!githubToken || isStarring}
+                disabled={!githubToken || isStarring || isArchived}
                 className={`app-row-action disabled:opacity-50 disabled:cursor-not-allowed ${
                   isStarred
                     ? 'text-primary'
                     : ''
                 }`}
-                title={isStarred ? t('subscriptionRepoCard.unstar') : t('subscriptionRepoCard.add-star')}
+                title={
+                  isArchived
+                    ? t('subscriptionRepoCard.archived-star-disabled-hint')
+                    : (isStarred ? t('subscriptionRepoCard.unstar') : t('subscriptionRepoCard.add-star'))
+                }
               >
                 {isStarring ? (
                   <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
