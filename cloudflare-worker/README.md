@@ -19,10 +19,11 @@ cd cloudflare-worker
 npm ci
 npx wrangler d1 migrations apply github-stars-manager --remote
 npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put API_SECRET
 npm run deploy
 ```
 
-`npm run deploy` 已包含 `--keep-vars`，会保留 Cloudflare 中已有的变量。`GITHUB_TOKEN` 用于 Worker 代管 GitHub 账号和 GitHub API 代理；AI 配置、WebDAV 配置、向量搜索配置及应用状态由前端保存到 D1。
+`npm run deploy` 已包含 `--keep-vars`，会保留 Cloudflare 中已有的变量。`GITHUB_TOKEN` 用于 Worker 代管 GitHub 账号和 GitHub API 代理；`API_SECRET` 是 `/api/*` 的访问密钥，缺省时除 `/api/health`、`/api/avatar` 外一律返回 503；AI 配置、WebDAV 配置、向量搜索配置及应用状态由前端保存到 D1。
 
 ## 日常开发与更新
 
@@ -45,6 +46,7 @@ npm run dev
 
 Worker 保持现有 `/api/*` 契约，主要包括：
 
+- `/api/health`、`/api/avatar`：公开接口，其余 `/api/*` 都要求 `Authorization: Bearer <API_SECRET>` 或 `X-Api-Secret`
 - `/api/health`：健康检查
 - `/api/session`：使用 Worker Secret 获取代管 GitHub 账号
 - `/api/proxy/github/*`：GitHub API 代理
@@ -72,6 +74,11 @@ Worker 保持现有 `/api/*` 契约，主要包括：
 
 ```bash
 npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put API_SECRET
 ```
+
+`API_SECRET` 必须与前端「设置 → 后端」里填写的 API 密钥一致，否则所有同步与搜索请求返回 401；未配置时返回 503 `API_SECRET_NOT_CONFIGURED`。可选的 `ALLOWED_ORIGIN` 变量（逗号分隔）用于把 CORS 限定到指定来源。
+
+存储的 AI、Embedding、WebDAV 凭据不会经 `GET /api/configs/*` 回传，响应里只有 `hasApiKey` / `hasPassword`。
 
 部署 Worker 时始终保留 `--keep-vars`，避免部署配置覆盖线上已有变量。
