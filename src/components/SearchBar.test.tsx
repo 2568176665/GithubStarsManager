@@ -220,6 +220,42 @@ describe('SearchBar', () => {
     }
   });
 
+  it('commits the real-time query so search results apply under the default star sort', () => {
+    vi.useFakeTimers();
+    const setSearchFilters = vi.fn();
+    const setSearchResults = vi.fn();
+    const repositories = [
+      createRepository({ id: 1, name: 'nested-rain', full_name: 'owner/nested-rain' }),
+      createRepository({ id: 2, name: 'vector-search', full_name: 'owner/vector-search' }),
+    ];
+    currentState = createStoreState({
+      // stars desc is the default sort; it previously made App treat the
+      // real-time search results as inactive and render all repositories.
+      searchFilters: { ...defaultSearchFilters, sortBy: 'stars', sortOrder: 'desc' },
+      repositories,
+      setSearchFilters,
+      setSearchResults,
+    });
+    mockUseAppStore.mockImplementation(((selector?: (state: unknown) => unknown) => (selector ? selector(currentState) : currentState)) as unknown as typeof useAppStore);
+
+    try {
+      render(<SearchBar />);
+      const input = screen.getByRole('textbox');
+
+      fireEvent.change(input, { target: { value: 'rain' } });
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+
+      expect(setSearchResults).toHaveBeenLastCalledWith([
+        expect.objectContaining({ name: 'nested-rain' }),
+      ]);
+      expect(setSearchFilters).toHaveBeenCalledWith({ query: 'rain' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('resets stale real-time results when the input becomes whitespace-only', () => {
     vi.useFakeTimers();
     const repositories = [

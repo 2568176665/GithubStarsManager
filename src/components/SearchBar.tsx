@@ -350,6 +350,12 @@ export const SearchBar: React.FC = () => {
     // Apply other filters
     const finalFiltered = applyFilters(filtered);
     setSearchResults(finalFiltered);
+    // Commit the query so the view switches to searchResults. Without this,
+    // the default stars-desc sort leaves hasActiveSearchFilters false and
+    // App keeps rendering the full repositories list during real-time search.
+    if (useAppStore.getState().searchFilters?.query !== query) {
+      setSearchFilters({ query });
+    }
     
     const endTime = performance.now();
     console.log(`Real-time search completed in ${(endTime - startTime).toFixed(2)}ms`);
