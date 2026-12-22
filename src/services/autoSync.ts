@@ -1,6 +1,6 @@
 import { backend } from './backendAdapter';
 import { useAppStore } from '../store/useAppStore';
-import { mergeRepositoriesPreservingLocalMetadata, stripLocalRepositoryFields } from '../utils/repositoryMerge';
+import { CLIENT_ONLY_REPOSITORY_FIELDS, mergeRepositoriesPreservingLocalMetadata } from '../utils/repositoryMerge';
 import { normalizeAssetFilters } from '../utils/assetFilters';
 import { logger } from './logger';
 import type { Repository } from '../types';
@@ -127,19 +127,201 @@ export function resetSyncHashes(): void {
   _lastHash.settings = '';
 }
 
-/**
- * Short fingerprint of a sync slice. The old implementation stored the whole
- * JSON payload as the "hash", which kept several megabytes of strings alive per
- * tab; the digest keeps the comparison cheap in memory as well as in time.
- */
-function quickHash(data: unknown): string {
-  const payload = JSON.stringify(data);
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < payload.length; index++) {
-    hash ^= payload.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
+// Scratch buffer for zero-allocation finite number hashing (IEEE-754 float64 -> 2x uint32)
+const _hashFloat64 = new Float64Array(1);
+const _hashUint32 = new Uint32Array(_hashFloat64.buffer);
+
+// Transient single-threaded accumulator state for streamHash (reset per call)
+let _h1 = 0;
+let _h2 = 0;
+const _keyCacheRaw: Array<string[] | null> = [null, null, null, null];
+const _keyCacheSorted: Array<string[] | null> = [null, null, null, null];
+const _keyCacheIgnoredKeys: Array<ReadonlySet<string> | undefined | null> = [null, null, null, null];
+let _keyCacheCursor = 0;
+
+function mixHashInt(v: number): void {
+  _h1 = Math.imul(_h1 ^ v, 0x01000193);
+  _h2 = Math.imul(_h2 ^ ((v + 0x9e3779b9) | 0), 0x85ebca6b);
+}
+
+function mixHashString(str: string): void {
+  let h1 = _h1;
+  let h2 = _h2;
+  const len = str.length;
+  h1 = Math.imul(h1 ^ len, 0x01000193);
+  h2 = Math.imul(h2 ^ ((len + 0x9e3779b9) | 0), 0x85ebca6b);
+  let i = 0;
+  const limit = len - 1;
+  while (i < limit) {
+    const pair = (str.charCodeAt(i) << 16) | str.charCodeAt(i + 1);
+    h1 = Math.imul(h1 ^ pair, 0x01000193);
+    h2 = Math.imul(h2 ^ ((pair + 0x9e3779b9) | 0), 0x85ebca6b);
+    i += 2;
   }
-  return `${payload.length.toString(36)}:${hash.toString(36)}`;
+  if (i < len) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ ((c + 0x9e3779b9) | 0), 0x85ebca6b);
+  }
+  _h1 = h1;
+  _h2 = h2;
+}
+
+function getSortedHashKeys(rawKeys: string[], ignoredKeys?: ReadonlySet<string>): string[] {
+  const len = rawKeys.length;
+  for (let s = 0; s < 4; s++) {
+    const cached = _keyCacheRaw[s];
+    if (cached !== null && cached.length === len && _keyCacheIgnoredKeys[s] === ignoredKeys) {
+      let match = true;
+      for (let i = 0; i < len; i++) {
+        if (cached[i] !== rawKeys[i]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) return _keyCacheSorted[s]!;
+    }
+  }
+
+  let filtered: string[];
+  if (ignoredKeys) {
+    filtered = [];
+    for (let i = 0; i < len; i++) {
+      const k = rawKeys[i];
+      if (!ignoredKeys.has(k)) filtered.push(k);
+    }
+  } else {
+    filtered = rawKeys.slice();
+  }
+  if (filtered.length > 1) {
+    filtered.sort();
+  }
+  _keyCacheRaw[_keyCacheCursor] = rawKeys;
+  _keyCacheSorted[_keyCacheCursor] = filtered;
+  _keyCacheIgnoredKeys[_keyCacheCursor] = ignoredKeys;
+  _keyCacheCursor = (_keyCacheCursor + 1) & 3;
+  return filtered;
+}
+
+// Only direct elements of the top-level repositories array drop client-only
+// fields, matching the legacy stripLocalRepositoryFields projection.
+function walkHashValue(
+  value: unknown,
+  ignoredKeys: ReadonlySet<string> | undefined,
+  depth: number,
+): void {
+  if (value === null) {
+    mixHashInt(0x4e);
+    return;
+  }
+
+  const valueType = typeof value;
+  if (valueType === 'string') {
+    mixHashInt(0x53);
+    mixHashString(value as string);
+    return;
+  }
+  if (valueType === 'number') {
+    const num = value as number;
+    if (!Number.isFinite(num)) {
+      mixHashInt(0x4e);
+      return;
+    }
+    mixHashInt(0x44);
+    _hashFloat64[0] = num === 0 ? 0 : num;
+    mixHashInt(_hashUint32[0]);
+    mixHashInt(_hashUint32[1]);
+    return;
+  }
+  if (valueType === 'boolean') {
+    mixHashInt(value ? 0x54 : 0x46);
+    return;
+  }
+  if (valueType === 'undefined') {
+    mixHashInt(0x55);
+    return;
+  }
+  if (valueType === 'bigint') {
+    mixHashInt(0x49);
+    mixHashString((value as bigint).toString());
+    return;
+  }
+  if (valueType !== 'object') {
+    mixHashInt(0x55);
+    return;
+  }
+
+  if (Array.isArray(value)) {
+    mixHashInt(0x41);
+    const len = value.length;
+    mixHashInt(len);
+    for (let i = 0; i < len; i++) {
+      const item = value[i];
+      if (item === undefined || typeof item === 'function' || typeof item === 'symbol') {
+        mixHashInt(0x4e);
+      } else {
+        walkHashValue(item, ignoredKeys, depth + 1);
+      }
+    }
+    mixHashInt(0x5d);
+    return;
+  }
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      mixHashInt(0x4e);
+    } else {
+      mixHashInt(0x53);
+      mixHashString(value.toISOString());
+    }
+    return;
+  }
+
+  mixHashInt(0x4f);
+  const record = value as Record<string, unknown>;
+  const sortedKeys = getSortedHashKeys(Object.keys(record), depth === 1 ? ignoredKeys : undefined);
+  for (let i = 0; i < sortedKeys.length; i++) {
+    const key = sortedKeys[i];
+    const propVal = record[key];
+    if (propVal === undefined || typeof propVal === 'function' || typeof propVal === 'symbol') {
+      continue;
+    }
+    mixHashInt(0x4b);
+    mixHashString(key);
+    walkHashValue(propVal, ignoredKeys, depth + 1);
+  }
+  mixHashInt(0x7d);
+}
+
+function streamHash(data: unknown, ignoredKeys?: ReadonlySet<string>): string {
+  _h1 = 0x811c9dc5 | 0;
+  _h2 = 0x811c9dc5 ^ 0x9e3779b9;
+  _keyCacheCursor = 0;
+  try {
+    walkHashValue(data, ignoredKeys, 0);
+  } finally {
+    _keyCacheRaw[0] = _keyCacheRaw[1] = _keyCacheRaw[2] = _keyCacheRaw[3] = null;
+    _keyCacheSorted[0] = _keyCacheSorted[1] = _keyCacheSorted[2] = _keyCacheSorted[3] = null;
+    _keyCacheIgnoredKeys[0] = _keyCacheIgnoredKeys[1] = _keyCacheIgnoredKeys[2] = _keyCacheIgnoredKeys[3] = null;
+  }
+
+  let h1 = _h1;
+  let h2 = _h2;
+  h1 ^= h2 >>> 16;
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 0x85ebca6b);
+  h1 = Math.imul(h1 ^ (h1 >>> 13), 0xc2b2ae35);
+  h1 ^= h1 >>> 16;
+
+  h2 ^= h1 >>> 16;
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 0x85ebca6b);
+  h2 = Math.imul(h2 ^ (h2 >>> 13), 0xc2b2ae35);
+  h2 ^= h2 >>> 16;
+
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+export function quickHash(data: unknown): string {
+  return streamHash(data);
 }
 
 /**
@@ -149,7 +331,7 @@ function quickHash(data: unknown): string {
  * fingerprints always project the identical shape (Issue #304 loop-breaker).
  */
 export function repositoryPayloadHash(repositories: Repository[]): string {
-  return quickHash(stripLocalRepositoryFields(repositories));
+  return streamHash(repositories, CLIENT_ONLY_REPOSITORY_FIELDS);
 }
 
 /** Canonical fingerprint for the vector search config.
@@ -705,7 +887,7 @@ async function pushToBackend(): Promise<boolean> {
     // never stored by the backend), so the next pull compares against the same
     // projection and doesn't re-apply setRepositories after a push.
     if (reposSync.status === 'fulfilled') {
-      _lastHash.repos = quickHash(stripLocalRepositoryFields(state.repositories));
+      _lastHash.repos = repositoryPayloadHash(state.repositories);
       _knownRemoteRepoIds = currentRepoIds;
     }
     if (releasesSync.status === 'fulfilled') _lastHash.releases = quickHash(state.releases);
