@@ -28,7 +28,7 @@ import {
   DialogTitle,
 } from '../ui/dialog';
 import { Checkbox } from '../ui/checkbox';
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import {
   Trash2,
   AlertTriangle,
@@ -717,16 +717,32 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
     }
   }, [addLog, showSuccess, showError, t]);
 
-  const handleImportFile = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const [isDragOver, setIsDragOver] = useState(false);
+  const dragDepthRef = useRef(0);
+
+  const isJsonFile = (file: File): boolean => {
+    const fileName = file.name.toLowerCase();
+    const mimeType = file.type.toLowerCase();
+    return (
+      fileName.endsWith('.json') ||
+      mimeType === 'application/json' ||
+      mimeType === 'text/json' ||
+      mimeType.endsWith('+json')
+    );
+  };
+
+  const processImportFile = useCallback((file: File) => {
+    if (!isJsonFile(file)) {
+      showError(t('dataManagementPanel.failed-to-parse-file-ensure-it-is-a-valid-json-f'));
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
         const content = e.target?.result as string;
         const data = JSON.parse(content) as ExportData;
-        
+
         if (!data.version || !data.data) {
           showError(t('dataManagementPanel.invalid-backup-file-format'));
           return;
@@ -737,9 +753,59 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
         showError(t('dataManagementPanel.failed-to-parse-file-ensure-it-is-a-valid-json-f'));
       }
     };
+    reader.onerror = () => {
+      showError(t('dataManagementPanel.failed-to-parse-file-ensure-it-is-a-valid-json-f'));
+    };
     reader.readAsText(file);
-    event.target.value = '';
   }, [showError, t]);
+
+  const handleImportFile = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      processImportFile(file);
+    }
+    event.target.value = '';
+  }, [processImportFile]);
+
+  const handleImportDragEnter = useCallback((event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current += 1;
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+    setIsDragOver(true);
+  }, []);
+
+  const handleImportDragOver = useCallback((event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+    setIsDragOver(true);
+  }, []);
+
+  const handleImportDragLeave = useCallback((event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDragOver(false);
+    }
+  }, []);
+
+  const handleImportDrop = useCallback((event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDragOver(false);
+
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+
+    processImportFile(file);
+  }, [processImportFile]);
 
   const importData = useCallback(async (selectedTypes: string[], mode: 'merge' | 'replace') => {
     if (!importPreview.data) return;
@@ -1706,7 +1772,16 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
                 <p className="text-sm text-muted-foreground dark:text-muted-foreground">{t('dataManagementPanel.import-data-from-json-file')}</p>
               </div>
             </div>
-            <div className="border-2 border-dashed border-border dark:border-border rounded-lg p-6 text-center">
+            <div
+              onDragEnter={handleImportDragEnter}
+              onDragOver={handleImportDragOver}
+              onDragLeave={handleImportDragLeave}
+              onDrop={handleImportDrop}
+              data-drag-over={isDragOver ? 'true' : undefined}
+              className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                isDragOver ? 'border-primary bg-primary/5' : 'border-border dark:border-border'
+              }`}
+            >
               <Upload className="w-8 h-8 text-muted-foreground dark:text-muted-foreground/70 mx-auto mb-2" />
               <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-2">
                 {t('dataManagementPanel.click-to-select-or-drag-file-here')}

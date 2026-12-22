@@ -138,7 +138,7 @@ export const GistView: React.FC = () => {
   };
 
   const handleSubmitGist = async (input: GistCreateInput | GistUpdateInput) => {
-    await submitGist(input, editingGist);
+    return submitGist(input, editingGist);
   };
 
   return (
