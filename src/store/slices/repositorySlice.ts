@@ -39,6 +39,7 @@ export const createRepositorySlice: AppStoreSlice<Pick<import('../types').AppAct
   | 'setListsPushError'
   | 'setCategoryListIdMap'
   | 'deleteRepository'
+  | 'deleteRepositories'
   | 'setAnalyzingRepository'
   | 'enterSimilarView'
   | 'resetSimilarView'
@@ -462,6 +463,57 @@ export const createRepositorySlice: AppStoreSlice<Pick<import('../types').AppAct
             : state.similarView,
           releases: filteredReleases,
           releaseSubscriptions: nextReleaseSubscriptions,
+          readReleases: nextReadReleases,
+        };
+      }),
+      deleteRepositories: (repoIds) => set((state) => {
+        if (repoIds.length === 0) return state;
+        const idSet = new Set(repoIds);
+
+        const nextRepositories = state.repositories.filter(r => !idSet.has(r.id));
+        const reposChanged = nextRepositories.length !== state.repositories.length;
+        const resolvedRepositories = reposChanged ? nextRepositories : state.repositories;
+
+        const nextSearchResults = state.searchResults === state.repositories
+          ? resolvedRepositories
+          : state.searchResults.filter(r => !idSet.has(r.id));
+        const searchChanged = nextSearchResults.length !== state.searchResults.length;
+
+        const nextSimilarResults = state.similarView
+          ? state.similarView.similarResults.filter(r => !idSet.has(r.id))
+          : null;
+        const similarChanged = nextSimilarResults !== null && state.similarView !== null
+          && nextSimilarResults.length !== state.similarView.similarResults.length;
+
+        const nextSubscriptions = new Set(state.releaseSubscriptions);
+        let subsChanged = false;
+        for (const repoId of idSet) {
+          if (nextSubscriptions.delete(repoId)) subsChanged = true;
+        }
+
+        const filteredReleases = state.releases.filter(release => !idSet.has(release.repository.id));
+        const releasesChanged = filteredReleases.length !== state.releases.length;
+
+        let nextReadReleases = state.readReleases;
+        if (releasesChanged) {
+          const remainingReleaseIds = new Set(filteredReleases.map(release => release.id));
+          nextReadReleases = new Set(
+            Array.from(state.readReleases).filter(releaseId => remainingReleaseIds.has(releaseId))
+          );
+        }
+
+        if (!reposChanged && !searchChanged && !similarChanged && !subsChanged && !releasesChanged) {
+          return state;
+        }
+
+        return {
+          repositories: resolvedRepositories,
+          searchResults: searchChanged ? nextSearchResults : state.searchResults,
+          similarView: similarChanged && state.similarView && nextSimilarResults
+            ? { ...state.similarView, similarResults: nextSimilarResults }
+            : state.similarView,
+          releases: releasesChanged ? filteredReleases : state.releases,
+          releaseSubscriptions: subsChanged ? nextSubscriptions : state.releaseSubscriptions,
           readReleases: nextReadReleases,
         };
       }),
