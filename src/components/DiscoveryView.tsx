@@ -1377,15 +1377,24 @@ export const DiscoveryView: React.FC = React.memo(() => {
               <TrendingHistoryPanel period={trendingTimeRange} platform={discoveryPlatform} />
             )}
 
-            {allRepos.length > 0 && (
-              <div className="app-flat-list app-discovery-list">
-                {allRepos.map((repo, index) => (
-                  <div key={repo.id} data-repo-index={index}>
-                    <SubscriptionRepoCard repo={repo} desktopSafeMode={isDesktopSafeMode} />
-                  </div>
-                ))}
-              </div>
-            )}
+            {allRepos.length > 0 && (() => {
+              const keyCounts = new Map<string, number>();
+              return (
+                <div className="app-flat-list app-discovery-list">
+                  {allRepos.map((repo, index) => {
+                    const baseKey = (repo.full_name || String(repo.id)).toLowerCase();
+                    const seen = keyCounts.get(baseKey) ?? 0;
+                    keyCounts.set(baseKey, seen + 1);
+                    const rowKey = seen === 0 ? baseKey : `${baseKey}#${seen}`;
+                    return (
+                      <div key={rowKey} data-repo-index={index}>
+                        <SubscriptionRepoCard repo={repo} desktopSafeMode={isDesktopSafeMode} />
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
 
             {currentIsLoadingMore && (
               <div className="flex items-center justify-center py-6 gap-3">
