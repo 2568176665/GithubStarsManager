@@ -1,8 +1,13 @@
 import { getIntlLocale } from '../i18n/format';
 import { useT } from "../i18n/useT";
 import React, { useState } from 'react';
-import { Calendar, Download, ExternalLink, Package, RefreshCw } from 'lucide-react';
-import { useUpdateActions, type VersionInfo } from '../features/settings/hooks/useUpdateActions';
+import { Calendar, CircleAlert, Download, ExternalLink, Package, RefreshCw } from 'lucide-react';
+import {
+  isUpdateCheckError,
+  useUpdateActions,
+  type UpdateCheckErrorCode,
+  type VersionInfo,
+} from '../features/settings/hooks/useUpdateActions';
 import { useAppStore } from '../store/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useDialog } from '../hooks/useDialog';
@@ -15,6 +20,12 @@ interface UpdateCheckerProps {
   onUpdateAvailable?: (version: VersionInfo) => void;
 }
 
+const ERROR_MESSAGE_KEY_BY_CODE: Record<UpdateCheckErrorCode, string> = {
+  NETWORK_ERROR: 'updateChecker.error-network',
+  HTTP_ERROR: 'updateChecker.error-http',
+  PARSE_ERROR: 'updateChecker.error-parse',
+};
+
 export const UpdateChecker: React.FC<UpdateCheckerProps> = ({ onUpdateAvailable }) => {
   const { language, setUpdateNotification, setUpdatePromptDismissedVersion } = useAppStore(useShallow((state) => ({
     language: state.language,
@@ -26,14 +37,14 @@ export const UpdateChecker: React.FC<UpdateCheckerProps> = ({ onUpdateAvailable 
   const [isChecking, setIsChecking] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<VersionInfo | null>(null);
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<UpdateCheckErrorCode | null>(null);
   const { isScrolling: isChangelogScrolling, handleScroll: handleChangelogScroll } = useScrollbarFlash(showUpdateDialog);
 
   const t = useT('app');
 
   const checkForUpdates = async (silent = false) => {
     setIsChecking(true);
-    setError(null);
+    setErrorCode(null);
     try {
       const result = await checkForUpdatesRemote();
       if (result.hasUpdate && result.latestVersion) {
@@ -50,11 +61,10 @@ export const UpdateChecker: React.FC<UpdateCheckerProps> = ({ onUpdateAvailable 
       } else if (!silent) {
         toast(t('updateChecker.you-are-already-using-the-latest-version'), 'info');
       }
-    } catch (error) {
-      const errorMessage = t('updateChecker.failed-to-check-for-updates-please-check-your-ne');
-      setError(errorMessage);
-      if (!silent) toast(errorMessage, 'error');
-      console.error('Update check failed:', error);
+    } catch (err) {
+      const nextCode: UpdateCheckErrorCode = isUpdateCheckError(err) ? err.code : 'NETWORK_ERROR';
+      setErrorCode(nextCode);
+      console.error('Update check failed:', err);
     } finally {
       setIsChecking(false);
     }
@@ -94,7 +104,15 @@ export const UpdateChecker: React.FC<UpdateCheckerProps> = ({ onUpdateAvailable 
           <span>{isChecking ? t('updateChecker.checking') : t('updateChecker.check-for-updates')}</span>
         </Button>
 
-        {error && <div role="alert" className="mt-2 rounded-lg border border-border bg-muted p-3 dark:border-border dark:bg-muted/40"><p className="text-sm text-muted-foreground dark:text-muted-foreground">{error}</p></div>}
+        {errorCode && (
+          <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <CircleAlert className="h-4 w-4 shrink-0" />
+            <span className="flex-1">{t(ERROR_MESSAGE_KEY_BY_CODE[errorCode])}</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => checkForUpdates(false)} disabled={isChecking}>
+              {t('updateChecker.retry')}
+            </Button>
+          </div>
+        )}
       </div>
 
       <Dialog open={showUpdateDialog} onOpenChange={setShowUpdateDialog}>
