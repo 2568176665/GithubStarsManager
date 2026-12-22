@@ -424,7 +424,7 @@ function App() {
               <Route
                 path={VIEW_PATHS.subscription}
                 element={
-                  <ErrorBoundary>
+                  <ErrorBoundary variant="view">
                     <DiscoverySubscriptionView />
                   </ErrorBoundary>
                 }
