@@ -293,10 +293,16 @@ export const useForkTimelineActions = () => {
               repo,
               fork.default_branch || 'main',
               fork.parent?.full_name || fork.source?.full_name,
-              abortController.signal,
+              { signal: abortController.signal },
             );
             if (!isCurrentRefresh()) return;
-            pendingNeedsSync.set(fork.id, result.needsSync);
+            const needsSync =
+              result.status === 'behind' || result.status === 'diverged'
+                ? true
+                : result.status === 'check_failed' || result.status === 'unchecked'
+                  ? undefined
+                  : false;
+            pendingNeedsSync.set(fork.id, needsSync);
             if (result.parentFullName && result.parentHtmlUrl && !fork.parent && !fork.source) {
               pendingParentPatches.set(fork.id, {
                 id: 0,

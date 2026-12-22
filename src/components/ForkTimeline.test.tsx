@@ -130,7 +130,7 @@ describe('ForkTimeline owner filtering', () => {
       getUserForks: vi.fn().mockResolvedValue([personalFork, orgFork]),
       getOrganizationForks: vi.fn().mockResolvedValue([orgFork]),
       getCurrentUser: vi.fn().mockResolvedValue(storeState.user),
-      checkForkSyncNeeded: vi.fn().mockResolvedValue({ needsSync: false }),
+      checkForkSyncNeeded: vi.fn().mockResolvedValue({ status: 'identical', behindBy: 0, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } }),
       getRepositoryWorkflows: vi.fn().mockResolvedValue([]),
       getBranches: vi.fn().mockResolvedValue(['main']),
       syncFork: vi.fn().mockResolvedValue({ hasUpdates: false, sourceUpdatedAt: null, mergeType: 'none' }),
@@ -196,7 +196,7 @@ describe('ForkTimeline owner filtering', () => {
       getUserForks: vi.fn().mockResolvedValue([renamedFork]),
       getOrganizationForks: vi.fn().mockResolvedValue([]),
       getCurrentUser,
-      checkForkSyncNeeded: vi.fn().mockResolvedValue({ needsSync: false }),
+      checkForkSyncNeeded: vi.fn().mockResolvedValue({ status: 'identical', behindBy: 0, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } }),
     } as unknown as GitHubApiService; });
 
     const { rerender } = render(<ForkTimeline />);
@@ -226,7 +226,7 @@ describe('ForkTimeline owner filtering', () => {
       getUserForks: vi.fn().mockResolvedValue([casedFork, orgFork]),
       getOrganizationForks: vi.fn().mockResolvedValue([]),
       getCurrentUser,
-      checkForkSyncNeeded: vi.fn().mockResolvedValue({ needsSync: false }),
+      checkForkSyncNeeded: vi.fn().mockResolvedValue({ status: 'identical', behindBy: 0, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } }),
     } as unknown as GitHubApiService; });
 
     render(<ForkTimeline />);
@@ -375,7 +375,7 @@ describe('ForkTimeline async session and sync contracts', () => {
       getUserForks: vi.fn().mockResolvedValue([personalFork]),
       getOrganizationForks: vi.fn().mockResolvedValue([]),
       getCurrentUser: vi.fn().mockResolvedValue(storeState.user),
-      checkForkSyncNeeded: vi.fn().mockResolvedValue({ needsSync: false }),
+      checkForkSyncNeeded: vi.fn().mockResolvedValue({ status: 'identical', behindBy: 0, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } }),
       getRepositoryWorkflows: vi.fn().mockResolvedValue([]),
       getBranches: vi.fn().mockResolvedValue(['main']),
       syncFork: vi.fn().mockResolvedValue({ hasUpdates: true, sourceUpdatedAt: '2026-02-01T00:00:00.000Z', mergeType: 'fast-forward' }),
@@ -415,7 +415,7 @@ describe('ForkTimeline async session and sync contracts', () => {
   });
 
   it('closes the upstream-sync modal and reports a localized error when branches cannot load', async () => {
-    const checkForkSyncNeeded = vi.fn().mockResolvedValue({ needsSync: true });
+    const checkForkSyncNeeded = vi.fn().mockResolvedValue({ status: 'behind', behindBy: 1, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } });
     MockGitHubApiService.mockImplementation(function () { return {
       getUserOrganizations: vi.fn().mockResolvedValue([]),
       getUserForks: vi.fn().mockResolvedValue([personalFork]),
@@ -435,7 +435,7 @@ describe('ForkTimeline async session and sync contracts', () => {
   });
 
   it('persists synced upstream time and read state to avoid re-reporting the same update', async () => {
-    const checkForkSyncNeeded = vi.fn().mockResolvedValue({ needsSync: true });
+    const checkForkSyncNeeded = vi.fn().mockResolvedValue({ status: 'behind', behindBy: 1, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } });
     MockGitHubApiService.mockImplementation(function () { return {
       getUserOrganizations: vi.fn().mockResolvedValue([]),
       getUserForks: vi.fn().mockResolvedValue([personalFork]),
@@ -482,7 +482,7 @@ describe('ForkTimeline branch request ordering', () => {
       getUserForks: vi.fn().mockResolvedValue([personalFork]),
       getOrganizationForks: vi.fn().mockResolvedValue([orgFork]),
       getCurrentUser: vi.fn().mockResolvedValue(storeState.user),
-      checkForkSyncNeeded: vi.fn().mockResolvedValue({ needsSync: false }),
+      checkForkSyncNeeded: vi.fn().mockResolvedValue({ status: 'identical', behindBy: 0, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } }),
     } as unknown as GitHubApiService; });
   });
 
@@ -496,7 +496,7 @@ describe('ForkTimeline branch request ordering', () => {
     const getBranches = vi.fn()
       .mockReturnValueOnce(firstRequest)
       .mockReturnValueOnce(secondRequest);
-    const checkForkSyncNeeded = vi.fn().mockResolvedValue({ needsSync: true });
+    const checkForkSyncNeeded = vi.fn().mockResolvedValue({ status: 'behind', behindBy: 1, aheadBy: 0, riskSignals: { totalChangedFiles: 0, removedFilesCount: 0, removedFilesRatio: 0, highDeletionRisk: false, workflowFilesChanged: false, changedWorkflowPaths: [], hasActiveWorkflows: false, forkArchived: false, parentArchived: false, hasAnyRisk: false } });
     MockGitHubApiService.mockImplementation(function () { return {
       getUserOrganizations: vi.fn().mockResolvedValue([]),
       getUserForks: vi.fn().mockResolvedValue([personalFork]),
@@ -519,7 +519,7 @@ describe('ForkTimeline branch request ordering', () => {
     expect(refreshButton).not.toBeNull();
     fireEvent.click(refreshButton);
     await waitFor(() => {
-      expect(checkForkSyncNeeded).toHaveBeenCalledWith('team-org', 'org-fork', 'main', 'upstream/org-fork', expect.any(AbortSignal));
+      expect(checkForkSyncNeeded).toHaveBeenCalledWith('team-org', 'org-fork', 'main', 'upstream/org-fork', { signal: expect.any(AbortSignal) });
     });
     fireEvent.click(await screen.findByRole('button', { name: '更新分支' }));
 

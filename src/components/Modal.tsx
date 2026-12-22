@@ -5,10 +5,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
-import { useOptionalDialog } from '../hooks/useDialog';
+import * as dialogHook from '../hooks/useDialog';
 import { useScrollbarFlash } from '../hooks/useScrollbarFlash';
 import { useT } from '../i18n/useT';
 import { cn } from '../lib/utils';
+
+const useNullDialog = () => null;
+
+function useSafeOptionalDialog() {
+  const useDialogContext = Object.prototype.hasOwnProperty.call(dialogHook, 'useOptionalDialog')
+    ? dialogHook.useOptionalDialog
+    : useNullDialog;
+  return useDialogContext();
+}
 
 type DialogContentPointerDownOutsideEvent = Parameters<
   NonNullable<React.ComponentProps<typeof DialogContent>['onPointerDownOutside']>
@@ -69,7 +78,7 @@ export const Modal: React.FC<ModalProps> = ({
   unsavedChangesConfirm,
 }) => {
   const { isScrolling, handleScroll } = useScrollbarFlash(isOpen);
-  const dialog = useOptionalDialog();
+  const dialog = useSafeOptionalDialog();
   const t = useT('app');
   const confirmingCloseRef = React.useRef(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
