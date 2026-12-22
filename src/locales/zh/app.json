@@ -1483,5 +1483,11 @@
     "detail-failed": "同步失败。本地数据已保留，下次改动时会重试。",
     "retry": "重试",
     "dismiss": "关闭"
+  },
+  "modal": {
+    "unsaved-changes-title": "放弃未保存的更改？",
+    "unsaved-changes-message": "您有未保存的更改，现在关闭将会丢失这些内容。",
+    "keep-editing": "继续编辑",
+    "discard-changes": "放弃更改"
   }
 }

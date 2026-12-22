@@ -1483,5 +1483,11 @@
     "detail-failed": "Sync failed. Local data is kept and will be retried on the next change.",
     "retry": "Retry",
     "dismiss": "Dismiss"
+  },
+  "modal": {
+    "unsaved-changes-title": "Discard unsaved changes?",
+    "unsaved-changes-message": "You have unsaved changes. Closing now will discard them.",
+    "keep-editing": "Keep editing",
+    "discard-changes": "Discard changes"
   }
 }

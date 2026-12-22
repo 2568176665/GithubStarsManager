@@ -1483,5 +1483,11 @@
     "detail-failed": "A sincronização falhou. Os dados locais foram mantidos e a nova tentativa ocorre na próxima alteração.",
     "retry": "Tentar novamente",
     "dismiss": "Fechar"
+  },
+  "modal": {
+    "unsaved-changes-title": "Descartar alterações não salvas?",
+    "unsaved-changes-message": "Você tem alterações não salvas. Fechar agora irá descartá-las.",
+    "keep-editing": "Continuar editando",
+    "discard-changes": "Descartar alterações"
   }
 }

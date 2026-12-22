@@ -1483,5 +1483,11 @@
     "detail-failed": "La synchronisation a échoué. Les données locales sont conservées et une nouvelle tentative aura lieu à la prochaine modification.",
     "retry": "Réessayer",
     "dismiss": "Fermer"
+  },
+  "modal": {
+    "unsaved-changes-title": "Ignorer les modifications non enregistrées ?",
+    "unsaved-changes-message": "Vous avez des modifications non enregistrées. Fermer maintenant les supprimera.",
+    "keep-editing": "Continuer l’édition",
+    "discard-changes": "Ignorer les modifications"
   }
 }

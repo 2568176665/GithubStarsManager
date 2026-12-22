@@ -1483,5 +1483,11 @@
     "detail-failed": "同期に失敗しました。ローカルのデータは保持され、次回の変更時に再試行します。",
     "retry": "再試行",
     "dismiss": "閉じる"
+  },
+  "modal": {
+    "unsaved-changes-title": "未保存の変更を破棄しますか？",
+    "unsaved-changes-message": "未保存の変更があります。今閉じると変更内容は失われます。",
+    "keep-editing": "編集を続ける",
+    "discard-changes": "変更を破棄"
   }
 }

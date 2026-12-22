@@ -5,27 +5,49 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
+import { useOptionalDialog } from '../hooks/useDialog';
 import { useScrollbarFlash } from '../hooks/useScrollbarFlash';
+import { useT } from '../i18n/useT';
 import { cn } from '../lib/utils';
 
-type DialogContentPointerDownOutsideHandler = NonNullable<
-  React.ComponentProps<typeof DialogContent>['onPointerDownOutside']
->;
+type DialogContentPointerDownOutsideEvent = Parameters<
+  NonNullable<React.ComponentProps<typeof DialogContent>['onPointerDownOutside']>
+>[0];
+
+export interface ModalRenderContext {
+  requestClose: () => void;
+}
+
+type ModalRenderable = React.ReactNode | ((context: ModalRenderContext) => React.ReactNode);
+
+export interface ModalUnsavedChangesConfirmOptions {
+  title?: string;
+  message?: string;
+  confirmText?: string;
+  cancelText?: string;
+  type?: 'danger' | 'warning' | 'info';
+}
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
-  children: React.ReactNode;
+  children: ModalRenderable;
   maxWidth?: string;
   fullscreen?: boolean;
-  footer?: React.ReactNode;
+  footer?: ModalRenderable;
   scrollable?: boolean;
   contentClassName?: string;
-  onPointerDownOutside?: DialogContentPointerDownOutsideHandler;
+  onPointerDownOutside?: (
+    event: DialogContentPointerDownOutsideEvent,
+    requestClose: () => void,
+  ) => void;
   onOverlayPointerDown?: React.PointerEventHandler<HTMLDivElement>;
   onCloseAutoFocus?: React.ComponentProps<typeof DialogContent>['onCloseAutoFocus'];
   closeLabel?: string;
+  closeDisabled?: boolean;
+  hasUnsavedChanges?: boolean;
+  unsavedChangesConfirm?: ModalUnsavedChangesConfirmOptions;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -42,8 +64,77 @@ export const Modal: React.FC<ModalProps> = ({
   onOverlayPointerDown,
   onCloseAutoFocus,
   closeLabel,
+  closeDisabled = false,
+  hasUnsavedChanges = false,
+  unsavedChangesConfirm,
 }) => {
   const { isScrolling, handleScroll } = useScrollbarFlash(isOpen);
+  const dialog = useOptionalDialog();
+  const t = useT('app');
+  const confirmingCloseRef = React.useRef(false);
+  const abortControllerRef = React.useRef<AbortController | null>(null);
+  const isOpenRef = React.useRef(isOpen);
+  const mountedRef = React.useRef(true);
+  const sessionRef = React.useRef(0);
+
+  const cancelPendingConfirm = React.useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    confirmingCloseRef.current = false;
+  }, []);
+
+  React.useEffect(() => {
+    isOpenRef.current = isOpen;
+    if (!isOpen) {
+      sessionRef.current += 1;
+      cancelPendingConfirm();
+    }
+  }, [cancelPendingConfirm, isOpen]);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      sessionRef.current += 1;
+      cancelPendingConfirm();
+    };
+  }, [cancelPendingConfirm]);
+
+  const requestClose = React.useCallback(() => {
+    if (closeDisabled) return;
+    if (!hasUnsavedChanges || !dialog) {
+      onClose();
+      return;
+    }
+    if (confirmingCloseRef.current) return;
+    confirmingCloseRef.current = true;
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+    const requestSession = sessionRef.current;
+
+    const confirmTitle = unsavedChangesConfirm?.title ?? t('modal.unsaved-changes-title');
+    const confirmMessage = unsavedChangesConfirm?.message ?? t('modal.unsaved-changes-message');
+    const confirmText = unsavedChangesConfirm?.confirmText ?? t('modal.discard-changes');
+    const cancelText = unsavedChangesConfirm?.cancelText ?? t('modal.keep-editing');
+
+    void dialog.confirm(confirmTitle, confirmMessage, {
+      confirmText,
+      cancelText,
+      type: unsavedChangesConfirm?.type ?? 'warning',
+      signal: abortController.signal,
+    }).then((confirmed) => {
+      if (abortControllerRef.current === abortController) {
+        abortControllerRef.current = null;
+        confirmingCloseRef.current = false;
+      }
+      if (!mountedRef.current || !isOpenRef.current || sessionRef.current !== requestSession) return;
+      if (confirmed) onClose();
+    });
+  }, [closeDisabled, dialog, hasUnsavedChanges, onClose, t, unsavedChangesConfirm]);
+
+  const renderContext = React.useMemo<ModalRenderContext>(() => ({ requestClose }), [requestClose]);
+  const resolvedChildren = typeof children === 'function' ? children(renderContext) : children;
+  const resolvedFooter = typeof footer === 'function' ? footer(renderContext) : footer;
 
   const content = scrollable ? (
     <>
@@ -55,11 +146,11 @@ export const Modal: React.FC<ModalProps> = ({
         className={cn('min-h-0 flex-1 overflow-y-auto px-6 py-5 scrollbar-on-scroll', isScrolling && 'scrolling', contentClassName)}
         onScroll={handleScroll}
       >
-        {children}
+        {resolvedChildren}
       </div>
-      {footer && (
+      {resolvedFooter && (
         <div data-testid="modal-footer" className="shrink-0 border-t border-border px-6 py-4">
-          {footer}
+          {resolvedFooter}
         </div>
       )}
     </>
@@ -68,12 +159,12 @@ export const Modal: React.FC<ModalProps> = ({
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
       </DialogHeader>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">{resolvedChildren}</div>
     </>
   );
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && requestClose()}>
       <DialogContent
         aria-describedby={undefined}
         fullscreen={fullscreen}
@@ -83,9 +174,14 @@ export const Modal: React.FC<ModalProps> = ({
         )}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => event.stopPropagation()}
-        onPointerDownOutside={onPointerDownOutside}
+        onPointerDownOutside={
+          onPointerDownOutside
+            ? (event) => onPointerDownOutside(event, requestClose)
+            : undefined
+        }
         onOverlayPointerDown={onOverlayPointerDown}
         onCloseAutoFocus={onCloseAutoFocus}
+        showClose={!closeDisabled}
         closeLabel={closeLabel}
       >
         {content}

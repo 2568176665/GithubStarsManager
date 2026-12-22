@@ -3,7 +3,7 @@
 
 
 import { useT } from '../i18n/useT';
-import React, { useState, useCallback, createContext, useContext, ReactNode, useMemo, useRef } from 'react';
+import React, { useState, useCallback, createContext, useContext, ReactNode, useMemo, useRef, useEffect } from 'react';
 import { Toast, ToastType } from '../components/ui/Toast';
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -29,10 +29,13 @@ interface DialogContextValue {
     confirmText?: string;
     cancelText?: string;
     type?: 'danger' | 'warning' | 'info';
+    signal?: AbortSignal;
   }) => Promise<boolean>;
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null);
+
+export const useOptionalDialog = (): DialogContextValue | null => useContext(DialogContext);
 
 export const useDialog = (): DialogContextValue => {
   const context = useContext(DialogContext);
@@ -59,6 +62,14 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
   });
 
   const pendingResolveRef = useRef<((value: boolean) => void) | null>(null);
+  const pendingCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => {
+    pendingCleanupRef.current?.();
+    pendingCleanupRef.current = null;
+    pendingResolveRef.current?.(false);
+    pendingResolveRef.current = null;
+  }, []);
 
   const toast = useCallback((message: string, type: ToastType = 'info') => {
     setToastState({ message, type, key: Date.now() });
@@ -75,14 +86,35 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
       confirmText?: string;
       cancelText?: string;
       type?: 'danger' | 'warning' | 'info';
+      signal?: AbortSignal;
     }
   ): Promise<boolean> => {
+    if (options?.signal?.aborted) {
+      return Promise.resolve(false);
+    }
+
     // Cancel any pending confirm so its awaiter does not hang.
+    pendingCleanupRef.current?.();
+    pendingCleanupRef.current = null;
     pendingResolveRef.current?.(false);
     pendingResolveRef.current = null;
 
     return new Promise((resolve) => {
       pendingResolveRef.current = resolve;
+      const signal = options?.signal;
+      if (signal) {
+        const handleAbort = () => {
+          if (pendingResolveRef.current !== resolve) return;
+          pendingCleanupRef.current = null;
+          pendingResolveRef.current = null;
+          resolve(false);
+          setConfirmState((prev) => ({ ...prev, isOpen: false }));
+        };
+        signal.addEventListener('abort', handleAbort, { once: true });
+        pendingCleanupRef.current = () => {
+          signal.removeEventListener('abort', handleAbort);
+        };
+      }
       setConfirmState({
         isOpen: true,
         title,
@@ -95,12 +127,16 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
   }, []);
 
   const handleConfirm = useCallback(() => {
+    pendingCleanupRef.current?.();
+    pendingCleanupRef.current = null;
     pendingResolveRef.current?.(true);
     pendingResolveRef.current = null;
     setConfirmState((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
   const handleCancel = useCallback(() => {
+    pendingCleanupRef.current?.();
+    pendingCleanupRef.current = null;
     pendingResolveRef.current?.(false);
     pendingResolveRef.current = null;
     setConfirmState((prev) => ({ ...prev, isOpen: false }));

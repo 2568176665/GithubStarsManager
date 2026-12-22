@@ -1483,5 +1483,11 @@
     "detail-failed": "Synchronisierung fehlgeschlagen. Lokale Daten bleiben erhalten und werden bei der nächsten Änderung erneut gesendet.",
     "retry": "Erneut versuchen",
     "dismiss": "Schließen"
+  },
+  "modal": {
+    "unsaved-changes-title": "Ungespeicherte Änderungen verwerfen?",
+    "unsaved-changes-message": "Sie haben ungespeicherte Änderungen. Beim Schließen gehen diese verloren.",
+    "keep-editing": "Weiter bearbeiten",
+    "discard-changes": "Änderungen verwerfen"
   }
 }
