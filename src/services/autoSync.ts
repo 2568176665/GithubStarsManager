@@ -30,8 +30,31 @@ let _hasPendingLocalChanges = false;
 type DeferredCollection = 'releases';
 const _demandedCollections = new Set<DeferredCollection>();
 
-// Debounce timer for push-to-backend
+// Debounce and max-wait timers for push-to-backend
 let _debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let _maxWaitTimer: ReturnType<typeof setTimeout> | null = null;
+let _pendingChangeCount = 0;
+
+const PUSH_DEBOUNCE_MS = 2000;
+const PUSH_MAX_WAIT_MS = 15_000;
+const PUSH_MAX_PENDING_CHANGES = 10;
+
+function clearPushTimers(): void {
+  if (_debounceTimer) {
+    clearTimeout(_debounceTimer);
+    _debounceTimer = null;
+  }
+  if (_maxWaitTimer) {
+    clearTimeout(_maxWaitTimer);
+    _maxWaitTimer = null;
+  }
+  _pendingChangeCount = 0;
+}
+
+function triggerDebouncedPush(): void {
+  clearPushTimers();
+  void syncToBackend();
+}
 
 // Polling timer for pull-from-backend
 let _pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -929,10 +952,7 @@ async function pushToBackend(): Promise<boolean> {
  * synchronization warning (e.g. the batch star import dialog).
  */
 export async function forceSyncToBackend(options: { reportFailures?: boolean } = {}): Promise<void> {
-  if (_debounceTimer) {
-    clearTimeout(_debounceTimer);
-    _debounceTimer = null;
-  }
+  clearPushTimers();
   _hasPendingLocalChanges = true;
   if (!await syncToBackend() && options.reportFailures) {
     throw new Error('Failed to sync to backend');
@@ -953,10 +973,7 @@ export function startAutoSync(): () => void {
     clearInterval(_pollTimer);
     _pollTimer = null;
   }
-  if (_debounceTimer) {
-    clearTimeout(_debounceTimer);
-    _debounceTimer = null;
-  }
+  clearPushTimers();
   // Reset in-flight state flags to prevent permanent sync blocking,
   // but preserve pull activity if an actual pull Promise is currently executing.
   if (!_syncPromise) {
@@ -991,15 +1008,26 @@ export function startAutoSync(): () => void {
     if (!changed) return;
 
     _hasPendingLocalChanges = true;
+    _pendingChangeCount += 1;
+    if (_pendingChangeCount >= PUSH_MAX_PENDING_CHANGES) {
+      triggerDebouncedPush();
+      return;
+    }
 
     // Debounce: wait 2s after last change before pushing
     if (_debounceTimer) {
       clearTimeout(_debounceTimer);
     }
     _debounceTimer = setTimeout(() => {
-      _debounceTimer = null;
-      void syncToBackend();
-    }, 2000);
+      triggerDebouncedPush();
+    }, PUSH_DEBOUNCE_MS);
+
+    // Max-wait ceiling: ensure continuous updates faster than 2s still flush periodically
+    if (!_maxWaitTimer) {
+      _maxWaitTimer = setTimeout(() => {
+        triggerDebouncedPush();
+      }, PUSH_MAX_WAIT_MS);
+    }
   });
   _storeUnsubscribe = unsubscribe;
 
@@ -1029,10 +1057,7 @@ export function startAutoSync(): () => void {
  * Stop auto-sync: clear debounce timer and unsubscribe from store.
  */
 export function stopAutoSync(unsubscribe: () => void): void {
-  if (_debounceTimer) {
-    clearTimeout(_debounceTimer);
-    _debounceTimer = null;
-  }
+  clearPushTimers();
   if (_pollTimer) {
     clearInterval(_pollTimer);
     _pollTimer = null;

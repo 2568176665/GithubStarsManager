@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Category, Repository } from '../../../types';
 import { useAppStore } from '../../../store/useAppStore';
 import { useDialog } from '../../../hooks/useDialog';
+import { useForegroundTaskGuard } from '../../../hooks/useForegroundTaskGuard';
 import { AIAnalysisOptimizer, type AnalysisResult } from '../../../services/aiAnalysisOptimizer';
 import { AIService } from '../../../services/aiService';
 import { createGitHubApiService } from '../../../services/githubApiFactory';
@@ -83,6 +84,8 @@ export const useRepositoryAnalysisJob = ({
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
+
+  useForegroundTaskGuard(isRunning && !isPaused);
 
   const t = useT('repositories');
 
