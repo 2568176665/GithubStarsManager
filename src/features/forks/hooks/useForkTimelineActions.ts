@@ -293,7 +293,7 @@ export const useForkTimelineActions = () => {
               repo,
               fork.default_branch || 'main',
               fork.parent?.full_name || fork.source?.full_name,
-              { signal: abortController.signal },
+              abortController.signal,
             );
             if (!isCurrentRefresh()) return;
             const needsSync =

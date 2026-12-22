@@ -519,7 +519,7 @@ describe('ForkTimeline branch request ordering', () => {
     expect(refreshButton).not.toBeNull();
     fireEvent.click(refreshButton);
     await waitFor(() => {
-      expect(checkForkSyncNeeded).toHaveBeenCalledWith('team-org', 'org-fork', 'main', 'upstream/org-fork', { signal: expect.any(AbortSignal) });
+      expect(checkForkSyncNeeded).toHaveBeenCalledWith('team-org', 'org-fork', 'main', 'upstream/org-fork', expect.any(AbortSignal));
     });
     fireEvent.click(await screen.findByRole('button', { name: '更新分支' }));
 
