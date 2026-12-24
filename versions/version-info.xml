@@ -697,4 +697,16 @@
     </changelog>
     <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
   </version>
+  <version>
+    <number>0.9.4</number>
+    <releaseDate>2026-12-24</releaseDate>
+    <changelog>
+      <item>feat: 同步上游 v0.9.4 核心逻辑：GraphQL 批量抓取、README 流式拉取、Fork 同步分类与批量商店操作、向量搜索与外部发现 Feed 接口升级。</item>
+      <item>fix: 修复 AI 显示模式派生、卡片底部裁切、备份拖放导入、Gist 保存失败保留、Release 取消订阅重置、更新检查错误分类与 Discovery 列表 key 稳定性。</item>
+      <item>perf: 优化搜索排序与成员差异预计算、位掩码资产兼容评估、流式 FNV-1a 同步指纹、仓库身份 WeakMap 缓存与 Fork 同步并发限制。</item>
+      <item>feat: 新增前台任务 Wake Lock 守卫与 autoSync 定期 flush、共享未保存更改确认守卫、ErrorBoundary 本地化文案与原地重试；迁移 Vite 至 Rolldown codeSplitting 并移除 query-string 与 autoprefixer。</item>
+      <item>note: 上游大范围 Design Token UI 重写未移植，保留本 Fork 现有界面；后续增强功能将继续按语义移植。</item>
+    </changelog>
+    <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
+  </version>
 </versions>
