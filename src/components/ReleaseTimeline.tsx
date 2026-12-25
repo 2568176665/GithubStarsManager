@@ -1104,14 +1104,14 @@ export const ReleaseTimeline: React.FC = () => {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   onClick={() => {
                     setSourceSearchQuery('');
                     sourceSearchInputRef.current?.focus();
                   }}
                   aria-label={t('releaseTimeline.clear-search')}
                   title={t('releaseTimeline.clear-search')}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 text-tertiary hover:text-foreground"
+                  className="absolute right-0.5 top-1/2 h-7 w-7 -translate-y-1/2 text-tertiary hover:text-foreground"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </Button>
@@ -1348,7 +1348,7 @@ export const ReleaseTimeline: React.FC = () => {
             {/* Mark All Read button */}
             <Button
               variant="ghost"
-              onClick={handleMarkAllRead}
+              onClick={() => void handleMarkAllRead()}
               disabled={isMarkingAllRead || unreadCount === 0}
               className="flex shrink-0 items-center space-x-2 rounded-lg bg-muted px-3 py-2 transition-[background-color] hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 dark:bg-muted/40 dark:hover:bg-accent"
               title={t('releaseTimeline.mark-all-as-read')}

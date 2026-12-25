@@ -242,6 +242,7 @@ const OverflowActionRow: React.FC<OverflowActionRowProps> = ({
   primaryActionCount,
   actionPreferences,
   selectionMode,
+  language,
   onAskRepository,
   docsUrl,
   githubUrl,

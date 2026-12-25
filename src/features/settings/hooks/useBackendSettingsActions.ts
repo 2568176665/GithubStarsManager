@@ -61,7 +61,7 @@ export const useBackendSettingsActions = (): BackendSettingsActions => {
   const [urlInput, setUrlInput] = useState(() => backend.configuredUrl?.replace(/\/api$/, '') || '');
   const [secretInput, setSecretInput] = useState(state.backendApiSecret || '');
 
-  const checkConnection = useCallback(async (syncToken: boolean, preferredUrl?: string) => {
+  const checkConnection = useCallback(async (_syncToken: boolean, preferredUrl?: string) => {
     setStatus('checking');
     try {
       await backend.init(preferredUrl);
