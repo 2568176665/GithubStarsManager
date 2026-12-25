@@ -286,12 +286,15 @@ export class EmbeddingClient {
   // ----------------------------------------------------------
   private async embedGemini(texts: string[], purpose: 'document' | 'query' = 'document', signal?: AbortSignal): Promise<number[][]> {
     const baseUrl = this.config.baseUrl.replace(/\/+$/, '');
-    const url = `${baseUrl}/v1beta/models/${this.config.model}:batchEmbedContents?key=${this.config.apiKey}`;
+    const url = `${baseUrl}/v1beta/models/${this.config.model}:batchEmbedContents`;
     const taskType = purpose === 'query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT';
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': this.config.apiKey,
+      },
       body: JSON.stringify({
         requests: texts.map((text) => ({
           model: `models/${this.config.model}`,

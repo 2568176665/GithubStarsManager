@@ -860,13 +860,12 @@ ${options.user}` : options.user;
     // HTTP details captured in debug mode
     const path = `v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`;
     const urlObj = new URL(buildApiUrl(this.config.baseUrl, path));
-    urlObj.searchParams.set('key', this.config.apiKey);
     const requestUrl = urlObj.toString();
-    // Mask API key in URL for debug logging
-    const maskedUrl = requestUrl.replace(/([?&]key=)[^&]+/, '$1***');
+    const maskedUrl = requestUrl;
     const requestHeaders: Record<string, string> = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'x-goog-api-key': '***',
     };
     let responseHeaders: Record<string, string> | undefined;
     let responseBodyPreview: string | undefined;
@@ -877,12 +876,13 @@ ${options.user}` : options.user;
       data = await backend.proxyAIRequestWithFallback(this.config.id, this.config, requestBody, options.signal);
     } else {
       const response = await fetch(requestUrl, {
-        // 直连在 URL 携带 API Key，禁止跟随重定向以防凭据外泄。
+        // 直连携带 API Key，禁止跟随重定向以防凭据外泄。
         redirect: 'error',
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'x-goog-api-key': this.config.apiKey,
         },
         body: JSON.stringify(requestBody),
         signal: options.signal,
@@ -1004,8 +1004,8 @@ ${options.user}` : options.user;
       const prompt = options.system ? `${options.system}\n\n${options.user}` : options.user;
       const urlObj = new URL(buildApiUrl(this.config.baseUrl, `v1beta/models/${encodeURIComponent(geminiModel)}:streamGenerateContent`));
       urlObj.searchParams.set('alt', 'sse');
-      urlObj.searchParams.set('key', this.config.apiKey);
       requestUrl = urlObj.toString();
+      headers['x-goog-api-key'] = this.config.apiKey;
       body = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
@@ -1054,6 +1054,7 @@ ${options.user}` : options.user;
     const debugHeaders: Record<string, string> = { ...headers };
     if (debugHeaders['Authorization']) debugHeaders['Authorization'] = 'Bearer ***';
     if (debugHeaders['x-api-key']) debugHeaders['x-api-key'] = '***';
+    if (debugHeaders['x-goog-api-key']) debugHeaders['x-goog-api-key'] = '***';
     const maskedUrl = requestUrl.replace(/([?&]key=)[^&]+/, '$1***');
 
     const response = await fetch(requestUrl, {
