@@ -709,4 +709,17 @@
     </changelog>
     <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
   </version>
+  <version>
+    <number>0.9.5</number>
+    <releaseDate>2026-12-25</releaseDate>
+    <changelog>
+      <item>security: Worker AI 代理的 Gemini API Key 改为 x-goog-api-key 请求头传参，跨域/降级重定向自动剥离凭证头，并为 configs/ai、configs/webdav 与 configs/embedding 的 GET 响应禁用 HTTP 缓存与 ETag。</item>
+      <item>perf: GitHub 星标与 Gist 分页支持 Link: rel="last" 并发抓取、低配额降并发退避、单调不减进度上报与防重复页死循环保护；语义搜索召回、批量取消 Star 与批量 Star 改用有界并发与批量 store 提交。</item>
+      <item>perf: 收口 abortUtils（isAbortError/createAbortError）、抽取 AIAnalysisOptimizer 共享 worker pool、预编译向量搜索结构化查询与分类匹配、按需计算 SearchBar facets、复用 RepositoryCard isRepoCustomized 短路判断、优化 Release 有效时间戳与来源索引并懒加载 LoginScreen。</item>
+      <item>perf: Chat agentToolLoop 支持有界并行只读工具调用，并发补充前 3 条 Issue 命中评论摘录。</item>
+      <item>feat: 新增 Gist 搜索防抖与 IME 保护、Star 同步取消控制与 Fork 工作流加载失败提示及重试按钮，并同步 10 种语言包。</item>
+      <item>note: 上游 Keep-Alive 视图保活重构、UI 基建重造（Undo Toast / FormField / Skeleton 等）、Tailwind v4 CSS-first 迁移、Prettier/Husky 与桌面端/服务端/CI 变更未移植。</item>
+    </changelog>
+    <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
+  </version>
 </versions>
