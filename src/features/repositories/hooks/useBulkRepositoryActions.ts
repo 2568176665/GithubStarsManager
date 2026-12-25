@@ -12,6 +12,7 @@ import { useDialog } from '../../../hooks/useDialog';
 import { forceSyncToBackend } from '../../../services/autoSync';
 import { createGitHubApiService } from '../../../services/githubApiFactory';
 import { isGitHubArchivedRepositoryError } from '../../../services/githubApi';
+import { mapPool } from '../../../services/githubListsApi';
 import { isArchivedRepository } from '../../../utils/repositoryHealth';
 import { computeCustomCategory, getAICategory, getDefaultCategory } from '../../../utils/categoryUtils';
 import {
@@ -42,6 +43,8 @@ export interface BulkRepositoryActions {
   unlockCategory: (repositories: Repository[]) => Promise<boolean>;
 }
 
+const BULK_UNSTAR_CONCURRENCY = 3;
+
 const formatFailures = (language: AppLanguage, failedRepositories: string[]) => {
   const t = makeT(language, 'repositories');
   if (failedRepositories.length === 0) return '';
@@ -60,7 +63,7 @@ export const useBulkRepositoryActions = ({
     githubToken,
     language,
     updateRepository,
-    deleteRepository,
+    deleteRepositories,
     toggleReleaseSubscription,
     batchUnsubscribeReleases,
     releaseSubscriptions,
@@ -68,7 +71,7 @@ export const useBulkRepositoryActions = ({
     githubToken: state.githubToken,
     language: state.language,
     updateRepository: state.updateRepository,
-    deleteRepository: state.deleteRepository,
+    deleteRepositories: state.deleteRepositories,
     toggleReleaseSubscription: state.toggleReleaseSubscription,
     batchUnsubscribeReleases: state.batchUnsubscribeReleases,
     releaseSubscriptions: state.releaseSubscriptions,
@@ -103,25 +106,29 @@ export const useBulkRepositoryActions = ({
     const successIds: number[] = [];
     const failedRepositories: string[] = [];
 
-    for (const repository of unstarTargets) {
-      try {
-        const [owner, name] = repository.full_name.split('/');
-        await githubApi.unstarRepository(owner, name);
-        successIds.push(repository.id);
-      } catch (error) {
-        console.error(`Failed to unstar ${repository.full_name}:`, error);
-        if (isGitHubArchivedRepositoryError(error)) {
-          failedRepositories.push(
-            t('useBulkRepositoryActions.failed-archived-reason', { repo: repository.full_name }),
-          );
-        } else {
-          failedRepositories.push(repository.full_name);
+    await mapPool(
+      unstarTargets,
+      async (repository) => {
+        try {
+          const [owner, name] = repository.full_name.split('/');
+          await githubApi.unstarRepository(owner, name);
+          successIds.push(repository.id);
+        } catch (error) {
+          console.error(`Failed to unstar ${repository.full_name}:`, error);
+          if (isGitHubArchivedRepositoryError(error)) {
+            failedRepositories.push(
+              t('useBulkRepositoryActions.failed-archived-reason', { repo: repository.full_name }),
+            );
+          } else {
+            failedRepositories.push(repository.full_name);
+          }
         }
-      }
-    }
+      },
+      BULK_UNSTAR_CONCURRENCY,
+    );
 
-    for (const repositoryId of successIds) {
-      deleteRepository(repositoryId);
+    if (successIds.length > 0) {
+      deleteRepositories(successIds);
     }
 
     await forceSyncToBackend();
@@ -137,7 +144,7 @@ export const useBulkRepositoryActions = ({
       failedRepositories.length > 0 ? 'error' : (archivedRepos.length > 0 ? 'warning' : 'success'),
     );
     return true;
-  }, [confirm, deleteRepository, githubToken, language, t, toast]);
+  }, [confirm, deleteRepositories, githubToken, language, t, toast]);
 
   const restore = useCallback(async (repositories: Repository[], config: RepositoryRestoreConfig) => {
     if (repositories.length === 0) return false;

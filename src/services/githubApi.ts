@@ -28,7 +28,7 @@ import {
 import { logger } from './logger';
 import { redactInline } from '../utils/logSanitizer';
 import { isReadmeCandidateItem, type GitHubReadmeCandidateItem } from '../utils/readmeVariants';
-import { createCombinedAbortController } from '../utils/abortUtils';
+import { createAbortError, createCombinedAbortController } from '../utils/abortUtils';
 import { translateBackendError } from '../utils/backendErrors';
 
 // 单次 fetch 尝试的超时：断网/睡眠时挂起的连接不会自行 reject，
@@ -44,6 +44,61 @@ const REFRESH_BATCH_BUDGET_MS = 10 * 60_000;
 const RELEASE_GRAPHQL_BATCH_SIZE = 40;
 const DEFAULT_INITIAL_RELEASE_SYNC_MAX_PAGES = 1;
 const MAX_PRERELEASE_SCAN_PAGES = 5;
+const DEFAULT_PAGINATION_CONCURRENCY = 4;
+const GIST_PAGINATION_CONCURRENCY = 3;
+const ADAPTIVE_RATE_LIMIT_THRESHOLD = 200;
+const MAX_ADAPTIVE_RETRY_AFTER_MS = 5000;
+
+interface GitHubResponseHeaders {
+  link: string | null;
+  rateLimitRemaining: number | null;
+  retryAfterSeconds: number | null;
+}
+
+function parseOptionalInt(raw: string | null): number | null {
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw.trim(), 10);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseRetryAfterSeconds(raw: string | null): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number.parseInt(trimmed, 10);
+    return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+  }
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    return Math.max(0, Math.ceil((dateMs - Date.now()) / 1000));
+  }
+  return null;
+}
+
+/**
+ * 解析 GitHub 分页响应头 `Link` 中的 `rel="last"` 页码。
+ * 例如 `<https://api.github.com/user/starred?page=30&per_page=100>; rel="last"` → `30`。
+ */
+export function parseLastPageFromLinkHeader(linkHeader: string | null): number | null {
+  if (!linkHeader) return null;
+  const segmentPattern = /<([^>]+)>\s*;([^,]*)/g;
+  let match: RegExpExecArray | null;
+  while ((match = segmentPattern.exec(linkHeader)) !== null) {
+    const [, urlPart, paramsPart] = match;
+    if (!/\brel\s*=\s*"?last"?/i.test(paramsPart)) continue;
+    try {
+      const parsedUrl = new URL(urlPart, 'https://api.github.com');
+      const pageRaw = parsedUrl.searchParams.get('page');
+      if (!pageRaw || !/^\d+$/.test(pageRaw)) return null;
+      const page = Number.parseInt(pageRaw, 10);
+      return Number.isSafeInteger(page) && page >= 1 ? page : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
 
 /** 超时中止与用户主动取消都表现为 AbortError；父信号未中止时才算超时。 */
 function isTimeoutAbort(error: unknown, parentSignal: AbortSignal | undefined): boolean {
@@ -845,6 +900,15 @@ export class GitHubApiService {
   }
 
   private async makeRequest<T>(endpoint: string, options: RequestInit & { operationTag?: string } = {}, signal?: AbortSignal): Promise<T> {
+    const { data } = await this.makeRequestWithHeaders<T>(endpoint, options, signal);
+    return data;
+  }
+
+  private async makeRequestWithHeaders<T>(
+    endpoint: string,
+    options: RequestInit & { operationTag?: string } = {},
+    signal?: AbortSignal,
+  ): Promise<{ data: T; headers: GitHubResponseHeaders }> {
     if (signal?.aborted) {
       throw new Error('Aborted');
     }
@@ -1088,9 +1152,15 @@ export class GitHubApiService {
       });
     }
 
+    const responseHeadersInfo: GitHubResponseHeaders = {
+      link: finalResponse.headers.get('Link'),
+      rateLimitRemaining: parseOptionalInt(finalResponse.headers.get('X-RateLimit-Remaining')),
+      retryAfterSeconds: parseRetryAfterSeconds(finalResponse.headers.get('Retry-After')),
+    };
+
     // 如果是starred repositories的响应，需要处理特殊格式
     if (endpoint.includes('/user/starred') && Array.isArray(data)) {
-      return (data as GitHubStarredItem[]).map((item) => {
+      const normalized = (data as GitHubStarredItem[]).map((item) => {
         // 如果使用了star+json格式，数据结构会不同
         if (item.starred_at && item.repo) {
           return {
@@ -1105,9 +1175,202 @@ export class GitHubApiService {
           license: toLicenseSpdxId(item.license),
         };
       }) as T;
+      return { data: normalized, headers: responseHeadersInfo };
     }
 
-    return data as T;
+    return { data: data as T, headers: responseHeadersInfo };
+  }
+
+  /**
+   * 通用分页拉取引擎：有 `Link: rel="last"` 时并发抓取第 2..lastPage 页；
+   * 缺少 `Link` 头时自动降级顺序分页，并在整页无新增 key 时停止以防死循环。
+   */
+  private async fetchAllPages<T>(options: {
+    fetchPage: (
+      page: number,
+      perPage: number,
+      signal: AbortSignal,
+    ) => Promise<{ data: T[]; headers: GitHubResponseHeaders }>;
+    perPage?: number;
+    concurrency?: number;
+    signal?: AbortSignal;
+    getKey: (item: T) => string | number;
+    onPageFetched?: (progress: { page: number; fetchedCount: number }) => void;
+  }): Promise<T[]> {
+    const {
+      fetchPage,
+      perPage = 100,
+      concurrency = DEFAULT_PAGINATION_CONCURRENCY,
+      signal,
+      getKey,
+      onPageFetched,
+    } = options;
+
+    if (signal?.aborted) {
+      throw createAbortError();
+    }
+
+    const childController = new AbortController();
+    const onExternalAbort = () => childController.abort();
+    signal?.addEventListener('abort', onExternalAbort, { once: true });
+
+    const deduplicateOrdered = (pages: Array<T[] | undefined>): T[] => {
+      const merged: T[] = [];
+      const seen = new Set<string | number>();
+      for (const items of pages) {
+        if (!items) continue;
+        for (const item of items) {
+          const key = getKey(item);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push(item);
+        }
+      }
+      return merged;
+    };
+
+    const isLowQuota = (headers: GitHubResponseHeaders): boolean =>
+      (headers.rateLimitRemaining !== null && headers.rateLimitRemaining < ADAPTIVE_RATE_LIMIT_THRESHOLD)
+      || (this.rateLimitRemaining !== null && this.rateLimitRemaining < ADAPTIVE_RATE_LIMIT_THRESHOLD);
+
+    const applyAdaptiveBackoff = async (headers: GitHubResponseHeaders): Promise<void> => {
+      if (headers.retryAfterSeconds !== null && headers.retryAfterSeconds > 0) {
+        await delayWithAbort(Math.min(headers.retryAfterSeconds * 1000, MAX_ADAPTIVE_RETRY_AFTER_MS), childController.signal);
+      }
+    };
+
+    let reportedPage = 0;
+    let reportedFetchedCount = 0;
+    const reportProgress = (page: number, fetchedCount: number): void => {
+      const nextPage = Math.max(reportedPage, page);
+      const nextCount = Math.max(reportedFetchedCount, fetchedCount);
+      if (nextPage === reportedPage && nextCount === reportedFetchedCount) return;
+      reportedPage = nextPage;
+      reportedFetchedCount = nextCount;
+      onPageFetched?.({ page: nextPage, fetchedCount: nextCount });
+    };
+
+    try {
+      const firstResponse = await fetchPage(1, perPage, childController.signal);
+      if (signal?.aborted) throw createAbortError();
+      const firstItems = Array.isArray(firstResponse.data) ? firstResponse.data : [];
+      if (firstItems.length === 0) return [];
+
+      let fetchedCount = firstItems.length;
+      reportProgress(1, fetchedCount);
+      if (signal?.aborted) throw createAbortError();
+
+      const lastPage = parseLastPageFromLinkHeader(firstResponse.headers.link);
+      if (firstItems.length < perPage || (lastPage !== null && lastPage <= 1)) {
+        return deduplicateOrdered([firstItems]);
+      }
+
+      let throttled = isLowQuota(firstResponse.headers);
+      let pendingRetryAfterSeconds = firstResponse.headers.retryAfterSeconds;
+
+      if (lastPage !== null && lastPage > 1) {
+        const pageSlots: Array<T[] | undefined> = new Array(lastPage);
+        pageSlots[0] = firstItems;
+
+        let nextPage = 2;
+        let fatalError: unknown = null;
+        const maxWorkers = Math.min(Math.max(1, concurrency), lastPage - 1);
+        const initialWorkers = throttled ? 1 : maxWorkers;
+
+        const worker = async (workerIndex: number): Promise<void> => {
+          while (true) {
+            if (fatalError !== null || childController.signal.aborted) return;
+            if (throttled && workerIndex > 0) return;
+            const page = nextPage++;
+            if (page > lastPage) return;
+            try {
+              if (throttled && pendingRetryAfterSeconds !== null && pendingRetryAfterSeconds > 0) {
+                const retrySeconds = pendingRetryAfterSeconds;
+                pendingRetryAfterSeconds = null;
+                await delayWithAbort(
+                  Math.min(retrySeconds * 1000, MAX_ADAPTIVE_RETRY_AFTER_MS),
+                  childController.signal,
+                );
+              }
+              const res = await fetchPage(page, perPage, childController.signal);
+              if (signal?.aborted) {
+                if (fatalError === null) fatalError = createAbortError();
+                childController.abort();
+                return;
+              }
+              if (isLowQuota(res.headers)) throttled = true;
+              if (res.headers.retryAfterSeconds !== null && res.headers.retryAfterSeconds > 0) {
+                throttled = true;
+                pendingRetryAfterSeconds = res.headers.retryAfterSeconds;
+              }
+              const items = Array.isArray(res.data) ? res.data : [];
+              pageSlots[page - 1] = items;
+              fetchedCount += items.length;
+              reportProgress(page, fetchedCount);
+              if (signal?.aborted) {
+                if (fatalError === null) fatalError = createAbortError();
+                childController.abort();
+                return;
+              }
+            } catch (err) {
+              if (fatalError === null) {
+                fatalError = signal?.aborted || isGitHubAbortError(err) ? createAbortError() : err;
+              }
+              childController.abort();
+              return;
+            }
+          }
+        };
+
+        await Promise.all(Array.from({ length: initialWorkers }, (_, idx) => worker(idx)));
+        if (fatalError !== null) throw fatalError;
+        if (signal?.aborted) throw createAbortError();
+        return deduplicateOrdered(pageSlots);
+      }
+
+      const merged: T[] = [];
+      const seen = new Set<string | number>();
+      const appendUnique = (items: T[]): number => {
+        let added = 0;
+        for (const item of items) {
+          const key = getKey(item);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push(item);
+          added += 1;
+        }
+        return added;
+      };
+      appendUnique(firstItems);
+      await applyAdaptiveBackoff(firstResponse.headers);
+
+      let page = 2;
+      while (true) {
+        if (signal?.aborted) throw createAbortError();
+        const res = await fetchPage(page, perPage, childController.signal);
+        if (signal?.aborted) throw createAbortError();
+        const items = Array.isArray(res.data) ? res.data : [];
+        if (items.length === 0) break;
+
+        const added = appendUnique(items);
+        if (added === 0) break;
+        fetchedCount += items.length;
+        reportProgress(page, fetchedCount);
+        if (signal?.aborted) throw createAbortError();
+        if (items.length < perPage) break;
+
+        await applyAdaptiveBackoff(res.headers);
+        page++;
+      }
+
+      return merged;
+    } catch (err) {
+      childController.abort();
+      if (signal?.aborted || isGitHubAbortError(err)) throw createAbortError();
+      throw err;
+    } finally {
+      signal?.removeEventListener('abort', onExternalAbort);
+    }
   }
 
   async getCurrentUser(): Promise<GitHubUser> {
@@ -1126,29 +1389,27 @@ export class GitHubApiService {
     return repos;
   }
 
-  async getAllStarredRepositories(): Promise<Repository[]> {
-    const allRepos: Repository[] = [];
-    let page = 1;
-    const perPage = 100;
-
-    while (true) {
-      const repos = await this.getStarredRepositories(page, perPage);
-      if (repos.length === 0) break;
-
-      // push instead of re-spreading: the old copy made the loop quadratic in
-      // the number of pages, which matters for libraries with thousands of stars.
-      allRepos.push(...repos);
-
-      if (repos.length < perPage) break;
-      page++;
-
-      // Only pace the loop while the remaining quota is genuinely low.
-      if (this.rateLimitRemaining !== null && this.rateLimitRemaining <= 100) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-    }
-
-    return allRepos;
+  async getAllStarredRepositories(
+    signal?: AbortSignal,
+    onProgress?: (progress: { page: number; fetchedCount: number }) => void,
+  ): Promise<Repository[]> {
+    return this.fetchAllPages<Repository>({
+      fetchPage: (page, perPage, pageSignal) =>
+        this.makeRequestWithHeaders<Repository[]>(
+          `/user/starred?page=${page}&per_page=${perPage}&sort=updated`,
+          {
+            headers: {
+              Accept: 'application/vnd.github.star+json',
+            },
+          },
+          pageSignal,
+        ),
+      perPage: 100,
+      concurrency: DEFAULT_PAGINATION_CONCURRENCY,
+      signal,
+      getKey: (repo) => repo.id,
+      onPageFetched: onProgress,
+    });
   }
 
   private mergeGistMetadata(existing: Gist | undefined, incoming: Gist, starred?: boolean): Gist {
@@ -1186,54 +1447,42 @@ export class GitHubApiService {
     return this.makeRequest<Gist[]>(`/gists?page=${page}&per_page=${perPage}`);
   }
 
-  async getAllGists(existingGists: Gist[] = []): Promise<Gist[]> {
-    let allGists: Gist[] = [];
-    let page = 1;
-    const perPage = 100;
-    const existingById = new Map(existingGists.map(gist => [gist.id, gist]));
-
-    while (true) {
-      const gists = await this.getGists(page, perPage);
-      if (gists.length === 0) break;
-
-      allGists = [
-        ...allGists,
-        ...gists.map(gist => this.mergeGistMetadata(existingById.get(gist.id), gist)),
-      ];
-
-      if (gists.length < perPage) break;
-      page++;
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-
-    return allGists;
+  async getAllGists(existingGists: Gist[] = [], signal?: AbortSignal): Promise<Gist[]> {
+    const existingById = new Map(existingGists.map((gist) => [gist.id, gist]));
+    const rawGists = await this.fetchAllPages<Gist>({
+      fetchPage: (page, perPage, pageSignal) =>
+        this.makeRequestWithHeaders<Gist[]>(
+          `/gists?page=${page}&per_page=${perPage}`,
+          {},
+          pageSignal,
+        ),
+      perPage: 100,
+      concurrency: GIST_PAGINATION_CONCURRENCY,
+      signal,
+      getKey: (gist) => gist.id,
+    });
+    return rawGists.map((gist) => this.mergeGistMetadata(existingById.get(gist.id), gist));
   }
 
   async getStarredGists(page = 1, perPage = 100): Promise<Gist[]> {
     return this.makeRequest<Gist[]>(`/gists/starred?page=${page}&per_page=${perPage}`);
   }
 
-  async getAllStarredGists(existingGists: Gist[] = []): Promise<Gist[]> {
-    let allGists: Gist[] = [];
-    let page = 1;
-    const perPage = 100;
-    const existingById = new Map(existingGists.map(gist => [gist.id, gist]));
-
-    while (true) {
-      const gists = await this.getStarredGists(page, perPage);
-      if (gists.length === 0) break;
-
-      allGists = [
-        ...allGists,
-        ...gists.map(gist => this.mergeGistMetadata(existingById.get(gist.id), gist, true)),
-      ];
-
-      if (gists.length < perPage) break;
-      page++;
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-
-    return allGists;
+  async getAllStarredGists(existingGists: Gist[] = [], signal?: AbortSignal): Promise<Gist[]> {
+    const existingById = new Map(existingGists.map((gist) => [gist.id, gist]));
+    const rawGists = await this.fetchAllPages<Gist>({
+      fetchPage: (page, perPage, pageSignal) =>
+        this.makeRequestWithHeaders<Gist[]>(
+          `/gists/starred?page=${page}&per_page=${perPage}`,
+          {},
+          pageSignal,
+        ),
+      perPage: 100,
+      concurrency: GIST_PAGINATION_CONCURRENCY,
+      signal,
+      getKey: (gist) => gist.id,
+    });
+    return rawGists.map((gist) => this.mergeGistMetadata(existingById.get(gist.id), gist, true));
   }
 
   async getGist(gistId: string, existing?: Gist): Promise<Gist> {
@@ -2373,11 +2622,14 @@ export class GitHubApiService {
     return { releases: sortedReleases, failedRepos };
   }
 
-  private async mutateStarredRepository(owner: string, repo: string, method: 'PUT' | 'DELETE'): Promise<void> {
+  private async mutateStarredRepository(owner: string, repo: string, method: 'PUT' | 'DELETE', signal?: AbortSignal): Promise<void> {
     try {
-      await this.makeRequest<void>(`/user/starred/${owner}/${repo}`, { method });
+      await this.makeRequest<void>(`/user/starred/${owner}/${repo}`, { method }, signal);
     } catch (error) {
       if (isGitHubArchivedRepositoryError(error)) {
+        throw error;
+      }
+      if (isGitHubAbortError(error)) {
         throw error;
       }
       if (error instanceof Error && error.message.startsWith('GitHub API error: 403 ')) {
@@ -2388,7 +2640,7 @@ export class GitHubApiService {
         }
         let repoDetail: { archived?: boolean } | null = null;
         try {
-          repoDetail = await this.makeRequest<{ archived?: boolean }>(`/repos/${owner}/${repo}`);
+          repoDetail = await this.makeRequest<{ archived?: boolean }>(`/repos/${owner}/${repo}`, {}, signal);
         } catch {
           // Best-effort probe failed; rethrow the original 403 error below.
         }
@@ -2400,12 +2652,12 @@ export class GitHubApiService {
     }
   }
 
-  async unstarRepository(owner: string, repo: string): Promise<void> {
-    await this.mutateStarredRepository(owner, repo, 'DELETE');
+  async unstarRepository(owner: string, repo: string, signal?: AbortSignal): Promise<void> {
+    await this.mutateStarredRepository(owner, repo, 'DELETE', signal);
   }
 
-  async starRepository(owner: string, repo: string): Promise<void> {
-    await this.mutateStarredRepository(owner, repo, 'PUT');
+  async starRepository(owner: string, repo: string, signal?: AbortSignal): Promise<void> {
+    await this.mutateStarredRepository(owner, repo, 'PUT', signal);
   }
 
   /** GitHub returns 204 for a starred repository and 404 when it is not starred. */

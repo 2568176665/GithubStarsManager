@@ -10,6 +10,7 @@ import {
 import { makeT } from '../../../i18n/useT';
 import type { AppLanguage } from '../../../i18n/languages';
 import { createGitHubApiService } from '../../../services/githubApiFactory';
+import { mapPool } from '../../../services/githubListsApi';
 import type { Repository } from '../../../types';
 import type { ImportedRepositoryCandidate } from '../../../types/repositoryImport';
 import { isArchivedRepository } from '../../../utils/repositoryHealth';
@@ -267,34 +268,38 @@ export function useBatchStarImport() {
     const api = createGitHubApiService(githubToken);
     let starredCount = 0;
     try {
-      for (const { row, index } of selected) {
-        const detail = row.detail!;
-        if (isArchivedRepository(detail) === true) {
-          setRows(current => current.map((item, itemIndex) => itemIndex === index
-            ? {
-              ...item,
-              status: 'failed',
-              selected: false,
-              error: makeT(language, 'repositories')('useRepositoryCardActions.archived-repository-star-restricted'),
-            }
-            : item
-          ));
-          continue;
-        }
-        try {
-          await api.starRepository(detail.owner.login, detail.name);
-          addRepository({ ...detail, starred_at: new Date().toISOString() } as Repository);
-          starredCount += 1;
-          setRows(current => current.map((item, itemIndex) =>
-            itemIndex === index ? { ...item, status: 'starred', selected: false } : item
-          ));
-        } catch (error) {
-          setRows(current => current.map((item, itemIndex) => itemIndex === index
-            ? { ...item, status: 'failed', selected: false, error: formatBatchStarError(error, language) }
-            : item
-          ));
-        }
-      }
+      await mapPool(
+        selected,
+        async ({ row, index }) => {
+          const detail = row.detail!;
+          if (isArchivedRepository(detail) === true) {
+            setRows(current => current.map((item, itemIndex) => itemIndex === index
+              ? {
+                ...item,
+                status: 'failed',
+                selected: false,
+                error: makeT(language, 'repositories')('useRepositoryCardActions.archived-repository-star-restricted'),
+              }
+              : item
+            ));
+            return;
+          }
+          try {
+            await api.starRepository(detail.owner.login, detail.name);
+            addRepository({ ...detail, starred_at: new Date().toISOString() } as Repository);
+            starredCount += 1;
+            setRows(current => current.map((item, itemIndex) =>
+              itemIndex === index ? { ...item, status: 'starred', selected: false } : item
+            ));
+          } catch (error) {
+            setRows(current => current.map((item, itemIndex) => itemIndex === index
+              ? { ...item, status: 'failed', selected: false, error: formatBatchStarError(error, language) }
+              : item
+            ));
+          }
+        },
+        3,
+      );
       if (starredCount > 0) {
         try {
           await forceSyncToBackend({ reportFailures: true });

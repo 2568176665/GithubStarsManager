@@ -62,7 +62,7 @@ const createStoreState = () => ({
   githubToken: 'github-token',
   language: 'zh' as const,
   updateRepository: vi.fn(),
-  deleteRepository: vi.fn(),
+  deleteRepositories: vi.fn(),
   toggleReleaseSubscription: vi.fn(),
   batchUnsubscribeReleases: vi.fn(),
   releaseSubscriptions: new Set<number>(),
@@ -94,7 +94,7 @@ describe('useBulkRepositoryActions', () => {
     });
 
     expect(mocks.unstarRepository).not.toHaveBeenCalled();
-    expect(storeState.deleteRepository).not.toHaveBeenCalled();
+    expect(storeState.deleteRepositories).not.toHaveBeenCalled();
     expect(mocks.forceSyncToBackend).not.toHaveBeenCalled();
   });
 
@@ -108,9 +108,8 @@ describe('useBulkRepositoryActions', () => {
       await result.current.unstar([first, second]);
     });
 
-    expect(storeState.deleteRepository).toHaveBeenCalledTimes(1);
-    expect(storeState.deleteRepository).toHaveBeenCalledWith(first.id);
-    expect(storeState.deleteRepository).not.toHaveBeenCalledWith(second.id);
+    expect(storeState.deleteRepositories).toHaveBeenCalledTimes(1);
+    expect(storeState.deleteRepositories).toHaveBeenCalledWith([first.id]);
     expect(mocks.forceSyncToBackend).toHaveBeenCalledTimes(1);
     expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('失败 (1 个)'), 'error');
   });
@@ -128,7 +127,7 @@ describe('useBulkRepositoryActions', () => {
     expect(completed).toBe(false);
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(mocks.unstarRepository).not.toHaveBeenCalled();
-    expect(storeState.deleteRepository).not.toHaveBeenCalled();
+    expect(storeState.deleteRepositories).not.toHaveBeenCalled();
     expect(mocks.forceSyncToBackend).not.toHaveBeenCalled();
     expect(mocks.toast).toHaveBeenCalledWith(
       '所选仓库均已归档，GitHub 限制了对其的 Star/Unstar 操作。',
@@ -156,8 +155,9 @@ describe('useBulkRepositoryActions', () => {
     expect(mocks.unstarRepository).toHaveBeenCalledTimes(2);
     expect(mocks.unstarRepository).toHaveBeenCalledWith('owner', 'repository-1');
     expect(mocks.unstarRepository).toHaveBeenCalledWith('owner', 'repository-2');
-    expect(storeState.deleteRepository).toHaveBeenCalledTimes(2);
-    expect(storeState.deleteRepository).not.toHaveBeenCalledWith(archived.id);
+    expect(storeState.deleteRepositories).toHaveBeenCalledTimes(1);
+    expect(storeState.deleteRepositories).toHaveBeenCalledWith(expect.arrayContaining([active.id, unknownState.id]));
+    expect(storeState.deleteRepositories.mock.calls[0][0]).not.toContain(archived.id);
     expect(mocks.forceSyncToBackend).toHaveBeenCalledTimes(1);
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.stringContaining('已跳过 1 个已归档仓库（GitHub 限制了对其的 Star/Unstar 操作）：\nowner/repository-3'),
@@ -214,8 +214,8 @@ describe('useBulkRepositoryActions', () => {
       await result.current.unstar([active, staleArchived]);
     });
 
-    expect(storeState.deleteRepository).toHaveBeenCalledTimes(1);
-    expect(storeState.deleteRepository).toHaveBeenCalledWith(active.id);
+    expect(storeState.deleteRepositories).toHaveBeenCalledTimes(1);
+    expect(storeState.deleteRepositories).toHaveBeenCalledWith([active.id]);
     expect(mocks.toast).toHaveBeenCalledWith(
       expect.stringContaining('owner/repository-2（已归档，GitHub 限制 Star/Unstar）'),
       'error',

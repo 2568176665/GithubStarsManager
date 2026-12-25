@@ -431,13 +431,40 @@ describe('semanticRepoSearchService — runGithubSearchRecall', () => {
     })).rejects.toThrow(/all recall requests failed/);
     expect(forbidden).toHaveBeenCalledTimes(3);
 
+    const fiveQueries: RepoSearchQuery[] = [
+      { terms: ['terminal file manager'], scope: 'metadata' },
+      { terms: ['terminal manager'], scope: 'metadata' },
+      { terms: ['file manager'], scope: 'readme' },
+      { terms: ['terminal browser'], scope: 'any' },
+      { terms: ['file explorer'], scope: 'any' },
+    ];
+
     for (const message of ['GitHub API error: 429 Too Many Requests', 'GitHub API rate limit exceeded. Resets at 2030/1/1']) {
-      const limited = vi.fn(async () => { throw new Error(message); });
+      const siblingAborted = vi.fn();
+      const limited = vi.fn(async (_q: string, _perPage?: number, signal?: AbortSignal) => {
+        if (limited.mock.calls.length === 1) {
+          throw new Error(message);
+        }
+        return new Promise<Repository[]>((_resolve, reject) => {
+          const onAbort = () => {
+            siblingAborted();
+            const err = new Error('Aborted');
+            err.name = 'AbortError';
+            reject(err);
+          };
+          if (signal?.aborted) {
+            onAbort();
+          } else {
+            signal?.addEventListener('abort', onAbort, { once: true });
+          }
+        });
+      });
       await expect(runGithubSearchRecall('terminal file manager', '', {
         api: makeApi({ rawSearch: limited }),
-        aiService: makeAi({ generateQueries: async () => generated }),
+        aiService: makeAi({ generateQueries: async () => fiveQueries }),
       })).rejects.toThrow(message);
-      expect(limited).toHaveBeenCalledTimes(1);
+      expect(limited.mock.calls.length).toBeLessThanOrEqual(3);
+      expect(siblingAborted).toHaveBeenCalled();
     }
   });
 
