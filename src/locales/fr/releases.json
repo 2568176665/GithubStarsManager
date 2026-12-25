@@ -285,7 +285,15 @@
     "v1-is-not-in-any-release-source-confirming-will": "\"{{v1}}\" ne figure actuellement dans aucune source de version. Après confirmation, seuls les enregistrements de version mis en cache localement sont supprimés.",
     "v1-comes-from-multiple-release-sources-v2-confir": "\"{{v1}}\" provient de plusieurs sources de version en même temps : {{v2}}. La confirmation entraînera également le désabonnement de ces sources.",
     "releases-updated_one": ", {{count}} version mise à jour",
-    "releases-updated_other": ", {{count}} versions mises à jour"
+    "releases-updated_other": ", {{count}} versions mises à jour",
+    "filtered-marked-as-read_one": "{{count}} publication filtrée marquée comme lue",
+    "filtered-marked-as-read_other": "{{count}} publications filtrées marquées comme lues",
+    "all-marked-as-read-count_one": "{{count}} publication non lue marquée comme lue",
+    "all-marked-as-read-count_other": "Toutes les {{count}} publications non lues marquées comme lues",
+    "undo": "Annuler",
+    "undo-mark-read-success": "Marquage par lot comme lu annulé",
+    "undo-mark-read-failed": "Échec de l'annulation du marquage comme lu",
+    "failed-to-mark-filtered-as-read": "Échec du marquage des publications filtrées comme lues"
   },
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "{{v1}} Les référentiels de surveillance ont été synchronisés.",

@@ -285,7 +285,15 @@
     "v1-is-not-in-any-release-source-confirming-will": "「{{v1}}」は現在どのリリース ソースにもありません。確認後、ローカルにキャッシュされたリリース レコードのみが削除されます。",
     "v1-comes-from-multiple-release-sources-v2-confir": "「{{v1}}」は複数のリリース ソースから同時に取得されます: {{v2}}。確認により、これらのソースからの購読も解除されます。",
     "releases-updated_one": "、{{count}} 件の Release が更新されました",
-    "releases-updated_other": "、{{count}} 件の Release が更新されました"
+    "releases-updated_other": "、{{count}} 件の Release が更新されました",
+    "filtered-marked-as-read_one": "絞り込み中の {{count}} 件のリリースを既読にしました",
+    "filtered-marked-as-read_other": "絞り込み中の {{count}} 件のリリースを既読にしました",
+    "all-marked-as-read-count_one": "未読の {{count}} 件のリリースをすべて既読にしました",
+    "all-marked-as-read-count_other": "未読の {{count}} 件のリリースをすべて既読にしました",
+    "undo": "元に戻す",
+    "undo-mark-read-success": "一括既読を元に戻しました",
+    "undo-mark-read-failed": "一括既読の取り消しに失敗しました",
+    "failed-to-mark-filtered-as-read": "絞り込み結果の既読処理に失敗しました"
   },
   "useWatchedSourcesSync": {
     "synced-v1-watch-repositories": "{{v1}} ウォッチ リポジトリが同期されました。",

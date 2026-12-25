@@ -4,13 +4,15 @@
 
 import { useT } from '../i18n/useT';
 import React, { useState, useCallback, createContext, useContext, ReactNode, useMemo, useRef, useEffect } from 'react';
-import { Toast, ToastType } from '../components/ui/Toast';
+import { Toast, ToastType, type ToastAction, type ToastOptions } from '../components/ui/Toast';
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 
 interface ToastState {
   message: string;
   type: ToastType;
+  duration?: number;
+  action?: ToastAction;
   key: number;
 }
 
@@ -24,7 +26,7 @@ interface ConfirmState {
 }
 
 interface DialogContextValue {
-  toast: (message: string, type?: ToastType) => void;
+  toast: (message: string, type?: ToastType, options?: ToastOptions) => void;
   confirm: (title: string, message: string, options?: {
     confirmText?: string;
     cancelText?: string;
@@ -71,8 +73,8 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
     pendingResolveRef.current = null;
   }, []);
 
-  const toast = useCallback((message: string, type: ToastType = 'info') => {
-    setToastState({ message, type, key: Date.now() });
+  const toast = useCallback((message: string, type: ToastType = 'info', options?: ToastOptions) => {
+    setToastState({ message, type, duration: options?.duration, action: options?.action, key: Date.now() });
   }, []);
 
   const closeToast = useCallback(() => {
@@ -156,6 +158,8 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
             key={toastState.key}
             message={toastState.message}
             type={toastState.type}
+            duration={toastState.duration}
+            action={toastState.action}
             closeLabel={t('useDialog.close')}
             onClose={closeToast}
           />

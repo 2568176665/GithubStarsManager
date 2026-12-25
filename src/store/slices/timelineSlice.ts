@@ -31,6 +31,63 @@ const patchRepoSubscriptionInList = (
   return { repositories: next ?? list, changed: next !== null };
 };
 
+export interface ReleaseReadSnapshot {
+  readReleases: Set<number>;
+  entries: Map<number, { is_read?: boolean; updated_asset_ids?: number[] }>;
+}
+
+export const captureReleaseReadSnapshot = (
+  releases: readonly { id: number; is_read?: boolean; updated_asset_ids?: number[] }[],
+  readReleases: ReadonlySet<number>,
+  targetIds?: ReadonlySet<number>,
+): ReleaseReadSnapshot => {
+  const entries = new Map<number, { is_read?: boolean; updated_asset_ids?: number[] }>();
+  for (const release of releases) {
+    if (targetIds && !targetIds.has(release.id)) continue;
+    entries.set(release.id, {
+      is_read: release.is_read,
+      updated_asset_ids: release.updated_asset_ids ? [...release.updated_asset_ids] : undefined,
+    });
+  }
+  return { readReleases: new Set(readReleases), entries };
+};
+
+export const applyMarkReleasesAsReadByIds = (
+  state: { releases: import('../../types').Release[]; readReleases: Set<number> },
+  targetIds: ReadonlySet<number>,
+): { releases: import('../../types').Release[]; readReleases: Set<number> } => {
+  const nextRead = new Set(state.readReleases);
+  targetIds.forEach((id) => nextRead.add(id));
+  const releases = state.releases.map((release) => {
+    if (!targetIds.has(release.id)) return release;
+    const hasBadges = !!release.updated_asset_ids && release.updated_asset_ids.length > 0;
+    if (release.is_read === true && !hasBadges) return release;
+    return {
+      ...release,
+      is_read: true,
+      ...(hasBadges ? { updated_asset_ids: [] } : {}),
+    };
+  });
+  return { readReleases: nextRead, releases };
+};
+
+export const applyRestoreReleasesReadSnapshot = (
+  state: { releases: import('../../types').Release[]; readReleases: Set<number> },
+  snapshot: ReleaseReadSnapshot,
+): { releases: import('../../types').Release[]; readReleases: Set<number> } => {
+  const nextRead = new Set(snapshot.readReleases);
+  const releases = state.releases.map((release) => {
+    const previous = snapshot.entries.get(release.id);
+    if (!previous) return release;
+    return {
+      ...release,
+      is_read: previous.is_read,
+      ...(previous.updated_asset_ids !== undefined ? { updated_asset_ids: [...previous.updated_asset_ids] } : {}),
+    };
+  });
+  return { readReleases: nextRead, releases };
+};
+
 export const createTimelineSlice: AppStoreSlice<Pick<import('../types').AppActions,
   | 'setReleases'
   | 'addReleases'

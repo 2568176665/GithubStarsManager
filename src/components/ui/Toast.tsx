@@ -5,12 +5,23 @@ import { cn } from '../../lib/utils';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export interface ToastOptions {
+  duration?: number;
+  action?: ToastAction;
+}
+
 interface ToastProps {
   message: string;
   type: ToastType;
   onClose: () => void;
   duration?: number;
   closeLabel?: string;
+  action?: ToastAction;
 }
 
 const TOAST_META: Record<ToastType, { icon: React.ComponentType<{ className?: string }>; className: string }> = {
@@ -22,7 +33,7 @@ const TOAST_META: Record<ToastType, { icon: React.ComponentType<{ className?: st
 
 const TOAST_EXIT_DURATION_MS = 150;
 
-export const Toast: React.FC<ToastProps> = ({ message, type, onClose, duration = 3000, closeLabel = 'Close' }) => {
+export const Toast: React.FC<ToastProps> = ({ message, type, onClose, duration = 3000, closeLabel = 'Close', action }) => {
   const { icon: Icon, className } = TOAST_META[type];
   const [open, setOpen] = React.useState(true);
   const closeTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,6 +62,20 @@ export const Toast: React.FC<ToastProps> = ({ message, type, onClose, duration =
         <ToastPrimitive.Description className="flex-1 whitespace-pre-line text-sm text-foreground dark:text-foreground">
           {message}
         </ToastPrimitive.Description>
+        {action && (
+          <ToastPrimitive.Action asChild altText={action.label}>
+            <button
+              type="button"
+              onClick={() => {
+                action.onClick();
+                handleOpenChange(false);
+              }}
+              className="shrink-0 rounded px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-(--ui-focus-ring/60)"
+            >
+              {action.label}
+            </button>
+          </ToastPrimitive.Action>
+        )}
         <ToastPrimitive.Close asChild>
           <button
             type="button"

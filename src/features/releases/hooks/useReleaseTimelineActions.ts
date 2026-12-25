@@ -3,6 +3,11 @@ import { useCallback, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../store/useAppStore';
 import { selectReleaseTimelineState } from '../../../store/selectors';
+import {
+  applyMarkReleasesAsReadByIds,
+  applyRestoreReleasesReadSnapshot,
+  captureReleaseReadSnapshot,
+} from '../../../store/slices/timelineSlice';
 import { createGitHubApiService } from '../../../services/githubApiFactory';
 import { forceSyncToBackend } from '../../../services/autoSync';
 import { backend } from '../../../services/backendAdapter';
@@ -409,16 +414,65 @@ export const useReleaseTimelineActions = () => {
     }
   }, [state, toast, t]);
 
-  const handleMarkAllRead = useCallback(async () => {
-    const readReleasesBeforeUpdate = new Set(useAppStore.getState().readReleases);
+  const handleMarkAllRead = useCallback(async (options?: { scope?: 'all' | 'filtered'; releaseIds?: number[] }) => {
+    const scope = options?.scope ?? 'all';
+    const currentState = useAppStore.getState();
+    const targetIds = scope === 'filtered' && options?.releaseIds
+      ? new Set(options.releaseIds)
+      : undefined;
+    if (scope === 'filtered' && (!targetIds || targetIds.size === 0)) {
+      return;
+    }
+
+    const snapshot = captureReleaseReadSnapshot(
+      currentState.releases,
+      currentState.readReleases,
+      targetIds,
+    );
+    const affectedCount = targetIds ? targetIds.size : currentState.releases.filter((r) => !currentState.readReleases.has(r.id)).length;
     setIsMarkingAllRead(true);
     try {
-      state.markAllReleasesAsRead();
-      await backend.markAllReleasesAsRead();
-      toast(t('useReleaseTimelineActions.all-marked-as-read'), 'success');
+      if (targetIds) {
+        const next = applyMarkReleasesAsReadByIds(currentState, targetIds);
+        useAppStore.setState(next);
+        if (typeof backend.syncReleases === 'function') {
+          await backend.syncReleases(next.releases);
+        }
+      } else {
+        state.markAllReleasesAsRead();
+        await backend.markAllReleasesAsRead();
+      }
+      const successMessage = targetIds
+        ? t('useReleaseTimelineActions.filtered-marked-as-read', { count: affectedCount })
+        : t('useReleaseTimelineActions.all-marked-as-read');
+      toast(successMessage, 'success', {
+        duration: 8000,
+        action: {
+          label: t('useReleaseTimelineActions.undo'),
+          onClick: () => {
+            void (async () => {
+              const restored = applyRestoreReleasesReadSnapshot(useAppStore.getState(), snapshot);
+              useAppStore.setState(restored);
+              try {
+                if (typeof backend.syncReleases === 'function') {
+                  await backend.syncReleases(restored.releases);
+                }
+                toast(t('useReleaseTimelineActions.undo-mark-read-success'), 'info');
+              } catch {
+                toast(t('useReleaseTimelineActions.undo-mark-read-failed'), 'error');
+              }
+            })();
+          },
+        },
+      });
     } catch {
-      useAppStore.setState({ readReleases: readReleasesBeforeUpdate });
-      toast(t('useReleaseTimelineActions.failed-to-mark-all-as-read'), 'error');
+      useAppStore.setState(applyRestoreReleasesReadSnapshot(useAppStore.getState(), snapshot));
+      toast(
+        targetIds
+          ? t('useReleaseTimelineActions.failed-to-mark-filtered-as-read')
+          : t('useReleaseTimelineActions.failed-to-mark-all-as-read'),
+        'error',
+      );
     } finally {
       setIsMarkingAllRead(false);
     }
