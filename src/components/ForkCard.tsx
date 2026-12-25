@@ -6,7 +6,7 @@ import { getDateFnsLocale } from '../i18n/format';
 import { useT } from '../i18n/useT';
 import type { AppLanguage } from '../i18n/languages';
 import React, { memo } from 'react';
-import { ExternalLink, GitFork, RefreshCw, ChevronDown, ChevronUp, FolderOpen, Folder, Play, Loader2 } from 'lucide-react';
+import { ExternalLink, GitFork, RefreshCw, ChevronDown, ChevronUp, FolderOpen, Folder, Play, Loader2, RotateCcw, TriangleAlert } from 'lucide-react';
 import { ForkRepo, WorkflowDefinition } from '../types';
 import { formatDistanceToNow } from 'date-fns';
 import { Button } from './ui/button';
@@ -20,6 +20,8 @@ interface ForkCardProps {
   onMarkAsRead: () => void;
   onRunWorkflow: (workflowPath: string, workflowName: string) => void;
   workflows: WorkflowDefinition[];
+  workflowError?: string;
+  onRetryWorkflows?: () => void;
   isLoadingWorkflows: boolean;
   isSyncing: boolean;
   isRunningWorkflow: boolean;
@@ -36,6 +38,8 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
   onMarkAsRead,
   onRunWorkflow,
   workflows,
+  workflowError,
+  onRetryWorkflows,
   isLoadingWorkflows,
   isSyncing,
   isRunningWorkflow,
@@ -202,6 +206,39 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                 <span className="ml-2 text-sm text-muted-foreground dark:text-muted-foreground">
                   {t('forkCard.loading-workflows')}
                 </span>
+              </div>
+            ) : workflowError ? (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3.5 py-2.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <TriangleAlert className="h-4 w-4 shrink-0 text-destructive mt-0.5" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-destructive">
+                      {t('forkCard.workflows-load-failed')}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5 break-words">
+                      {workflowError}
+                    </p>
+                  </div>
+                </div>
+                {onRetryWorkflows && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRetryWorkflows();
+                    }}
+                    className="shrink-0 gap-1.5"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('forkCard.retry-workflows')}</span>
+                  </Button>
+                )}
               </div>
             ) : workflows.length === 0 ? (
               <div className="py-4 text-center text-sm text-muted-foreground dark:text-muted-foreground">

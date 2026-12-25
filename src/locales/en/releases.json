@@ -11,7 +11,9 @@
     "loading-workflows": "Loading workflows…",
     "no-workflows": "No workflows",
     "workflow-disabled": "Workflow disabled",
-    "run-workflow": "Run workflow"
+    "run-workflow": "Run workflow",
+    "workflows-load-failed": "Failed to load workflows",
+    "retry-workflows": "Retry"
   },
   "forkTimeline": {
     "personal-account": "Personal account",

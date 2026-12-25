@@ -11,7 +11,9 @@
     "loading-workflows": "Загрузка рабочего процесса…",
     "no-workflows": "Пока нет рабочего процесса",
     "workflow-disabled": "Рабочий процесс отключен",
-    "run-workflow": "Запустить рабочий процесс"
+    "run-workflow": "Запустить рабочий процесс",
+    "workflows-load-failed": "Не удалось загрузить рабочие процессы",
+    "retry-workflows": "Повторить"
   },
   "forkTimeline": {
     "personal-account": "Личный кабинет",

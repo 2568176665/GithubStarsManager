@@ -40,6 +40,7 @@ export const useForkTimelineActions = () => {
   const [lastRefreshTime, setLastRefreshTime] = useState<string | null>(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState<Set<number>>(new Set());
   const [workflowsMap, setWorkflowsMap] = useState<Record<number, WorkflowDefinition[]>>({});
+  const [workflowErrorsMap, setWorkflowErrorsMap] = useState<Record<number, string>>({});
   const [loadingWorkflows, setLoadingWorkflows] = useState<Set<number>>(new Set());
   const workflowLoadInFlightRef = useRef<Map<number, AuthSessionGeneration>>(new Map());
   const refreshRequestRef = useRef<{ id: number; session: AuthSessionGeneration; abortController: AbortController } | null>(null);
@@ -132,6 +133,12 @@ export const useForkTimelineActions = () => {
     if (!fork || !githubToken || workflowLoadInFlightRef.current.get(forkId)?.generation === requestSession.generation) return;
     workflowLoadInFlightRef.current.set(forkId, requestSession);
     setLoadingWorkflows(previous => new Set(previous).add(forkId));
+    setWorkflowErrorsMap(previous => {
+      if (!(forkId in previous)) return previous;
+      const next = { ...previous };
+      delete next[forkId];
+      return next;
+    });
     try {
       const [owner, repo] = fork.full_name.split('/');
       const workflows = await createGitHubApiService(githubToken).getRepositoryWorkflows(owner, repo);
@@ -140,6 +147,8 @@ export const useForkTimelineActions = () => {
     } catch (error) {
       if (!isCurrentSession(requestSession)) return;
       console.error('Failed to load workflows:', error);
+      const message = error instanceof Error ? error.message : String(error);
+      setWorkflowErrorsMap(previous => ({ ...previous, [forkId]: message }));
     } finally {
       const isLatestRequest = workflowLoadInFlightRef.current.get(forkId)?.generation === requestSession.generation;
       if (isLatestRequest) workflowLoadInFlightRef.current.delete(forkId);
@@ -490,7 +499,9 @@ export const useForkTimelineActions = () => {
     lastRefreshTime,
     expandedWorkflows,
     workflowsMap,
+    workflowErrorsMap,
     loadingWorkflows,
+    loadWorkflows,
     syncingForks,
     runningWorkflows,
     needsSyncMap,

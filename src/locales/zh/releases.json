@@ -11,7 +11,9 @@
     "loading-workflows": "加载工作流中…",
     "no-workflows": "暂无工作流",
     "workflow-disabled": "工作流已禁用",
-    "run-workflow": "运行工作流"
+    "run-workflow": "运行工作流",
+    "workflows-load-failed": "工作流加载失败",
+    "retry-workflows": "重试"
   },
   "forkTimeline": {
     "personal-account": "个人账号",

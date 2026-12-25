@@ -11,7 +11,9 @@
     "loading-workflows": "워크플로 로드 중…",
     "no-workflows": "아직 워크플로가 없습니다.",
     "workflow-disabled": "워크플로가 비활성화되었습니다.",
-    "run-workflow": "워크플로 실행"
+    "run-workflow": "워크플로 실행",
+    "workflows-load-failed": "워크플로를 불러오지 못했습니다",
+    "retry-workflows": "다시 시도"
   },
   "forkTimeline": {
     "personal-account": "개인 계정",

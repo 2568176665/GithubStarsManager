@@ -11,7 +11,9 @@
     "loading-workflows": "載入工作流程…",
     "no-workflows": "暫無工作流程",
     "workflow-disabled": "工作流程已停用",
-    "run-workflow": "運行工作流程"
+    "run-workflow": "運行工作流程",
+    "workflows-load-failed": "工作流程載入失敗",
+    "retry-workflows": "重試"
   },
   "forkTimeline": {
     "personal-account": "個人帳號",

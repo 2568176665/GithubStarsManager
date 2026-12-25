@@ -6,7 +6,7 @@ import { useT } from '../i18n/useT';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
   FileCode2,
@@ -65,6 +65,15 @@ export const GistView: React.FC = () => {
   } = useGistActions();
   const t = useT('gists');
   const [query, setQuery] = useState(gistSearchFilters.query);
+  const [isComposing, setIsComposing] = useState(false);
+  const searchDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearSearchDebounce = useCallback(() => {
+    if (searchDebounceTimerRef.current !== null) {
+      clearTimeout(searchDebounceTimerRef.current);
+      searchDebounceTimerRef.current = null;
+    }
+  }, []);
+  useEffect(() => clearSearchDebounce, [clearSearchDebounce]);
   const [detailGist, setDetailGist] = useState<Gist | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [editingGist, setEditingGist] = useState<Gist | null>(null);
@@ -110,7 +119,25 @@ export const GistView: React.FC = () => {
     ));
   }, [currentCategoryItems, gistSearchFilters, selectedGistCategory, setGistSearchResults]);
 
+  useEffect(() => {
+    clearSearchDebounce();
+    if (isComposing) return;
+    if (query === gistSearchFilters.query) return;
+    if (!query.trim()) {
+      aiSearchSnapshotRef.current = null;
+      setGistSearchFilters({ query: '' });
+      return;
+    }
+    searchDebounceTimerRef.current = setTimeout(() => {
+      searchDebounceTimerRef.current = null;
+      aiSearchSnapshotRef.current = null;
+      setGistSearchFilters({ query });
+    }, 250);
+    return clearSearchDebounce;
+  }, [clearSearchDebounce, gistSearchFilters.query, isComposing, query, setGistSearchFilters]);
+
   const basicSearch = () => {
+    clearSearchDebounce();
     aiSearchSnapshotRef.current = null;
     setGistSearchFilters({ query });
   };
@@ -272,8 +299,10 @@ export const GistView: React.FC = () => {
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
+                  onCompositionStart={() => setIsComposing(true)}
+                  onCompositionEnd={() => setIsComposing(false)}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) basicSearch();
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing && !isComposing) basicSearch();
                   }}
                   aria-label={t('gistView.search-gists-filenames-or-summaries')}
                   className="ui-field w-full py-2 pl-9 pr-9 text-sm text-foreground dark:text-foreground"
@@ -285,6 +314,8 @@ export const GistView: React.FC = () => {
                     variant="ghost"
                     size="icon"
                     onClick={() => {
+                      clearSearchDebounce();
+                      aiSearchSnapshotRef.current = null;
                       setQuery('');
                       setGistSearchFilters({ query: '' });
                     }}

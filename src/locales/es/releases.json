@@ -11,7 +11,9 @@
     "loading-workflows": "Cargando flujo de trabajo…",
     "no-workflows": "Aún no hay flujo de trabajo",
     "workflow-disabled": "El flujo de trabajo está deshabilitado",
-    "run-workflow": "Ejecutar flujo de trabajo"
+    "run-workflow": "Ejecutar flujo de trabajo",
+    "workflows-load-failed": "Error al cargar los flujos de trabajo",
+    "retry-workflows": "Reintentar"
   },
   "forkTimeline": {
     "personal-account": "cuenta personal",

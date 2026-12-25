@@ -56,6 +56,16 @@ export const cancelActiveAiSearch = () => {
   aiSearchAbortRef.current?.abort();
 };
 
+const starSyncAbortRef: { current: AbortController | null } = { current: null };
+
+export const cancelActiveStarSync = () => {
+  const controller = starSyncAbortRef.current;
+  if (!controller) return;
+  starSyncAbortRef.current = null;
+  controller.abort();
+  useAppStore.getState?.()?.setSyncingStars?.(false);
+};
+
 /** 统计本次同步中真正新增的仓库数（与合并口径一致）。 */
 export const countNewStarredRepositories = (
   newRepos: Repository[],
@@ -237,6 +247,7 @@ export interface SearchActions {
     options?: { signal?: AbortSignal },
   ) => Promise<void>;
   syncStars: (mode?: 'auto' | 'stars-only' | 'stars-and-lists') => Promise<void>;
+  cancelSync: () => void;
 }
 
 export const useSearchActions = (): SearchActions => {
@@ -466,10 +477,14 @@ export const useSearchActions = (): SearchActions => {
       return;
     }
 
+    starSyncAbortRef.current?.abort();
+    const controller = new AbortController();
+    starSyncAbortRef.current = controller;
     setSyncingStars(true);
     try {
       const githubApi = createGitHubApiService(githubToken);
-      const newRepositories = await githubApi.getAllStarredRepositories();
+      const newRepositories = await githubApi.getAllStarredRepositories(controller.signal);
+      if (controller.signal.aborted || starSyncAbortRef.current !== controller) return;
 
       const storeRepos = useAppStore.getState().repositories;
       const mergedRepositories = mergeStarredRepositories(newRepositories, storeRepos);
@@ -547,6 +562,9 @@ export const useSearchActions = (): SearchActions => {
       }
 
     } catch (error) {
+      if (controller.signal.aborted || isAbortError(error)) {
+        return;
+      }
       console.error('Sync failed:', error);
       if (error instanceof Error && error.message.includes('token')) {
         toast(t('useSearchActions.github-token-has-expired-or-is-invalid-please-lo'), 'error');
@@ -554,9 +572,16 @@ export const useSearchActions = (): SearchActions => {
         toast(t('useSearchActions.sync-failed-please-check-your-network-connection'), 'error');
       }
     } finally {
-      setSyncingStars(false);
+      if (starSyncAbortRef.current === controller) {
+        starSyncAbortRef.current = null;
+        setSyncingStars(false);
+      }
     }
   }, [githubToken, setSyncingStars, syncMode, user, t, toast, addCustomCategory, customCategories, language, hiddenDefaultCategoryIds, defaultCategoryOverrides, setRepositories, setLastSync]);
+
+  const cancelSync = useCallback(() => {
+    cancelActiveStarSync();
+  }, []);
 
   return useMemo(() => ({
     isSearching,
@@ -566,5 +591,6 @@ export const useSearchActions = (): SearchActions => {
     aiSearch,
     keywordSearch,
     syncStars,
-  }), [isSearching, searchPhase, aiSearch, keywordSearch, syncStars]);
+    cancelSync,
+  }), [isSearching, searchPhase, aiSearch, keywordSearch, syncStars, cancelSync]);
 };

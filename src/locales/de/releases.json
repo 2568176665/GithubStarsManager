@@ -11,7 +11,9 @@
     "loading-workflows": "Workflow wird geladen…",
     "no-workflows": "Noch kein Workflow",
     "workflow-disabled": "Der Workflow ist deaktiviert",
-    "run-workflow": "Workflow ausführen"
+    "run-workflow": "Workflow ausführen",
+    "workflows-load-failed": "Workflows konnten nicht geladen werden",
+    "retry-workflows": "Erneut versuchen"
   },
   "forkTimeline": {
     "personal-account": "Persönliches Konto",

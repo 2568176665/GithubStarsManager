@@ -45,7 +45,9 @@ export const ForkTimeline: React.FC = () => {
     lastRefreshTime,
     expandedWorkflows,
     workflowsMap,
+    workflowErrorsMap,
     loadingWorkflows,
+    loadWorkflows,
     syncingForks,
     runningWorkflows,
     needsSyncMap,
@@ -416,6 +418,8 @@ export const ForkTimeline: React.FC = () => {
                 onMarkAsRead={() => markForkAsRead(fork.id)}
                 onRunWorkflow={(workflowPath, workflowName) => handleRunWorkflow(fork.id, workflowPath, workflowName)}
                 workflows={workflows}
+                workflowError={workflowErrorsMap[fork.id]}
+                onRetryWorkflows={() => void loadWorkflows(fork.id)}
                 isLoadingWorkflows={isLoadingWf}
                 isSyncing={isSyncing}
                 isRunningWorkflow={isRunningWf}
