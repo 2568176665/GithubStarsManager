@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "您有未儲存的變更，現在關閉將會遺失這些內容。",
     "keep-editing": "繼續編輯",
     "discard-changes": "捨棄變更"
+  },
+  "passwordInput": {
+    "show": "顯示",
+    "hide": "隱藏"
   }
 }

@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "You have unsaved changes. Closing now will discard them.",
     "keep-editing": "Keep editing",
     "discard-changes": "Discard changes"
+  },
+  "passwordInput": {
+    "show": "Show",
+    "hide": "Hide"
   }
 }

@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "Tienes cambios sin guardar. Si cierras ahora, se perderán.",
     "keep-editing": "Seguir editando",
     "discard-changes": "Descartar cambios"
+  },
+  "passwordInput": {
+    "show": "Mostrar",
+    "hide": "Ocultar"
   }
 }

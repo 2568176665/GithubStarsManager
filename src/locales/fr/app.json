@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "Vous avez des modifications non enregistrées. Fermer maintenant les supprimera.",
     "keep-editing": "Continuer l’édition",
     "discard-changes": "Ignorer les modifications"
+  },
+  "passwordInput": {
+    "show": "Afficher",
+    "hide": "Masquer"
   }
 }

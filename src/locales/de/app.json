@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "Sie haben ungespeicherte Änderungen. Beim Schließen gehen diese verloren.",
     "keep-editing": "Weiter bearbeiten",
     "discard-changes": "Änderungen verwerfen"
+  },
+  "passwordInput": {
+    "show": "Anzeigen",
+    "hide": "Ausblenden"
   }
 }

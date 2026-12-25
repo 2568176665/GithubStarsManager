@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "您有未保存的更改，现在关闭将会丢失这些内容。",
     "keep-editing": "继续编辑",
     "discard-changes": "放弃更改"
+  },
+  "passwordInput": {
+    "show": "显示",
+    "hide": "隐藏"
   }
 }

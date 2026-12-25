@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "未保存の変更があります。今閉じると変更内容は失われます。",
     "keep-editing": "編集を続ける",
     "discard-changes": "変更を破棄"
+  },
+  "passwordInput": {
+    "show": "表示",
+    "hide": "非表示"
   }
 }

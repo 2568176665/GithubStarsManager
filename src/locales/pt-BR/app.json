@@ -1489,5 +1489,9 @@
     "unsaved-changes-message": "Você tem alterações não salvas. Fechar agora irá descartá-las.",
     "keep-editing": "Continuar editando",
     "discard-changes": "Descartar alterações"
+  },
+  "passwordInput": {
+    "show": "Mostrar",
+    "hide": "Ocultar"
   }
 }
