@@ -3,7 +3,7 @@
 
 
 import { useT } from '../i18n/useT';
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { Suspense, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   Settings,
   Globe,
@@ -24,18 +24,36 @@ import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { WorkspacePageHeader } from './WorkspacePageHeader';
 import { ContextSidebarBody } from './ContextSidebarBody';
+import { SettingsSectionSkeleton } from './ui/skeleton';
 import { useVectorSearchActions } from '../features/settings/hooks/useVectorSearchActions';
-import {
-  AppearancePanel,
-  GeneralPanel,
-  AIConfigPanel,
-  BackendPanel,
-  CategoryPanel,
-  DataManagementPanel,
-  MenuManagementPanel,
-  StarSyncPanel,
-  VectorSearchSettings,
-} from './settings';
+
+const LazyAppearancePanel = React.lazy(() =>
+  import('./settings/AppearancePanel').then((m) => ({ default: m.AppearancePanel }))
+);
+const LazyGeneralPanel = React.lazy(() =>
+  import('./settings/GeneralPanel').then((m) => ({ default: m.GeneralPanel }))
+);
+const LazyAIConfigPanel = React.lazy(() =>
+  import('./settings/AIConfigPanel').then((m) => ({ default: m.AIConfigPanel }))
+);
+const LazyBackendPanel = React.lazy(() =>
+  import('./settings/BackendPanel').then((m) => ({ default: m.BackendPanel }))
+);
+const LazyCategoryPanel = React.lazy(() =>
+  import('./settings/CategoryPanel').then((m) => ({ default: m.CategoryPanel }))
+);
+const LazyDataManagementPanel = React.lazy(() =>
+  import('./settings/DataManagementPanel').then((m) => ({ default: m.DataManagementPanel }))
+);
+const LazyMenuManagementPanel = React.lazy(() =>
+  import('./settings/MenuManagementPanel').then((m) => ({ default: m.MenuManagementPanel }))
+);
+const LazyStarSyncPanel = React.lazy(() =>
+  import('./settings/StarSyncPanel').then((m) => ({ default: m.StarSyncPanel }))
+);
+const LazyVectorSearchSettings = React.lazy(() =>
+  import('./settings/VectorSearchSettings').then((m) => ({ default: m.VectorSearchSettings }))
+);
 
 type SettingsTab = 'general' | 'appearance' | 'starSync' | 'ai' | 'backend' | 'category' | 'menu' | 'data' | 'vectorSearch';
 
@@ -343,38 +361,42 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     const content = (() => {
       switch (activeTab) {
         case 'general':
-          return <GeneralPanel t={t} />;
+          return <LazyGeneralPanel t={t} />;
         case 'appearance':
-          return <AppearancePanel t={t} />;
+          return <LazyAppearancePanel t={t} />;
         case 'starSync':
-          return <StarSyncPanel t={t} />;
+          return <LazyStarSyncPanel t={t} />;
         case 'ai':
-          return <AIConfigPanel t={t} />;
+          return <LazyAIConfigPanel t={t} />;
         case 'backend':
-          return <BackendPanel t={t} />;
+          return <LazyBackendPanel t={t} />;
         case 'category':
-          return <CategoryPanel t={t} />;
+          return <LazyCategoryPanel t={t} />;
         case 'menu':
-          return <MenuManagementPanel t={t} />;
+          return <LazyMenuManagementPanel t={t} />;
         case 'data':
-          return <DataManagementPanel t={t} />;
+          return <LazyDataManagementPanel t={t} />;
         case 'vectorSearch':
-          return <VectorSearchSettings t={t} />;
+          return <LazyVectorSearchSettings t={t} />;
         default:
           return null;
       }
     })();
+
+    const activeLabel = tabs.find((tab) => tab.id === activeTab)?.label ?? t('settingsPanel.settings-content');
 
     return (
       <div
         key={activeTab}
         role="tabpanel"
         id={`settings-tabpanel-${activeTab}`}
-        aria-label={tabs.find((tab) => tab.id === activeTab)?.label ?? t('settingsPanel.settings-content')}
+        aria-label={activeLabel}
         data-settings-sections
         className="motion-safe:animate-tab-fade"
       >
-        {content}
+        <Suspense fallback={<SettingsSectionSkeleton label={activeLabel} />}>
+          {content}
+        </Suspense>
       </div>
     );
   };

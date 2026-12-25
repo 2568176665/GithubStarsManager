@@ -21,17 +21,15 @@ vi.mock('../store/useAppStore', () => ({
   useAppStore: vi.fn(),
 }));
 
-vi.mock('./settings', () => ({
-  AppearancePanel: () => <div data-testid="AppearancePanel-content" />,
-  GeneralPanel: () => <div data-testid="GeneralPanel-content" />,
-  AIConfigPanel: () => <div data-testid="AIConfigPanel-content" />,
-  BackendPanel: () => <div data-testid="BackendPanel-content" />,
-  CategoryPanel: () => <div data-testid="CategoryPanel-content" />,
-  DataManagementPanel: () => <div data-testid="DataManagementPanel-content" />,
-  MenuManagementPanel: () => <div data-testid="MenuManagementPanel-content" />,
-  StarSyncPanel: () => <div data-testid="StarSyncPanel-content" />,
-  VectorSearchSettings: () => <div data-testid="VectorSearchSettings-content" />,
-}));
+vi.mock('./settings/AppearancePanel', () => ({ AppearancePanel: () => <div data-testid="AppearancePanel-content" /> }));
+vi.mock('./settings/GeneralPanel', () => ({ GeneralPanel: () => <div data-testid="GeneralPanel-content" /> }));
+vi.mock('./settings/AIConfigPanel', () => ({ AIConfigPanel: () => <div data-testid="AIConfigPanel-content" /> }));
+vi.mock('./settings/BackendPanel', () => ({ BackendPanel: () => <div data-testid="BackendPanel-content" /> }));
+vi.mock('./settings/CategoryPanel', () => ({ CategoryPanel: () => <div data-testid="CategoryPanel-content" /> }));
+vi.mock('./settings/DataManagementPanel', () => ({ DataManagementPanel: () => <div data-testid="DataManagementPanel-content" /> }));
+vi.mock('./settings/MenuManagementPanel', () => ({ MenuManagementPanel: () => <div data-testid="MenuManagementPanel-content" /> }));
+vi.mock('./settings/StarSyncPanel', () => ({ StarSyncPanel: () => <div data-testid="StarSyncPanel-content" /> }));
+vi.mock('./settings/VectorSearchSettings', () => ({ VectorSearchSettings: () => <div data-testid="VectorSearchSettings-content" /> }));
 
 vi.mock('./ui/dialog', () => ({
   Dialog: ({ open, children }: { open: boolean; children: ReactNode }) =>
@@ -125,7 +123,7 @@ describe('SettingsPanel context sidebar ownership', () => {
     scrollToSpy.mockRestore();
   });
 
-  it('切换 Tab 立即提交新面板内容，过渡只靠 150ms 淡入', () => {
+  it('切换 Tab 立即提交新面板内容，过渡只靠 150ms 淡入', async () => {
     render(<SettingsPanel isOpen isModal onClose={vi.fn()} />);
 
     const desktopTablist = screen.getAllByRole('tablist', { name: '设置标签页' })[0];
@@ -133,7 +131,9 @@ describe('SettingsPanel context sidebar ownership', () => {
 
     // 回归：旧的"淡出 100ms → 切内容 → 120ms 转场锁"序列会让这里仍是通用面板
     const panel = screen.getByRole('tabpanel', { name: '分类管理' });
-    expect(within(panel).getByTestId('CategoryPanel-content')).toBeTruthy();
+    await waitFor(() => {
+      expect(within(panel).getByTestId('CategoryPanel-content')).toBeTruthy();
+    });
     expect(panel).toHaveClass('motion-safe:animate-tab-fade');
   });
 
@@ -153,12 +153,14 @@ describe('SettingsPanel context sidebar ownership', () => {
 });
 
 describe('SettingsPanel pending tab and event navigation', () => {
-  it('sessionStorage pending tab 在挂载时立即生效', () => {
+  it('sessionStorage pending tab 在挂载时立即生效', async () => {
     sessionStorage.setItem('gsm:pending-settings-tab', 'data');
 
     render(<SettingsPanel isOpen />);
 
-    expect(screen.getByTestId('DataManagementPanel-content')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByTestId('DataManagementPanel-content')).toBeTruthy();
+    });
     expect(sessionStorage.getItem('gsm:pending-settings-tab')).toBeNull();
   });
 
