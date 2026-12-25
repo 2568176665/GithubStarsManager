@@ -1,6 +1,10 @@
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useCallback, useDeferredValue, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { LoginScreen } from './components/LoginScreen';
+import { filterRepositoriesByCategory } from './utils/categoryUtils';
+
+const LazyLoginScreen = React.lazy(() =>
+  import('./components/LoginScreen').then((module) => ({ default: module.LoginScreen }))
+);
 import { Header } from './components/Header';
 import { SearchBar } from './components/SearchBar';
 import { RepositoryList } from './components/RepositoryList';
@@ -28,7 +32,7 @@ import type { AppState } from './types';
 import { hasActiveSearchFilters } from './utils/repoSearch';
 import { isElectron, loadEncryptedXAuthViaDesktop } from './services/electronProxy';
 import { useT } from './i18n/useT';
-import { matchesCategory } from './utils/categoryUtils';
+
 
 const LazyReleaseTimeline = React.lazy(() => {
   preloadNamespaces(['releases']);
@@ -181,7 +185,7 @@ const RepositoriesView = React.memo(({
     if (selectedCategory === 'all') return repositories;
     const category = allCategories.find((item) => item.id === selectedCategory);
     return category
-      ? repositories.filter((repository) => matchesCategory(repository, category, categoryMatchMode))
+      ? filterRepositoriesByCategory(repositories, category, categoryMatchMode)
       : [];
   }, [repositories, selectedCategory, allCategories, categoryMatchMode]);
   const analyzedRepositoryCount = currentCategoryRepositories.filter(
@@ -387,7 +391,11 @@ function App() {
   }
 
   if (!isAuthenticated) {
-    return <LoginScreen />;
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <LazyLoginScreen />
+      </Suspense>
+    );
   }
 
   return (

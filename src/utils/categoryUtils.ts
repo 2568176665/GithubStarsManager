@@ -138,55 +138,87 @@ const getCategoryKeywords = (category: Category): string[] => {
   return (category.keywords || []).map(k => k.trim()).filter(k => k.length > 0);
 };
 
-/**
- * 判断某个标签是否命中分类
- * @param matchCategoryName - 是否参与分类名匹配（effective 模式开启，保证自定义标签等于分类名时也能命中）
- */
-const tagMatchesCategory = (
-  tag: string,
-  category: Category,
-  matchCategoryName: boolean
-): boolean => {
-  const tagLower = tag.toLowerCase();
-  const keywordMatch = getCategoryKeywords(category).some(keyword =>
-    tagLower.includes(keyword.toLowerCase())
-  );
-  if (keywordMatch) return true;
+interface PreparedCategoryKeyword {
+  raw: string;
+  lower: string;
+}
 
-  if (matchCategoryName) {
-    const nameLower = category.name.toLowerCase();
-    return nameLower === tagLower ||
-      nameLower.includes(tagLower) ||
-      tagLower.includes(nameLower);
+interface PreparedCategory {
+  id: string;
+  name: string;
+  nameLower: string;
+  isCustom: boolean;
+  keywords: PreparedCategoryKeyword[];
+  readonly builtinVariants: Set<string> | null;
+}
+
+const prepareCategory = (category: Category): PreparedCategory => {
+  const keywords: PreparedCategoryKeyword[] = [];
+  for (const rawKeyword of category.keywords || []) {
+    const trimmed = rawKeyword.trim();
+    if (!trimmed) continue;
+    keywords.push({ raw: trimmed, lower: trimmed.toLowerCase() });
   }
+  const name = category.name;
+  const isCustom = !!category.isCustom;
+  let builtinVariants: Set<string> | null | undefined;
+  return {
+    id: category.id,
+    name,
+    nameLower: name.toLowerCase(),
+    isCustom,
+    keywords,
+    get builtinVariants(): Set<string> | null {
+      if (builtinVariants === undefined) {
+        builtinVariants = isCustom ? null : new Set(builtinCategoryNameVariants(name));
+      }
+      return builtinVariants;
+    },
+  };
+};
 
+const tagMatchesPreparedCategory = (
+  tagLower: string,
+  prepared: PreparedCategory,
+  matchCategoryName: boolean,
+): boolean => {
+  for (let i = 0; i < prepared.keywords.length; i += 1) {
+    if (tagLower.includes(prepared.keywords[i].lower)) {
+      return true;
+    }
+  }
+  if (matchCategoryName) {
+    return (
+      prepared.nameLower === tagLower
+      || prepared.nameLower.includes(tagLower)
+      || tagLower.includes(prepared.nameLower)
+    );
+  }
   return false;
 };
 
-export const matchesCategory = (
+const matchesPreparedCategory = (
   repo: Repository,
-  category: Category,
-  mode: CategoryMatchMode = 'legacy'
+  prepared: PreparedCategory,
+  isEffectiveMode: boolean,
 ): boolean => {
-  if (category.id === 'all') return true;
-
-  // 仅锁定的手动分类（或显式清空）参与精确匹配；
-  // 未锁定的 custom_category 是 AI 分析写入的结果，应按标签重新匹配
   if (repo.custom_category === '') {
     return false;
   }
   if (repo.category_locked && repo.custom_category != null) {
-    if (repo.custom_category === category.name) return true;
-    // 内置分类跨语言：custom_category 可能是锁定当时语言的历史显示名
-    if (!category.isCustom) {
-      return builtinCategoryNameVariants(category.name).includes(repo.custom_category);
-    }
-    return false;
+    if (repo.custom_category === prepared.name) return true;
+    return prepared.builtinVariants !== null && prepared.builtinVariants.has(repo.custom_category);
   }
 
-  const tags = mode === 'effective' ? getEffectiveTags(repo) : normalizeTags(repo.ai_tags);
+  const tags = isEffectiveMode ? getEffectiveTags(repo) : normalizeTags(repo.ai_tags);
   if (tags.length > 0) {
-    return tags.some(tag => tagMatchesCategory(tag, category, mode === 'effective' && !!category.isCustom));
+    const matchCategoryName = isEffectiveMode && prepared.isCustom;
+    for (let i = 0; i < tags.length; i += 1) {
+      if (tagMatchesPreparedCategory(tags[i].toLowerCase(), prepared, matchCategoryName)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   const repoText = [
@@ -194,12 +226,47 @@ export const matchesCategory = (
     repo.description || '',
     repo.language || '',
     ...(repo.topics || []),
-    repo.ai_summary || ''
+    repo.ai_summary || '',
   ].join(' ').toLowerCase();
 
-  return getCategoryKeywords(category).some(keyword =>
-    repoText.includes(keyword.toLowerCase())
-  );
+  for (let i = 0; i < prepared.keywords.length; i += 1) {
+    if (repoText.includes(prepared.keywords[i].lower)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+export const matchesCategory = (
+  repo: Repository,
+  category: Category,
+  mode: CategoryMatchMode = 'legacy',
+): boolean => {
+  if (category.id === 'all') return true;
+  return matchesPreparedCategory(repo, prepareCategory(category), mode === 'effective');
+};
+
+/**
+ * Single-pass category filter that precompiles category keywords (and lazily
+ * built-in name variants) once per call. Returns the input array as-is for 'all'.
+ */
+export const filterRepositoriesByCategory = (
+  repositories: Repository[],
+  category: Category,
+  mode: CategoryMatchMode = 'legacy',
+): Repository[] => {
+  if (category.id === 'all') return repositories;
+  if (repositories.length === 0) return [];
+  const prepared = prepareCategory(category);
+  const isEffectiveMode = mode === 'effective';
+  const matched: Repository[] = [];
+  for (let i = 0; i < repositories.length; i += 1) {
+    const repo = repositories[i];
+    if (matchesPreparedCategory(repo, prepared, isEffectiveMode)) {
+      matched.push(repo);
+    }
+  }
+  return matched;
 };
 
 /**

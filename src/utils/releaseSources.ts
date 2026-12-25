@@ -54,6 +54,7 @@ export interface ResolvedReleaseSourceRepository {
 export interface ResolvedReleaseSources {
   repositories: Repository[];
   entries: ResolvedReleaseSourceRepository[];
+  entryKeys: ReadonlySet<string>;
   enabledSourceIds: ReleaseSourceId[];
 }
 
@@ -358,8 +359,10 @@ export const resolveReleaseSources = (
   }
 
   const entries = Array.from(entriesByKey.values());
+  const entryKeys = new Set(entriesByKey.keys());
   return {
     entries,
+    entryKeys,
     repositories: entries.map(entry => entry.repository),
     enabledSourceIds: settings.enabledSourceIds,
   };
@@ -396,9 +399,12 @@ export const getSourcesForReleaseRepository = (
 
 export const releaseBelongsToResolvedSources = (
   release: Release,
-  resolved: ResolvedReleaseSources
+  resolved: Pick<ResolvedReleaseSources, 'entries'> & { entryKeys?: ReadonlySet<string> }
 ): boolean => {
   const repoKey = normalizeRepoKey(release.repository.full_name);
+  if (resolved.entryKeys) {
+    return resolved.entryKeys.has(repoKey);
+  }
   return resolved.entries.some(entry => normalizeRepoKey(entry.repository.full_name) === repoKey);
 };
 

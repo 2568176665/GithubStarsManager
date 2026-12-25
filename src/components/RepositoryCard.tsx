@@ -17,7 +17,6 @@ import { isRepositoryCardFieldVisible } from '../utils/repositoryCardFields';
 import { normalizeRepositoryCardActions } from '../utils/repositoryCardActions';
 import type { RepositoryCardActionId, RepositoryCardActionPreference } from '../types/repositoryCardActions';
 import { useRepositoryDragStore } from '../store/useRepositoryDragStore';
-import { getAICategory, getDefaultCategory } from '../utils/categoryUtils';
 import { formatDistanceToNow } from 'date-fns';
 import { RepositoryEditModal } from './RepositoryEditModal';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -25,6 +24,7 @@ import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { NO_LICENSE_SENTINEL, normalizeLicense } from '../utils/licenseFilter';
 import { isArchivedRepository } from '../utils/repositoryHealth';
+import { isRepoCustomized } from '../utils/repoUtils';
 import { useRepositoryCardActions } from '../features/repositories/hooks/useRepositoryCardActions';
 import { useTranslatedDescription } from '../hooks/useTranslatedDescription';
 import { avatarSrc } from '../services/avatarUrl';
@@ -748,35 +748,8 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
       contentSource = 'empty';
     }
 
-    // 判断仓库是否有任何自定义行为（与筛选器逻辑一致）
-    // 描述：有自定义描述标记（包括明确清空），且内容与AI/原始不同
-    const hasCustomDesc = repository.custom_description !== undefined;
-    const repoDesc = (repository.description || '').trim();
-    const aiDesc = (repository.ai_summary || '').trim();
-    const customDesc = (repository.custom_description || '').trim();
-    const isDescEdited = hasCustomDesc &&
-      (customDesc === '' || (customDesc !== repoDesc && customDesc !== aiDesc));
-
-    // 标签：有自定义标签标记（包括明确清空），且内容与AI/Topics不同
-    const hasCustomTags = repository.custom_tags !== undefined;
-    const aiTags = repository.ai_tags || [];
-    const topics = repository.topics || [];
-    const customTags = repository.custom_tags || [];
-    const isTagsEdited = hasCustomTags &&
-      (customTags.length === 0 || (
-        JSON.stringify([...customTags].sort()) !== JSON.stringify([...aiTags].sort()) &&
-        JSON.stringify([...customTags].sort()) !== JSON.stringify([...topics].sort())
-      ));
-
-    // 分类：有自定义分类标记（包括明确清空），且与AI/默认不一致
-    const aiCat = getAICategory(repository, allCategories);
-    const defaultCat = getDefaultCategory(repository, allCategories);
-    const customCat = repository.custom_category;
-    const isCategoryEdited = customCat !== undefined &&
-      (customCat === '' || (customCat !== aiCat && customCat !== defaultCat));
-
-    // 任意一个为true则显示已自定义（注意：分类锁定不算自定义）
-    const isCustomized = isDescEdited || isTagsEdited || isCategoryEdited;
+    // 判断仓库是否有任何自定义行为（与筛选器逻辑一致，复用 isRepoCustomized 短路优化）
+    const isCustomized = isRepoCustomized(repository, allCategories);
 
     return {
       content,

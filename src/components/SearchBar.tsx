@@ -116,10 +116,6 @@ export const SearchBar: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState(searchFilters.query);
   const previousStoredQueryRef = useRef(searchFilters.query);
-  const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
-  const [availableTags, setAvailableTags] = useState<string[]>([]);
-  const [availablePlatforms, setAvailablePlatforms] = useState<string[]>([]);
-  const [availableLicenses, setAvailableLicenses] = useState<string[]>([]);
   const [isRealTimeSearch, setIsRealTimeSearch] = useState(false);
   const [isComposing, setIsComposing] = useState(false);
 
@@ -196,9 +192,18 @@ export const SearchBar: React.FC = () => {
     
     return stats;
   }, [repositories, releaseSubscriptions, releaseSourceSettings, allCategories]);
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [searchHistory, setSearchHistory] = useState<string[]>(() => {
+    const savedHistory = localStorage.getItem('github-stars-search-history');
+    if (!savedHistory) return [];
+    try {
+      const history = JSON.parse(savedHistory);
+      return Array.isArray(history) ? history.slice(0, 10) : [];
+    } catch (error) {
+      console.warn('Failed to load search history:', error);
+      return [];
+    }
+  });
   const [showSearchHistory, setShowSearchHistory] = useState(false);
-  const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchDropdownRef = useRef<HTMLDivElement>(null);
@@ -207,47 +212,51 @@ export const SearchBar: React.FC = () => {
   const filterChipInactiveClass = '';
   const filterTagBaseClass = 'linear-filter-chip px-3 py-1.5 text-sm';
 
-  useEffect(() => {
-    // Extract unique languages, tags, and platforms from repositories
-    const languages = [...new Set(repositories.map(r => r.language).filter(Boolean))] as string[];
-    // 标签包含AI标签、GitHub topics和用户自定义标签
-    const tags = [...new Set([
+  const shouldComputeFacets = (showFilters || showSuggestions || searchQuery.trim().length >= 2) && repositories.length > 0;
+  const availableLanguages = useMemo(
+    () => (shouldComputeFacets ? [...new Set(repositories.map(r => r.language).filter(Boolean))] as string[] : []),
+    [shouldComputeFacets, repositories],
+  );
+  const availableTags = useMemo(
+    () => (shouldComputeFacets ? [...new Set([
       ...repositories.flatMap(r => r.ai_tags || []),
       ...repositories.flatMap(r => r.topics || []),
-      ...repositories.flatMap(r => r.custom_tags || [])
-    ])];
-    const platforms = [...new Set(repositories.flatMap(r => r.ai_platforms || []))] as string[];
-    // 开源许可：归一化为 SPDX id 或 NO_LICENSE_SENTINEL，排序并把「无」项放最后
-    const licenses = [...new Set(repositories.map(r => normalizeLicense(r.license)))].sort((a, b) => {
-      if (a === NO_LICENSE_SENTINEL) return 1;
-      if (b === NO_LICENSE_SENTINEL) return -1;
-      return a.localeCompare(b);
-    });
-
-    setAvailableLanguages(languages);
-    setAvailableTags(tags);
-    setAvailablePlatforms(platforms);
-    setAvailableLicenses(licenses);
-
-    // Generate search suggestions from available data
-    const suggestions = [
-      ...languages.slice(0, 5),
-      ...tags.slice(0, 10),
-      ...platforms.slice(0, 5)
-    ].filter(Boolean);
-    setSearchSuggestions([...new Set(suggestions)]);
-
-    // Load search history from localStorage
-    const savedHistory = localStorage.getItem('github-stars-search-history');
-    if (savedHistory) {
-      try {
-        const history = JSON.parse(savedHistory);
-        setSearchHistory(Array.isArray(history) ? history.slice(0, 10) : []);
-      } catch (error) {
-        console.warn('Failed to load search history:', error);
-      }
-    }
-  }, [repositories]);
+      ...repositories.flatMap(r => r.custom_tags || []),
+    ])] : []),
+    [shouldComputeFacets, repositories],
+  );
+  const availablePlatforms = useMemo(
+    () => (shouldComputeFacets ? [...new Set(repositories.flatMap(r => r.ai_platforms || []))] as string[] : []),
+    [shouldComputeFacets, repositories],
+  );
+  const availableLicenses = useMemo(
+    () => (showFilters && repositories.length > 0
+      ? [...new Set(repositories.map(r => normalizeLicense(r.license)))].sort((a, b) => {
+          if (a === NO_LICENSE_SENTINEL) return 1;
+          if (b === NO_LICENSE_SENTINEL) return -1;
+          return a.localeCompare(b);
+        })
+      : []),
+    [showFilters, repositories],
+  );
+  const searchSuggestions = useMemo(() => {
+    if (!shouldComputeFacets) return [];
+    return [...new Set([
+      ...availableLanguages.slice(0, 5),
+      ...availableTags.slice(0, 10),
+      ...availablePlatforms.slice(0, 5),
+    ].filter(Boolean))];
+  }, [shouldComputeFacets, availableLanguages, availableTags, availablePlatforms]);
+  const filteredSuggestions = useMemo(() => {
+    const queryLower = searchQuery.toLowerCase();
+    if (queryLower.length < 2) return [];
+    return searchSuggestions
+      .filter((suggestion) => {
+        const lower = suggestion.toLowerCase();
+        return lower.includes(queryLower) && lower !== queryLower;
+      })
+      .slice(0, 5);
+  }, [searchSuggestions, searchQuery]);
 
   useEffect(() => {
     const performSearch = async () => {
@@ -449,18 +458,8 @@ export const SearchBar: React.FC = () => {
       setShowSearchHistory(true);
       setShowSuggestions(false);
     } else if (value && value.length >= 2) {
-      // Show suggestions when user types 2+ characters
-      const filteredSuggestions = searchSuggestions.filter(suggestion =>
-        suggestion.toLowerCase().includes(value.toLowerCase()) && 
-        suggestion.toLowerCase() !== value.toLowerCase()
-      ).slice(0, 5);
-      
-      if (filteredSuggestions.length > 0) {
-        setShowSuggestions(true);
-        setShowSearchHistory(false);
-      } else {
-        setShowSuggestions(false);
-      }
+      setShowSuggestions(true);
+      setShowSearchHistory(false);
     } else {
       setShowSearchHistory(false);
       setShowSuggestions(false);
@@ -743,7 +742,7 @@ export const SearchBar: React.FC = () => {
         )}
 
         {/* Search Suggestions Dropdown */}
-        {showSuggestions && (
+        {showSuggestions && filteredSuggestions.length > 0 && (
           <div
             id="search-suggestions-dropdown"
             ref={searchDropdownRef}
@@ -754,13 +753,7 @@ export const SearchBar: React.FC = () => {
                 {t('searchBar.search-suggestions')}
               </span>
             </div>
-            {searchSuggestions
-              .filter(suggestion =>
-                suggestion.toLowerCase().includes(searchQuery.toLowerCase()) &&
-                suggestion.toLowerCase() !== searchQuery.toLowerCase()
-              )
-              .slice(0, 5)
-              .map((suggestion, index) => (
+            {filteredSuggestions.map((suggestion, index) => (
                 <Button
                   type="button"
                   variant="ghost"
