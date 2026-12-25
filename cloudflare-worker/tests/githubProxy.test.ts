@@ -92,6 +92,9 @@ describe('Cloudflare Worker GitHub proxy', () => {
       env
     );
     expect(readResponse.status).toBe(200);
+    expect(readResponse.headers.get('Cache-Control')).toBe('no-store, no-cache, must-revalidate');
+    expect(readResponse.headers.get('Vary')).toContain('Authorization');
+    expect(readResponse.headers.get('ETag')).toBeNull();
     // The client protocol treats a missing apiKey as a decrypt failure, so the
     // read has to answer with the stored config unchanged.
     expect(await readResponse.json()).toEqual([config]);
@@ -141,8 +144,100 @@ describe('Cloudflare Worker GitHub proxy', () => {
       expect.objectContaining({
         headers: expect.objectContaining({ Authorization: 'Bearer d1-secret' }),
         body: JSON.stringify({ messages: [{ role: 'user', content: 'hello' }], model: 'd1-model' }),
+        redirect: 'manual',
       })
     );
+  });
+
+  it('sends Gemini API keys via header without putting them in the URL', async () => {
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
+    const upstreamFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ candidates: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    vi.stubGlobal('fetch', upstreamFetch);
+
+    const response = await worker.fetch(
+      new Request('https://gsm.example/api/proxy/ai', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          config: {
+            id: 'gemini-1',
+            apiType: 'gemini',
+            baseUrl: 'https://generativelanguage.googleapis.com',
+            apiKey: 'gemini-secret',
+            model: 'models/gemini-2.5-flash',
+          },
+          body: { contents: [] },
+        }),
+      }),
+      env
+    );
+
+    expect(response.status).toBe(200);
+    const [calledUrl, calledInit] = upstreamFetch.mock.calls[0] as [string, RequestInit];
+    expect(calledUrl).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
+    expect(calledUrl).not.toContain('gemini-secret');
+    expect((calledInit.headers as Record<string, string>)['x-goog-api-key']).toBe('gemini-secret');
+  });
+
+  it('strips credential headers on cross-origin AI proxy redirects', async () => {
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
+    const upstreamFetch = vi.fn()
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 307,
+          headers: { Location: 'https://other.example/v1/chat/completions' },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+    vi.stubGlobal('fetch', upstreamFetch);
+
+    const response = await worker.fetch(
+      new Request('https://gsm.example/api/proxy/ai', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          config: {
+            id: 'ai-redir',
+            apiType: 'openai-compatible',
+            baseUrl: 'https://ai.example/v1/chat/completions',
+            apiKey: 'secret-token',
+            model: 'gpt-test',
+          },
+          body: { messages: [] },
+        }),
+      }),
+      env
+    );
+
+    expect(response.status).toBe(200);
+    expect(upstreamFetch).toHaveBeenCalledTimes(2);
+    const [, secondInit] = upstreamFetch.mock.calls[1] as [string, RequestInit];
+    const secondHeaders = secondInit.headers as Record<string, string>;
+    expect(secondHeaders.Authorization).toBeUndefined();
+    expect(secondHeaders['x-api-key']).toBeUndefined();
+    expect(secondHeaders['x-goog-api-key']).toBeUndefined();
+  });
+
+  it('disables HTTP caching for webdav and embedding config reads', async () => {
+    const env = { DB: createD1Mock(), API_SECRET: TEST_SECRET } as never;
+    const response = await worker.fetch(
+      new Request('https://gsm.example/api/configs/webdav', { headers: authHeaders() }),
+      env
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store, no-cache, must-revalidate');
+    expect(response.headers.get('Vary')).toContain('Authorization');
+    expect(response.headers.get('ETag')).toBeNull();
   });
 
   it('proxies GitHub avatars but refuses other github.com paths', async () => {

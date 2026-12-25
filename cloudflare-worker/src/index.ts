@@ -17,6 +17,62 @@ const CORS_HEADERS: Record<string, string> = {
 };
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: CORS_HEADERS });
+const NO_STORE_HEADERS: Record<string, string> = {
+  ...CORS_HEADERS,
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
+  Vary: 'Authorization',
+};
+const noStoreJson = (data: unknown, status = 200) => Response.json(data, { status, headers: NO_STORE_HEADERS });
+
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const MAX_AI_REDIRECT_HOPS = 5;
+const CREDENTIAL_HEADERS = new Set([
+  'authorization',
+  'cookie',
+  'proxy-authorization',
+  'x-api-key',
+  'api-key',
+  'x-goog-api-key',
+]);
+
+async function fetchAIWithRedirectGuard(
+  initialUrl: string,
+  headers: Record<string, string>,
+  body: string,
+): Promise<Response> {
+  let currentUrl = initialUrl;
+  let currentMethod = 'POST';
+  let currentBody: string | undefined = body;
+  let currentHeaders = { ...headers };
+
+  for (let hop = 0; hop <= MAX_AI_REDIRECT_HOPS; hop++) {
+    const response = await fetch(currentUrl, {
+      method: currentMethod,
+      headers: currentHeaders,
+      body: currentBody,
+      redirect: 'manual',
+    });
+    if (!REDIRECT_STATUSES.has(response.status)) return response;
+    const location = response.headers.get('Location');
+    if (!location || hop === MAX_AI_REDIRECT_HOPS) return response;
+
+    const nextUrl = new URL(location, currentUrl).toString();
+    if (new URL(nextUrl).origin !== new URL(currentUrl).origin) {
+      currentHeaders = Object.fromEntries(
+        Object.entries(currentHeaders).filter(([key]) => !CREDENTIAL_HEADERS.has(key.toLowerCase())),
+      );
+    }
+    if (response.status === 303 || ((response.status === 301 || response.status === 302) && currentMethod === 'POST')) {
+      currentMethod = 'GET';
+      currentBody = undefined;
+      delete currentHeaders['Content-Type'];
+      delete currentHeaders['content-type'];
+    }
+    currentUrl = nextUrl;
+  }
+
+  return json({ error: 'Too many redirects', code: 'TOO_MANY_REDIRECTS' }, 502);
+}
 
 const AVATAR_HOSTS = new Set(['avatars.githubusercontent.com', 'camo.githubusercontent.com']);
 const MAX_AVATAR_BYTES = 5_000_000;
@@ -368,9 +424,8 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
       headers['anthropic-version'] = '2023-06-01';
     } else if (apiType === 'gemini') {
       const modelName = model.trim().replace(/^models\//, '');
-      const endpointUrl = new URL(buildApiUrl(baseUrl, `v1beta/models/${encodeURIComponent(modelName)}:generateContent`));
-      endpointUrl.searchParams.set('key', apiKey);
-      endpoint = endpointUrl.toString();
+      endpoint = buildApiUrl(baseUrl, `v1beta/models/${encodeURIComponent(modelName)}:generateContent`);
+      headers['x-goog-api-key'] = apiKey;
     } else {
       endpoint = apiType === 'openai-compatible'
         ? baseUrl.replace(/\/+$/, '')
@@ -384,7 +439,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     const effectiveBody = reasoningEffort && model.trim() !== 'deepseek-reasoner' && supportsReasoning && !('reasoning' in requestBody)
       ? { ...requestBody, reasoning: { effort: reasoningEffort } }
       : requestBody;
-    const response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(effectiveBody) });
+    const response = await fetchAIWithRedirectGuard(endpoint, headers, JSON.stringify(effectiveBody));
     return new Response(response.body, { status: response.status, headers: { ...CORS_HEADERS, 'Content-Type': response.headers.get('Content-Type') || 'application/json' } });
   }
   const path = url.pathname.replace(/^\/api\//, '');
@@ -438,7 +493,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
       return json({ error: error instanceof Error ? error.message : String(error), code: 'VECTOR_CLEANUP_FAILED' }, 503);
     }
   }
-  if (path === 'configs/ai' && request.method === 'GET') return json(await getAIConfigs(env));
+  if (path === 'configs/ai' && request.method === 'GET') return noStoreJson(await getAIConfigs(env));
   if (path === 'configs/ai/bulk' && request.method === 'PUT') {
     const body = await request.json() as { configs?: AIConfig[] };
     if (!Array.isArray(body.configs)) return json({ error: 'configs array required' }, 400);
@@ -493,7 +548,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   const collection = path.match(/^(releases|configs\/(?:webdav|embedding))(?:\/bulk)?$/)?.[1];
   if (collection && request.method === 'GET') {
     const value = await readState(env, collection, []);
-    if (collection !== 'releases') return json(value);
+    if (collection !== 'releases') return noStoreJson(value);
     // Releases are one of the largest payloads; answer conditional GETs with
     // 304 so an unchanged client revalidates without re-downloading them.
     const payload = value;
