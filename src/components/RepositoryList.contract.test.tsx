@@ -114,6 +114,7 @@ type StoreState = {
   setLoading: (loading: boolean) => void;
   updateRepository: ReturnType<typeof vi.fn>;
   deleteRepository: ReturnType<typeof vi.fn>;
+  deleteRepositories: ReturnType<typeof vi.fn>;
   language: 'zh' | 'en';
   customCategories: never[];
   hiddenDefaultCategoryIds: never[];
@@ -186,6 +187,7 @@ beforeEach(() => {
     setLoading: (isLoading) => setStoreState({ isLoading }),
     updateRepository: vi.fn(),
     deleteRepository: vi.fn(),
+    deleteRepositories: vi.fn(),
     language: 'zh',
     customCategories: [],
     hiddenDefaultCategoryIds: [],
@@ -311,9 +313,8 @@ describe('RepositoryList repository workflow contracts', () => {
     await user.click(screen.getByRole('button', { name: 'contract-run-unstar' }));
 
     await waitFor(() => expect(mocks.unstarRepository).toHaveBeenCalledTimes(2));
-    expect(storeState.deleteRepository).toHaveBeenCalledTimes(1);
-    expect(storeState.deleteRepository).toHaveBeenCalledWith(first.id);
-    expect(storeState.deleteRepository).not.toHaveBeenCalledWith(second.id);
+    await waitFor(() => expect(storeState.deleteRepositories).toHaveBeenCalledTimes(1));
+    expect(storeState.deleteRepositories).toHaveBeenCalledWith([first.id]);
   });
 
   it('passes allSelectedArchived to BulkActionToolbar when only archived repositories are selected', async () => {

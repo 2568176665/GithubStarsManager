@@ -115,14 +115,17 @@ describe('RepositoryCard README lazy boundary', () => {
     }));
 
     const { RepositoryCard } = await import('./RepositoryCard');
+    const { DialogProvider } = await import('../hooks/useDialog');
     // delay: null removes artificial keystroke/click delays so the test does not
     // depend on wall-clock timing when the suite runs 60+ files in parallel.
     const user = userEvent.setup({ delay: null });
 
     render(
-      <TooltipProvider>
-        <RepositoryCard repository={repository} allCategories={[]} />
-      </TooltipProvider>,
+      <DialogProvider>
+        <TooltipProvider>
+          <RepositoryCard repository={repository} allCategories={[]} />
+        </TooltipProvider>
+      </DialogProvider>,
     );
 
     const trigger = screen.getByRole('button', { name: /owner\/example-repository/i });
@@ -142,12 +145,15 @@ describe('RepositoryCard README lazy boundary', () => {
     });
 
     const { RepositoryCard } = await import('./RepositoryCard');
+    const { DialogProvider } = await import('../hooks/useDialog');
     const user = userEvent.setup({ delay: null });
 
     render(
-      <TooltipProvider>
-        <RepositoryCard repository={repository} allCategories={[]} />
-      </TooltipProvider>,
+      <DialogProvider>
+        <TooltipProvider>
+          <RepositoryCard repository={repository} allCategories={[]} />
+        </TooltipProvider>
+      </DialogProvider>,
     );
 
     await user.click(screen.getByRole('button', { name: /owner\/example-repository/i }));

@@ -58,9 +58,10 @@ describe('RepositoryHealthPanel', () => {
   });
 
   it('相对时间跟随 language 使用对应 date-fns locale', async () => {
+    const twoYearsAgo = new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000).toISOString();
     render(
       <RepositoryHealthPanel
-        repository={makeRepo({ created_at: '2020-09-17T00:00:00.000Z' })}
+        repository={makeRepo({ created_at: twoYearsAgo })}
         releases={[release]}
         language="ja"
       />,
