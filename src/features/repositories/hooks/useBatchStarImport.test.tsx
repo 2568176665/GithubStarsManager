@@ -220,25 +220,29 @@ describe('useBatchStarImport', () => {
     expect(result.current.translationsVisible).toBe(false);
   });
 
-  it('supersedes an in-flight preview when called with supersede: true', async () => {
+  it('supersedes an in-flight preview and aborts the previous signal', async () => {
     let resolveFirst!: (value: ReturnType<typeof detail>) => void;
+    let firstSignal: AbortSignal | undefined;
     mocks.getRepositoryDetails
       .mockImplementationOnce(
-        () => new Promise((resolve) => {
+        (_owner, _name, signal?: AbortSignal) => new Promise((resolve) => {
+          firstSignal = signal;
           resolveFirst = resolve;
         }),
       )
       .mockImplementationOnce(async (owner, name) => detail(owner, name));
 
-    const { result } = renderHook(() => useBatchStarImport());
+    const { result, unmount } = renderHook(() => useBatchStarImport());
     let firstPromise!: Promise<void>;
     act(() => {
       firstPromise = result.current.preview('https://github.com/owner/first');
     });
 
     expect(result.current.isResolving).toBe(true);
+    expect(firstSignal?.aborted).toBe(false);
 
     await act(() => result.current.preview('https://github.com/owner/second', { supersede: true }));
+    expect(firstSignal?.aborted).toBe(true);
     expect(result.current.isResolving).toBe(false);
     expect(result.current.rows.map(row => row.detail?.full_name)).toEqual(['owner/second']);
 
@@ -249,5 +253,29 @@ describe('useBatchStarImport', () => {
 
     expect(result.current.isResolving).toBe(false);
     expect(result.current.rows.map(row => row.detail?.full_name)).toEqual(['owner/second']);
+
+    let unmountSignal: AbortSignal | undefined;
+    let rejectUnmount!: (err: Error) => void;
+    mocks.getRepositoryDetails.mockImplementationOnce(
+      (_owner, _name, signal?: AbortSignal) => new Promise((_resolve, reject) => {
+        unmountSignal = signal;
+        rejectUnmount = reject;
+      }),
+    );
+
+    let unmountPromise!: Promise<void>;
+    act(() => {
+      unmountPromise = result.current.preview('https://github.com/owner/third');
+    });
+    expect(unmountSignal?.aborted).toBe(false);
+    unmount();
+    expect(unmountSignal?.aborted).toBe(true);
+
+    await act(async () => {
+      const abortErr = new Error('Aborted');
+      abortErr.name = 'AbortError';
+      rejectUnmount(abortErr);
+      await unmountPromise;
+    });
   });
 });

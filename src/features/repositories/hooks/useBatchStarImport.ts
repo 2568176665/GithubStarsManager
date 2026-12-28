@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../../store/useAppStore';
 import { forceSyncToBackend } from '../../../services/autoSync';
 import { translateBatch } from '../../../services/translateService';
@@ -58,6 +58,15 @@ export function useBatchStarImport() {
   const starringRef = useRef(false);
   const translatingRef = useRef(false);
   const previewRunIdRef = useRef(0);
+  const previewAbortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      previewRunIdRef.current += 1;
+      previewAbortControllerRef.current?.abort();
+      previewAbortControllerRef.current = null;
+    };
+  }, []);
 
   const isNonPreviewBusy = () => starringRef.current || translatingRef.current;
   const isAnyBusy = () => resolvingRef.current || starringRef.current || translatingRef.current;
@@ -75,6 +84,8 @@ export function useBatchStarImport() {
     if (isNonPreviewBusy()) return;
     if (resolvingRef.current && !options?.supersede) return;
     const runId = ++previewRunIdRef.current;
+    previewAbortControllerRef.current?.abort();
+    previewAbortControllerRef.current = null;
     setInputError('');
     setSyncError('');
     setRows([]);
@@ -108,6 +119,8 @@ export function useBatchStarImport() {
       return;
     }
 
+    const controller = new AbortController();
+    previewAbortControllerRef.current = controller;
     resolvingRef.current = true;
     setIsResolving(true);
     try {
@@ -116,7 +129,7 @@ export function useBatchStarImport() {
       const canonicalNames = new Set<string>();
       let canonicalDuplicates = 0;
       for (let start = 0; start < candidates.length; start += RESOLVE_BATCH_SIZE) {
-        if (previewRunIdRef.current !== runId) return;
+        if (controller.signal.aborted || previewRunIdRef.current !== runId) return;
         const batch = candidates.slice(start, start + RESOLVE_BATCH_SIZE);
         const batchRows = await Promise.all(batch.map(async (candidate): Promise<BatchStarRow> => {
           if (candidate.status === 'invalid') {
@@ -124,7 +137,10 @@ export function useBatchStarImport() {
           }
           const [owner, repo] = candidate.repositoryFullName.split('/');
           try {
-            const detail = await api.getRepositoryDetails(owner, repo);
+            const detail = await api.getRepositoryDetails(owner, repo, controller.signal);
+            if (controller.signal.aborted || previewRunIdRef.current !== runId) {
+              return { candidate, status: 'unavailable', selected: false };
+            }
             const alreadyStarred = await api.isRepositoryStarred(detail.owner.login, detail.name);
             const renamed = detail.full_name.toLowerCase() !== candidate.repositoryFullName.toLowerCase();
             return {
@@ -142,7 +158,7 @@ export function useBatchStarImport() {
             };
           }
         }));
-        if (previewRunIdRef.current !== runId) return;
+        if (controller.signal.aborted || previewRunIdRef.current !== runId) return;
         for (const row of batchRows) {
           const canonicalName = row.detail?.full_name.toLowerCase();
           if (canonicalName && canonicalNames.has(canonicalName)) {
@@ -157,6 +173,7 @@ export function useBatchStarImport() {
       }
     } finally {
       if (previewRunIdRef.current === runId) {
+        previewAbortControllerRef.current = null;
         resolvingRef.current = false;
         setIsResolving(false);
       }

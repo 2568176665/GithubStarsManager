@@ -378,9 +378,12 @@ export const SearchBar: React.FC = () => {
   const performBasicTextSearch = (repos: typeof repositories, query: string) =>
     basicTextSearch(repos, query);
 
-  const applyFilters = (repos: typeof repositories) => {
+  const applyFilters = (repos: typeof repositories, queryOverride?: string) => {
     const latestState = typeof useAppStore.getState === 'function' ? useAppStore.getState() : undefined;
-    const currentSearchFilters = latestState?.searchFilters ?? searchFilters;
+    const baseSearchFilters = latestState?.searchFilters ?? searchFilters;
+    const currentSearchFilters = queryOverride !== undefined
+      ? { ...baseSearchFilters, query: queryOverride }
+      : baseSearchFilters;
     const currentReleaseSubscriptions = latestState?.releaseSubscriptions ?? releaseSubscriptions;
     const currentReleaseSourceSettings = latestState?.releaseSourceSettings ?? releaseSourceSettings;
 
@@ -493,7 +496,7 @@ export const SearchBar: React.FC = () => {
     setShowSearchHistory(false);
 
     const textResults = performBasicTextSearch(repositories, historyQuery);
-    const finalFiltered = applyFilters(textResults);
+    const finalFiltered = applyFilters(textResults, historyQuery);
     setSearchResults(finalFiltered);
   };
 

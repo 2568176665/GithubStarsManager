@@ -240,10 +240,10 @@ export interface SearchActions {
   // 会扩大改动面、引入漂移风险，"只搬运不改语义"约束下这是风险最低的切法。
   vectorScoreMapRef: MutableRefObject<{ query: string; scores: Map<string, number> } | null>;
   skipNextTextSearchRef: MutableRefObject<boolean>;
-  aiSearch: (query: string, applyFilters: (repos: Repository[]) => Repository[]) => Promise<void>;
+  aiSearch: (query: string, applyFilters: (repos: Repository[], queryOverride?: string) => Repository[]) => Promise<void>;
   keywordSearch: (
     query: string,
-    applyFilters: (repos: Repository[]) => Repository[],
+    applyFilters: (repos: Repository[], queryOverride?: string) => Repository[],
     options?: { signal?: AbortSignal },
   ) => Promise<void>;
   syncStars: (mode?: 'auto' | 'stars-only' | 'stars-and-lists') => Promise<void>;
@@ -296,7 +296,7 @@ export const useSearchActions = (): SearchActions => {
 
   const keywordSearch = useCallback(async (
     query: string,
-    applyFilters: (repos: Repository[]) => Repository[],
+    applyFilters: (repos: Repository[], queryOverride?: string) => Repository[],
     options?: { signal?: AbortSignal },
   ): Promise<void> => {
     const activeConfig = aiConfigs.find(config => config.id === activeAIConfig);
@@ -345,7 +345,7 @@ export const useSearchActions = (): SearchActions => {
     }
 
     // Apply other filters and update results
-    const finalFiltered = applyFilters(filtered);
+    const finalFiltered = applyFilters(filtered, aiOrdered ? undefined : query);
     if (aiOrdered) {
       // AI 返回的顺序（LLM 精选序或词法兜底序）就是相关性顺序；applyFilters 会按
       // 排序控件重排（默认 star 降序），这里恢复 AI 顺序——与向量路径的
@@ -367,7 +367,7 @@ export const useSearchActions = (): SearchActions => {
 
   const aiSearch = useCallback(async (
     query: string,
-    applyFilters: (repos: Repository[]) => Repository[],
+    applyFilters: (repos: Repository[], queryOverride?: string) => Repository[],
   ): Promise<void> => {
     if (!query.trim()) return;
 

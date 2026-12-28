@@ -5,6 +5,9 @@ import {
   applyRepoFilters,
   searchRepositories,
   projectRepoForAgent,
+  REPO_SEARCH_MATCH_PRIORITY,
+  getRepoNameMatchPriority,
+  sortRepositories,
 } from './repoSearch';
 import { NO_LICENSE_SENTINEL, normalizeLicense } from './licenseFilter';
 import {
@@ -210,5 +213,39 @@ describe('projectRepoForAgent', () => {
     });
     const projected = projectRepoForAgent(long, { summaryMaxChars: 50 });
     expect(String(projected.ai_summary).length).toBeLessThanOrEqual(51);
+  });
+});
+
+describe('name match priority sorting', () => {
+  it('ranks exact, prefix, contains, partial, and other field matches in order', () => {
+    const exact = makeRepo({ id: 101, name: 'react', full_name: 'facebook/react', stargazers_count: 10 });
+    const prefix = makeRepo({ id: 102, name: 'react-query', full_name: 'tanstack/react-query', stargazers_count: 1000 });
+    const contains = makeRepo({ id: 103, name: 'preact', full_name: 'preactjs/preact', stargazers_count: 5000 });
+    const other = makeRepo({ id: 104, name: 'next', full_name: 'vercel/next', description: 'Built on react', stargazers_count: 99999 });
+
+    expect(getRepoNameMatchPriority(exact, 'react')).toBe(REPO_SEARCH_MATCH_PRIORITY.EXACT_NAME);
+    expect(getRepoNameMatchPriority(prefix, 'react')).toBe(REPO_SEARCH_MATCH_PRIORITY.PREFIX_NAME);
+    expect(getRepoNameMatchPriority(contains, 'react')).toBe(REPO_SEARCH_MATCH_PRIORITY.CONTAINS_NAME);
+    expect(getRepoNameMatchPriority(other, 'react')).toBe(REPO_SEARCH_MATCH_PRIORITY.OTHER_FIELD);
+
+    const sorted = sortRepositories([other, contains, prefix, exact], 'stars', 'desc', 'react');
+    expect(sorted.map((repo) => repo.id)).toEqual([101, 102, 103, 104]);
+  });
+
+  it('handles multi-word partial and full-name queries', () => {
+    const fullMatch = makeRepo({ id: 201, name: 'vue', full_name: 'vuejs/vue', stargazers_count: 10 });
+    const partialMatch = makeRepo({ id: 202, name: 'vue-router', full_name: 'vuejs/vue-router', description: 'core', stargazers_count: 999 });
+    const nonName = makeRepo({ id: 203, name: 'nuxt', full_name: 'nuxt/nuxt', description: 'vue core', stargazers_count: 9999 });
+
+    expect(getRepoNameMatchPriority(fullMatch, 'vuejs/vue')).toBe(REPO_SEARCH_MATCH_PRIORITY.EXACT_NAME);
+    expect(getRepoNameMatchPriority(partialMatch, 'vue core')).toBe(REPO_SEARCH_MATCH_PRIORITY.PARTIAL_NAME);
+    expect(getRepoNameMatchPriority(nonName, 'vue core')).toBe(REPO_SEARCH_MATCH_PRIORITY.OTHER_FIELD);
+  });
+
+  it('applies name priority inside applyRepoFilters when query is present', () => {
+    const exact = makeRepo({ id: 301, name: 'alpha', full_name: 'acme/alpha', stargazers_count: 1 });
+    const descOnly = makeRepo({ id: 302, name: 'omega', full_name: 'acme/omega', description: 'alpha helper', stargazers_count: 9999 });
+    const hits = applyRepoFilters([descOnly, exact], { query: 'alpha', sortBy: 'stars', sortOrder: 'desc' });
+    expect(hits.map((repo) => repo.id)).toEqual([301, 302]);
   });
 });
