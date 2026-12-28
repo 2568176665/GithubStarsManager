@@ -14,5 +14,10 @@
     "triggered-workflow-workflowname-on-branch-branch": "워크플로 \"{{workflowName}}\"이(가) {{branch}} 분기에서 트리거되었습니다.",
     "failed-to-run-workflow": "워크플로를 실행하지 못했습니다.",
     "failed-to-load-organizations-please-check-github": "조직 목록을 로드하지 못했습니다. GitHub 토큰 권한을 확인하세요."
+  },
+  "skipLinks": {
+    "navigation-label": "탐색 건너뛰기",
+    "skip-to-main": "본문으로 건너뛰기",
+    "skip-to-sidebar": "사이드바로 건너뛰기"
   }
 }

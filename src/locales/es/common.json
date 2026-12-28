@@ -14,5 +14,10 @@
     "triggered-workflow-workflowname-on-branch-branch": "El flujo de trabajo \"{{workflowName}}\" se ha activado en la rama {{branch}}.",
     "failed-to-run-workflow": "No se pudo ejecutar el flujo de trabajo.",
     "failed-to-load-organizations-please-check-github": "No se pudo cargar la lista de organizaciones; verifique los permisos del token de GitHub."
+  },
+  "skipLinks": {
+    "navigation-label": "Saltar navegación",
+    "skip-to-main": "Ir al contenido principal",
+    "skip-to-sidebar": "Ir a la barra lateral"
   }
 }

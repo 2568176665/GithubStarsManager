@@ -6,6 +6,7 @@ const LazyLoginScreen = React.lazy(() =>
   import('./components/LoginScreen').then((module) => ({ default: module.LoginScreen }))
 );
 import { Header } from './components/Header';
+import { SkipLinks } from './components/SkipLinks';
 import { SearchBar } from './components/SearchBar';
 import { RepositoryList } from './components/RepositoryList';
 import { CategorySidebar } from './components/CategorySidebar';
@@ -400,10 +401,11 @@ function App() {
 
   return (
     <div className="ui-shell min-h-screen transition-colors duration-200">
+      <SkipLinks />
       <UpdateNotificationBanner />
       <SyncFailureBanner />
       <Header />
-      <main className="app-main">
+      <main id="main-content" tabIndex={-1} className="app-main focus:outline-none">
         <AppRouteSync />
         {/* key 化包裹层：视图切换时重挂载并重放 200ms 淡入，消除硬切的突兀感。
             只动 opacity（transform 动画期间会为 fixed 后代创建 containing block）。

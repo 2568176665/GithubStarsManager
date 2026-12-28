@@ -14,5 +14,10 @@
     "triggered-workflow-workflowname-on-branch-branch": "已觸發工作流程 \"{{workflowName}}\" 在 {{branch}} 分支。",
     "failed-to-run-workflow": "運行工作流程失敗。",
     "failed-to-load-organizations-please-check-github": "組織清單載入失敗，請檢查 GitHub token 權限。"
+  },
+  "skipLinks": {
+    "navigation-label": "快速跳轉",
+    "skip-to-main": "跳至主要內容",
+    "skip-to-sidebar": "跳至側邊欄"
   }
 }

@@ -14,5 +14,10 @@
     "triggered-workflow-workflowname-on-branch-branch": "Triggered workflow \"{{workflowName}}\" on branch {{branch}}.",
     "failed-to-run-workflow": "Failed to run workflow.",
     "failed-to-load-organizations-please-check-github": "Failed to load organizations. Please check GitHub token permissions."
+  },
+  "skipLinks": {
+    "navigation-label": "Skip navigation",
+    "skip-to-main": "Skip to main content",
+    "skip-to-sidebar": "Skip to sidebar"
   }
 }

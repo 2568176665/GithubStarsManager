@@ -14,5 +14,10 @@
     "triggered-workflow-workflowname-on-branch-branch": "Рабочий процесс \"{{workflowName}}\" запущен в ветке {{branch}}.",
     "failed-to-run-workflow": "Не удалось запустить рабочий процесс.",
     "failed-to-load-organizations-please-check-github": "Не удалось загрузить список организаций. Проверьте разрешения токена GitHub."
+  },
+  "skipLinks": {
+    "navigation-label": "Быстрый переход",
+    "skip-to-main": "Перейти к основному содержимому",
+    "skip-to-sidebar": "Перейти к боковой панели"
   }
 }
