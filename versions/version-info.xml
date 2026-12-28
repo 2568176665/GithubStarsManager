@@ -722,4 +722,18 @@
     </changelog>
     <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
   </version>
+  <version>
+    <number>0.9.6</number>
+    <releaseDate>2026-12-28</releaseDate>
+    <changelog>
+      <item>security: 加固前端日志脱敏器（丢弃 cookie/set-cookie/proxy-authorization 头、剥离 URL 账密、扩展 GitHub Token 前缀与自由文本内联脱敏），并在 Release 下载链接构建中新增受信任 GitHub HTTPS 主机校验与归档 tag 清洗。(PR #912, #929)</item>
+      <item>feat: 仓库页非 AI 搜索按名称命中优先级排序；仓库卡片新增「复制仓库链接」快捷操作与安全 URL 校验；对话历史增加搜索清空按钮与匹配计数。(PR #894, #904, #907)</item>
+      <item>perf: 移植通用并发池 concurrencyPool 并为翻译服务启用微软/Google/AI 分级有界并发调度。(PR #891)</item>
+      <item>fix: 批量导入预览支持 AbortController 取消与卸载清理；修复 Gist 代码预览自动换行与 AI 搜索竞态、趋势榜单变化默认收起、批量工具栏按钮裁切、搜索框 IME 组合态/回车提交、Discovery 1280px 平台筛选标签与语义搜索禁用筛选及签名隔离、弹窗过期草稿重置。(PR #890, #895, #910, #911, #919, #920, #928)</item>
+      <item>feat(a11y): 移植共享 Listbox 原语、SkipLinks 跳转导航并接入 #main-content 地标；Markdown 代码块复制按钮文案改走 i18n 并补齐 10 种语言包。(PR #883, #885, #886)</item>
+      <item>feat: 移植 Gist 版本 Diff、模板占位符、多格式导出与沙箱 SVG 预览模块，Release 跨版本 Changelog 聚合/校验和解析/规则引擎模块，星标总览分析/筛选快照重置/仓库展示辅助模块，Fork 同步分类/工作流分级状态/巡检存储模块及命令面板待执行队列模块。(PR #897, #901, #916, #926, #927, #929, #930)</item>
+      <item>note: 上游整页级 UI 入口（命令面板界面、全库 RAG 问答界面、并排对比抽屉、星标总览仪表盘、Gist/Fork 完整弹窗集成）与 D1 字段持久化暂未接入；桌面端/服务端/Docker/CI、主题配色预设、PR #922 Token 回显及截图文档未移植。</item>
+    </changelog>
+    <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
+  </version>
 </versions>
