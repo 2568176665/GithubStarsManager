@@ -339,27 +339,62 @@ export function applyRepoFilters<T extends Repository>(
   return sortRepositories(filtered, sortBy, sortOrder, searchFilters.query);
 }
 
+export const SEARCH_FILTERS_RESET_EVENT = 'gsm:reset-search-filters';
+
+export function createResetSearchFilters(): SearchFilters {
+  return {
+    query: '',
+    tags: [],
+    languages: [],
+    platforms: [],
+    licenses: [],
+    sortBy: 'stars',
+    sortOrder: 'desc',
+    minStars: undefined,
+    maxStars: undefined,
+    isAnalyzed: undefined,
+    isSubscribed: undefined,
+    isEdited: undefined,
+    isCategoryLocked: undefined,
+    analysisFailed: undefined,
+    healthArchived: undefined,
+    healthRecentActivity: undefined,
+    healthHasLicense: undefined,
+  };
+}
+
+export function countActiveFilters(filters?: Partial<SearchFilters> | null): number {
+  if (!filters) return 0;
+  let count = 0;
+  if (filters.languages?.length) count += filters.languages.length;
+  if (filters.tags?.length) count += filters.tags.length;
+  if (filters.platforms?.length) count += filters.platforms.length;
+  if (filters.licenses?.length) count += filters.licenses.length;
+  if (filters.minStars !== undefined) count += 1;
+  if (filters.maxStars !== undefined) count += 1;
+  if (filters.isAnalyzed !== undefined) count += 1;
+  if (filters.isSubscribed !== undefined) count += 1;
+  if (filters.isEdited !== undefined) count += 1;
+  if (filters.isCategoryLocked !== undefined) count += 1;
+  if (filters.analysisFailed !== undefined) count += 1;
+  if (filters.healthArchived !== undefined) count += 1;
+  if (filters.healthRecentActivity !== undefined) count += 1;
+  if (filters.healthHasLicense !== undefined) count += 1;
+  return count;
+}
+
+export function hasActiveQueryOrFilters(filters?: Partial<SearchFilters> | null): boolean {
+  if (!filters) return false;
+  return Boolean(filters.query?.trim()) || countActiveFilters(filters) > 0;
+}
+
 /**
  * Check if any search/filter/sort condition is active (non-default).
  * Used to decide whether to display searchResults or the full repository list.
  */
 export function hasActiveSearchFilters(filters: SearchFilters): boolean {
   return (
-    !!filters.query.trim() ||
-    filters.languages.length > 0 ||
-    filters.tags.length > 0 ||
-    filters.platforms.length > 0 ||
-    filters.licenses.length > 0 ||
-    filters.minStars !== undefined ||
-    filters.maxStars !== undefined ||
-    filters.isAnalyzed !== undefined ||
-    filters.isSubscribed !== undefined ||
-    filters.isEdited !== undefined ||
-    filters.isCategoryLocked !== undefined ||
-    filters.analysisFailed !== undefined ||
-    filters.healthArchived !== undefined ||
-    filters.healthRecentActivity !== undefined ||
-    filters.healthHasLicense !== undefined ||
+    hasActiveQueryOrFilters(filters) ||
     filters.sortBy !== 'stars' ||
     filters.sortOrder !== 'desc'
   );
