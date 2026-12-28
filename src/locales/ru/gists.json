@@ -127,5 +127,15 @@
     "failed-to-delete-gist": "Не удалось удалить gist: {{message}}{{permissionNote}}",
     "failed-to-delete-gist-empty": "Не удалось удалить gist{{permissionNote}}",
     "github-token-not-configured": "GitHub token не настроен, содержимое файла загрузить нельзя"
+  },
+  "gistPreview": {
+    "view-mode-label": "Режим просмотра",
+    "mode-source": "Исходник",
+    "mode-preview": "Предпросмотр",
+    "svg-sandbox-notice": "Изолированный предпросмотр SVG (скрипты отключены)",
+    "svg-backdrop-label": "Шахматный фон SVG",
+    "backdrop-light": "Светлый",
+    "backdrop-dark": "Тёмный",
+    "svg-frame-title": "Безопасный предпросмотр SVG для {{filename}}"
   }
 }

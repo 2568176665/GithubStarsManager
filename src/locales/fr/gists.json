@@ -127,5 +127,15 @@
     "failed-to-delete-gist": "Échec de la suppression du gist : {{message}}{{permissionNote}}",
     "failed-to-delete-gist-empty": "Échec de la suppression du gist{{permissionNote}}",
     "github-token-not-configured": "GitHub token non configuré, impossible de charger le contenu du fichier"
+  },
+  "gistPreview": {
+    "view-mode-label": "Mode d’affichage",
+    "mode-source": "Source",
+    "mode-preview": "Aperçu",
+    "svg-sandbox-notice": "Aperçu SVG isolé (scripts désactivés)",
+    "svg-backdrop-label": "Fond damier SVG",
+    "backdrop-light": "Clair",
+    "backdrop-dark": "Sombre",
+    "svg-frame-title": "Aperçu SVG isolé pour {{filename}}"
   }
 }

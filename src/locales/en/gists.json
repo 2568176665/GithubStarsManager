@@ -127,5 +127,15 @@
     "failed-to-delete-gist": "Failed to delete gist: {{message}}{{permissionNote}}",
     "failed-to-delete-gist-empty": "Failed to delete gist{{permissionNote}}",
     "github-token-not-configured": "GitHub token not configured, cannot load file content"
+  },
+  "gistPreview": {
+    "view-mode-label": "View mode",
+    "mode-source": "Source",
+    "mode-preview": "Preview",
+    "svg-sandbox-notice": "Sandboxed SVG preview (scripts disabled)",
+    "svg-backdrop-label": "SVG checkerboard backdrop",
+    "backdrop-light": "Light",
+    "backdrop-dark": "Dark",
+    "svg-frame-title": "Sandboxed SVG preview for {{filename}}"
   }
 }

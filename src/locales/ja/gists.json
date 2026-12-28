@@ -127,5 +127,15 @@
     "failed-to-delete-gist": "Gist を削除できませんでした: {{message}}{{permissionNote}}",
     "failed-to-delete-gist-empty": "Gist を削除できませんでした{{permissionNote}}",
     "github-token-not-configured": "GitHub token が設定されていないため、ファイル内容を読み込めません"
+  },
+  "gistPreview": {
+    "view-mode-label": "表示モード切り替え",
+    "mode-source": "ソース",
+    "mode-preview": "プレビュー",
+    "svg-sandbox-notice": "サンドボックス SVG プレビュー（スクリプト無効）",
+    "svg-backdrop-label": "SVG 市松模様の背景",
+    "backdrop-light": "ライト",
+    "backdrop-dark": "ダーク",
+    "svg-frame-title": "{{filename}} の安全な SVG プレビュー"
   }
 }

@@ -127,5 +127,15 @@
     "failed-to-delete-gist": "刪除 Gist 失敗：{{message}}{{permissionNote}}",
     "failed-to-delete-gist-empty": "刪除 Gist 失敗{{permissionNote}}",
     "github-token-not-configured": "未設定 GitHub token，無法載入檔案內容"
+  },
+  "gistPreview": {
+    "view-mode-label": "檢視模式切換",
+    "mode-source": "原始碼",
+    "mode-preview": "預覽畫面",
+    "svg-sandbox-notice": "SVG 沙盒安全預覽（已停用指令碼）",
+    "svg-backdrop-label": "SVG 棋盤格背景",
+    "backdrop-light": "淺色背景",
+    "backdrop-dark": "深色背景",
+    "svg-frame-title": "{{filename}} 的 SVG 安全預覽"
   }
 }
