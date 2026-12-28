@@ -212,7 +212,7 @@ describe('RepositoryCard view modes', () => {
     ]);
     await user.click(screen.getByRole('button', { name: '更多仓库操作' }));
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent?.trim())).toEqual([
-      '取消订阅 Release', '在 Zread 中查看', '取消 Star',
+      '取消订阅 Release', '在 Zread 中查看', '复制仓库链接', '取消 Star',
     ]);
   });
 

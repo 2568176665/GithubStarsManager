@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "已通过 {{sources}} 追踪 Release（点击开启星标订阅）",
     "starred-release-source-disabled": "星标订阅来源已关闭，请在 Release 来源设置中启用",
     "tracked-by-external-release-sources-starred-disabled": "已通过 {{sources}} 追踪 Release（星标订阅来源已关闭）",
-    "archived-unstar-disabled-hint": "已归档仓库无法取消 Star（GitHub 限制）"
+    "archived-unstar-disabled-hint": "已归档仓库无法取消 Star（GitHub 限制）",
+    "copy-repository-link": "复制仓库链接",
+    "repository-link-copied": "已复制仓库链接",
+    "copy-link-failed": "复制仓库链接失败"
   },
   "repositoryEditModal": {
     "edit-repository-info": "编辑仓库信息",

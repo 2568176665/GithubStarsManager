@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "{{sources}}를 통해 Release 추적 중(클릭하여 스타 구독 추가)",
     "starred-release-source-disabled": "스타 릴리스 소스 비활성화됨(릴리스 소스 설정에서 활성화)",
     "tracked-by-external-release-sources-starred-disabled": "{{sources}}를 통해 Release 추적 중(스타 릴리스 소스 비활성화됨)",
-    "archived-unstar-disabled-hint": "보관된 저장소는 Star를 취소할 수 없습니다 (GitHub 제한)"
+    "archived-unstar-disabled-hint": "보관된 저장소는 Star를 취소할 수 없습니다 (GitHub 제한)",
+    "copy-repository-link": "저장소 링크 복사",
+    "repository-link-copied": "저장소 링크를 복사했습니다",
+    "copy-link-failed": "저장소 링크 복사에 실패했습니다"
   },
   "repositoryEditModal": {
     "edit-repository-info": "창고 정보 편집",

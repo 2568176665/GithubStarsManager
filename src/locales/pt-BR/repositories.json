@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "Rastreado por {{sources}} (clique para adicionar assinatura de estrela)",
     "starred-release-source-disabled": "Fonte de releases com estrela desativada (ative nas configurações de fontes)",
     "tracked-by-external-release-sources-starred-disabled": "Rastreado por {{sources}} (fonte de releases com estrela desativada)",
-    "archived-unstar-disabled-hint": "Não é possível remover a estrela de um repositório arquivado (restrição do GitHub)"
+    "archived-unstar-disabled-hint": "Não é possível remover a estrela de um repositório arquivado (restrição do GitHub)",
+    "copy-repository-link": "Copiar link do repositório",
+    "repository-link-copied": "Link do repositório copiado",
+    "copy-link-failed": "Falha ao copiar o link do repositório"
   },
   "repositoryEditModal": {
     "edit-repository-info": "Editar informações do armazém",

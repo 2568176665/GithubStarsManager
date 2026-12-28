@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "Tracked via {{sources}} (click to add starred subscription)",
     "starred-release-source-disabled": "Starred release source is disabled (enable in Release Source Settings)",
     "tracked-by-external-release-sources-starred-disabled": "Tracked via {{sources}} (starred release source is disabled)",
-    "archived-unstar-disabled-hint": "Cannot unstar an archived repository (GitHub restriction)"
+    "archived-unstar-disabled-hint": "Cannot unstar an archived repository (GitHub restriction)",
+    "copy-repository-link": "Copy repository link",
+    "repository-link-copied": "Repository link copied",
+    "copy-link-failed": "Failed to copy repository link"
   },
   "repositoryEditModal": {
     "edit-repository-info": "Edit Repository Info",

@@ -9,12 +9,12 @@ import {
   getPlatformIcon,
 } from './platformMeta';
 import { useRepositoryPlatforms } from '../hooks/useRepositoryPlatforms';
-import { GripVertical, Star, StarOff, ExternalLink, Calendar, Bell, BellOff, Bot, Sparkles, Terminal, Edit3, BookOpen, Square, CheckSquare, Loader2, HelpCircle, Search, Scale, MoreHorizontal, PackageOpen, MessageSquareText } from 'lucide-react';
+import { GripVertical, Star, StarOff, ExternalLink, Calendar, Bell, BellOff, Bot, Sparkles, Terminal, Edit3, BookOpen, Square, CheckSquare, Loader2, HelpCircle, Search, Scale, MoreHorizontal, PackageOpen, MessageSquareText, Link2 } from 'lucide-react';
 import { Repository, Category, type ReleaseSourceId } from '../types';
 import { formatReleaseSourceLabels } from '../utils/releaseSources';
 import { useAppStore } from '../store/useAppStore';
 import { isRepositoryCardFieldVisible } from '../utils/repositoryCardFields';
-import { normalizeRepositoryCardActions } from '../utils/repositoryCardActions';
+import { normalizeRepositoryCardActions, resolveRepositoryUrl } from '../utils/repositoryCardActions';
 import type { RepositoryCardActionId, RepositoryCardActionPreference } from '../types/repositoryCardActions';
 import { useRepositoryDragStore } from '../store/useRepositoryDragStore';
 import { formatDistanceToNow } from 'date-fns';
@@ -26,6 +26,7 @@ import { NO_LICENSE_SENTINEL, normalizeLicense } from '../utils/licenseFilter';
 import { isArchivedRepository } from '../utils/repositoryHealth';
 import { isRepoCustomized } from '../utils/repoUtils';
 import { useRepositoryCardActions } from '../features/repositories/hooks/useRepositoryCardActions';
+import { useDialog } from '../hooks/useDialog';
 import { useTranslatedDescription } from '../hooks/useTranslatedDescription';
 import { avatarSrc } from '../services/avatarUrl';
 import { Button } from './ui/button';
@@ -207,6 +208,7 @@ interface OverflowActionRowProps {
   language: AppLanguage;
   docsUrl: string;
   githubUrl: string;
+  onCopyLink: () => void;
   aiButtonTitle: string;
   isAnalyzing: boolean;
   isSubscribed: boolean;
@@ -246,6 +248,7 @@ const OverflowActionRow: React.FC<OverflowActionRowProps> = ({
   onAskRepository,
   docsUrl,
   githubUrl,
+  onCopyLink,
   aiButtonTitle,
   isAnalyzing,
   isSubscribed,
@@ -398,6 +401,12 @@ const OverflowActionRow: React.FC<OverflowActionRowProps> = ({
         <ExternalLink className="w-4 h-4" />
       </a>
     ),
+    copyLink: (
+      <SelectionAwareButton onClick={onCopyLink} selectionMode={selectionMode} className={mutedIconButtonClass}
+        title={t('repositoryCard.copy-repository-link')} aria-label={t('repositoryCard.copy-repository-link')}>
+        <Link2 className="w-4 h-4" />
+      </SelectionAwareButton>
+    ),
   };
   const menuActionNodes: Record<RepositoryCardActionId, React.ReactNode> = {
     analyze: (
@@ -444,6 +453,12 @@ const OverflowActionRow: React.FC<OverflowActionRowProps> = ({
           <ExternalLink className="mr-2 h-3.5 w-3.5" />
           {t('repositoryCard.view-on-github')}
         </a>
+      </DropdownMenuItem>
+    ),
+    copyLink: (
+      <DropdownMenuItem onSelect={onCopyLink}>
+        <Link2 className="mr-2 h-3.5 w-3.5" />
+        {t('repositoryCard.copy-repository-link')}
       </DropdownMenuItem>
     ),
   };
@@ -700,6 +715,19 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
   const getDeepWikiUrl = (githubUrl: string) => {
     return githubUrl.replace('github.com', 'deepwiki.com');
   };
+
+  const { toast } = useDialog();
+  const handleCopyLink = useCallback(() => {
+    const url = resolveRepositoryUrl(repository);
+    if (!url || !navigator.clipboard?.writeText) {
+      toast(t('repositoryCard.copy-link-failed'), 'error');
+      return;
+    }
+    void navigator.clipboard.writeText(url).then(
+      () => toast(t('repositoryCard.repository-link-copied'), 'success'),
+      () => toast(t('repositoryCard.copy-link-failed'), 'error'),
+    );
+  }, [repository, t, toast]);
 
   // Convert GitHub URL to Zread URL
   const getZreadUrl = (fullName: string) => {
@@ -1132,6 +1160,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
                 language={language}
                 docsUrl={language === 'zh' ? getZreadUrl(repository.full_name) : getDeepWikiUrl(repository.html_url)}
                 githubUrl={repository.html_url}
+                onCopyLink={handleCopyLink}
                 aiButtonTitle={aiButtonTitle}
                 isAnalyzing={isAnalyzing}
                 isSubscribed={isSubscribed}
@@ -1231,6 +1260,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
           language={language}
           docsUrl={language === 'zh' ? getZreadUrl(repository.full_name) : getDeepWikiUrl(repository.html_url)}
           githubUrl={repository.html_url}
+          onCopyLink={handleCopyLink}
           aiButtonTitle={aiButtonTitle}
           isAnalyzing={isAnalyzing}
           isSubscribed={isSubscribed}

@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "{{sources}} で Release を追跡中（クリックしてスター購読を追加）",
     "starred-release-source-disabled": "スター購読ソースが無効です（リリースソース設定で有効化）",
     "tracked-by-external-release-sources-starred-disabled": "{{sources}} で Release を追跡中（スター購読ソースは無効）",
-    "archived-unstar-disabled-hint": "アーカイブ済みリポジトリはスターを解除できません（GitHub の制限）"
+    "archived-unstar-disabled-hint": "アーカイブ済みリポジトリはスターを解除できません（GitHub の制限）",
+    "copy-repository-link": "リポジトリリンクをコピー",
+    "repository-link-copied": "リポジトリリンクをコピーしました",
+    "copy-link-failed": "リポジトリリンクのコピーに失敗しました"
   },
   "repositoryEditModal": {
     "edit-repository-info": "倉庫情報の編集",

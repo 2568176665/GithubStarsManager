@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "Suivi via {{sources}} (cliquer pour ajouter l'abonnement étoilé)",
     "starred-release-source-disabled": "Source de releases étoilées désactivée (activer dans les paramètres des sources)",
     "tracked-by-external-release-sources-starred-disabled": "Suivi via {{sources}} (source de releases étoilées désactivée)",
-    "archived-unstar-disabled-hint": "Impossible de retirer l'étoile d'un dépôt archivé (restriction GitHub)"
+    "archived-unstar-disabled-hint": "Impossible de retirer l'étoile d'un dépôt archivé (restriction GitHub)",
+    "copy-repository-link": "Copier le lien du dépôt",
+    "repository-link-copied": "Lien du dépôt copié",
+    "copy-link-failed": "Échec de la copie du lien du dépôt"
   },
   "repositoryEditModal": {
     "edit-repository-info": "Modifier les informations de l'entrepôt",

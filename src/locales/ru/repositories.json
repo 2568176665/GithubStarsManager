@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "Отслеживается через {{sources}} (нажмите, чтобы добавить подписку по звезде)",
     "starred-release-source-disabled": "Источник релизов по звёздам отключён (включите в настройках источников)",
     "tracked-by-external-release-sources-starred-disabled": "Отслеживается через {{sources}} (источник релизов по звёздам отключён)",
-    "archived-unstar-disabled-hint": "Нельзя отменить звезду у архивного репозитория (ограничение GitHub)"
+    "archived-unstar-disabled-hint": "Нельзя отменить звезду у архивного репозитория (ограничение GitHub)",
+    "copy-repository-link": "Скопировать ссылку на репозиторий",
+    "repository-link-copied": "Ссылка на репозиторий скопирована",
+    "copy-link-failed": "Не удалось скопировать ссылку на репозиторий"
   },
   "repositoryEditModal": {
     "edit-repository-info": "Редактировать информацию о складе",

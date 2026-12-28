@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "已透過 {{sources}} 追蹤 Release（點擊開啟星標訂閱）",
     "starred-release-source-disabled": "星標訂閱來源已關閉，請在 Release 來源設定中啟用",
     "tracked-by-external-release-sources-starred-disabled": "已透過 {{sources}} 追蹤 Release（星標訂閱來源已關閉）",
-    "archived-unstar-disabled-hint": "已封存倉庫無法取消 Star（GitHub 限制）"
+    "archived-unstar-disabled-hint": "已封存倉庫無法取消 Star（GitHub 限制）",
+    "copy-repository-link": "複製倉庫連結",
+    "repository-link-copied": "已複製倉庫連結",
+    "copy-link-failed": "複製倉庫連結失敗"
   },
   "repositoryEditModal": {
     "edit-repository-info": "編輯倉庫訊息",

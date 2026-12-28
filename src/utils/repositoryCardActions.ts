@@ -26,3 +26,29 @@ export const normalizeRepositoryCardActions = (value: unknown): RepositoryCardAc
   }
   return result;
 };
+
+const isSafeHttpUrl = (value: string): boolean => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+export const resolveRepositoryUrl = (repository: {
+  html_url?: string | null;
+  full_name?: string | null;
+}): string => {
+  const trimmedHtmlUrl = repository.html_url?.trim();
+  if (trimmedHtmlUrl && isSafeHttpUrl(trimmedHtmlUrl)) {
+    return trimmedHtmlUrl;
+  }
+  const trimmedFullName = repository.full_name?.trim().replace(/^\/+|\/+$/g, '');
+  if (!trimmedFullName) return '';
+  const segments = trimmedFullName.split('/').filter(Boolean);
+  if (segments.length < 2 || segments.some((segment) => segment === '.' || segment === '..')) {
+    return '';
+  }
+  return `https://github.com/${segments.map(encodeURIComponent).join('/')}`;
+};

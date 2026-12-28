@@ -5,7 +5,8 @@ export type RepositoryCardActionId =
   | 'edit'
   | 'releases'
   | 'docs'
-  | 'github';
+  | 'github'
+  | 'copyLink';
 
 export interface RepositoryCardActionPreference {
   id: RepositoryCardActionId;
@@ -21,6 +22,7 @@ export const REPOSITORY_CARD_ACTION_IDS: readonly RepositoryCardActionId[] = [
   'releases',
   'docs',
   'github',
+  'copyLink',
 ];
 
 export const DEFAULT_REPOSITORY_CARD_ACTIONS: RepositoryCardActionPreference[] =

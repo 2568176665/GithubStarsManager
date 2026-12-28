@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeRepositoryCardActions } from './repositoryCardActions';
+import { normalizeRepositoryCardActions, resolveRepositoryUrl } from './repositoryCardActions';
 import { REPOSITORY_CARD_ACTION_IDS } from '../types/repositoryCardActions';
 
 describe('normalizeRepositoryCardActions', () => {
@@ -22,5 +22,21 @@ describe('normalizeRepositoryCardActions', () => {
   it('falls back to the existing visible order when no preference exists', () => {
     expect(normalizeRepositoryCardActions(undefined).map((item) => item.id)).toEqual(REPOSITORY_CARD_ACTION_IDS);
     expect(normalizeRepositoryCardActions(undefined).every((item) => item.visible)).toBe(true);
+  });
+});
+
+describe('resolveRepositoryUrl', () => {
+  it('returns safe html_url when valid', () => {
+    expect(resolveRepositoryUrl({ html_url: 'https://github.com/acme/demo', full_name: 'acme/demo' }))
+      .toBe('https://github.com/acme/demo');
+  });
+
+  it('rejects unsafe schemes and falls back to github full_name', () => {
+    expect(resolveRepositoryUrl({ html_url: 'javascript:alert(1)', full_name: 'acme/demo' }))
+      .toBe('https://github.com/acme/demo');
+  });
+
+  it('rejects path traversal segments', () => {
+    expect(resolveRepositoryUrl({ html_url: '', full_name: '../evil' })).toBe('');
   });
 });

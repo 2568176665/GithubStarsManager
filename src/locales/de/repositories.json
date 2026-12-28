@@ -95,7 +95,10 @@
     "tracked-by-external-release-sources": "Über {{sources}} verfolgt (klicken für Star-Abo)",
     "starred-release-source-disabled": "Star-Release-Quelle deaktiviert (in den Release-Quelleneinstellungen aktivieren)",
     "tracked-by-external-release-sources-starred-disabled": "Über {{sources}} verfolgt (Star-Release-Quelle deaktiviert)",
-    "archived-unstar-disabled-hint": "Star kann bei einem archivierten Repository nicht entfernt werden (GitHub-Einschränkung)"
+    "archived-unstar-disabled-hint": "Star kann bei einem archivierten Repository nicht entfernt werden (GitHub-Einschränkung)",
+    "copy-repository-link": "Repository-Link kopieren",
+    "repository-link-copied": "Repository-Link kopiert",
+    "copy-link-failed": "Kopieren des Repository-Links fehlgeschlagen"
   },
   "repositoryEditModal": {
     "edit-repository-info": "Lagerinformationen bearbeiten",

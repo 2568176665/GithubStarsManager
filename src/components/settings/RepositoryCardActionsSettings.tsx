@@ -16,6 +16,7 @@ const ACTION_LABEL_KEYS: Record<RepositoryCardActionId, string> = {
   releases: 'repositoryCard.view-releases',
   docs: 'repositoryCard.view-on-deepwiki',
   github: 'repositoryCard.view-on-github',
+  copyLink: 'repositoryCard.copy-repository-link',
 };
 
 interface RepositoryCardActionsSettingsProps {
