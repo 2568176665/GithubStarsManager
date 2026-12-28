@@ -1,6 +1,9 @@
 import type {
   ForkRepo,
   ForkSyncCheckResult,
+  ForkSyncCommitPreview,
+  ForkSyncDiffPreview,
+  ForkSyncFilePreview,
   ForkSyncRiskSignals,
   ForkSyncStatus,
   WorkflowDefinition,
@@ -9,18 +12,63 @@ import type {
 export const HIGH_DELETION_MIN_FILES = 10;
 export const HIGH_DELETION_RATIO_THRESHOLD = 0.3;
 export const WORKFLOW_PATH_PREFIX = '.github/workflows/';
+export const DEFAULT_STALE_FORK_DAYS = 180;
+export const MAX_DIFF_PREVIEW_COMMITS = 15;
+export const MAX_DIFF_PREVIEW_FILES = 30;
+const MAX_COMMIT_MESSAGE_LENGTH = 200;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+export type ForkHygieneReason = 'parent_archived' | 'stale_unmodified';
+
+export interface ForkHygieneCandidate {
+  fork: ForkRepo;
+  syncResult?: ForkSyncCheckResult;
+  reasons: ForkHygieneReason[];
+  hasActiveWorkflows: boolean;
+  daysSinceLastPush: number;
+  /** True when the fork has no local commits ahead of upstream and is safe to consider for delete */
+  canDelete: boolean;
+  /** Default selection state in the hygiene modal (active workflows are unchecked by default) */
+  preselected: boolean;
+}
+
+export interface ForkHygienePartition {
+  candidates: ForkHygieneCandidate[];
+  parentArchivedCount: number;
+  staleUnmodifiedCount: number;
+}
 
 export interface CompareFileSummary {
   filename: string;
   status?: string;
+  additions?: number;
+  deletions?: number;
+  changes?: number;
+}
+
+export interface CompareCommitSummary {
+  sha?: string;
+  html_url?: string;
+  commit?: {
+    message?: string;
+    author?: {
+      name?: string;
+      date?: string;
+    };
+  };
+  author?: {
+    login?: string;
+  } | null;
 }
 
 export interface CompareApiPayload {
   status?: string;
   behind_by?: number;
   ahead_by?: number;
+  total_commits?: number;
   html_url?: string;
   files?: CompareFileSummary[];
+  commits?: CompareCommitSummary[];
 }
 
 export interface ForkSyncMetadata {
@@ -32,12 +80,7 @@ export interface ForkSyncMetadata {
 }
 
 export type ForkSidebarBucket =
-  | 'update'
-  | 'diverged'
-  | 'current'
-  | 'detached'
-  | 'failed'
-  | 'unchecked';
+  'update' | 'diverged' | 'current' | 'detached' | 'failed' | 'unchecked';
 
 export interface SafeBatchSyncCandidate {
   fork: ForkRepo;
@@ -138,18 +181,133 @@ export function resolveCompareStatus(
   return 'identical';
 }
 
+const toNonNegativeInt = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+
+const getFirstLineMessage = (message: unknown): string => {
+  if (typeof message !== 'string') return '';
+  const firstLine = message.split(/\r?\n/, 1)[0].trim();
+  return firstLine.length > MAX_COMMIT_MESSAGE_LENGTH
+    ? `${firstLine.slice(0, MAX_COMMIT_MESSAGE_LENGTH - 1)}…`
+    : firstLine;
+};
+
+const getFilePriority = (file: ForkSyncFilePreview): number => {
+  if (file.isWorkflow) return 0;
+  if (file.status === 'removed') return 1;
+  return 2;
+};
+
+/**
+ * Builds a compact, bounded diff preview directly from the GitHub Compare API
+ * response without making any additional network requests.
+ */
+export function buildForkDiffPreview(
+  compareData: CompareApiPayload,
+): ForkSyncDiffPreview | undefined {
+  const rawCommits = Array.isArray(compareData.commits) ? compareData.commits : [];
+  const rawFiles = Array.isArray(compareData.files) ? compareData.files : [];
+
+  if (rawCommits.length === 0 && rawFiles.length === 0) {
+    return undefined;
+  }
+
+  const validCommits: ForkSyncCommitPreview[] = [];
+  for (const entry of rawCommits) {
+    if (!entry || typeof entry.sha !== 'string' || !entry.sha.trim()) continue;
+    const sha = entry.sha.trim();
+    const author =
+      (typeof entry.author?.login === 'string' && entry.author.login.trim()) ||
+      (typeof entry.commit?.author?.name === 'string' && entry.commit.author.name.trim()) ||
+      undefined;
+    const date =
+      typeof entry.commit?.author?.date === 'string' && entry.commit.author.date.trim()
+        ? entry.commit.author.date.trim()
+        : undefined;
+    const htmlUrl =
+      typeof entry.html_url === 'string' && entry.html_url.trim()
+        ? entry.html_url.trim()
+        : undefined;
+    validCommits.push({
+      sha,
+      shortSha: sha.slice(0, 7),
+      message: getFirstLineMessage(entry.commit?.message),
+      ...(author ? { author } : {}),
+      ...(date ? { date } : {}),
+      ...(htmlUrl ? { htmlUrl } : {}),
+    });
+  }
+
+  // GitHub Compare returns commits oldest-first; retain the most recent 15, newest-first.
+  const totalCommits = Math.max(
+    validCommits.length,
+    typeof compareData.total_commits === 'number' && Number.isFinite(compareData.total_commits)
+      ? Math.max(0, Math.floor(compareData.total_commits))
+      : 0,
+  );
+  const commits = validCommits.slice(-MAX_DIFF_PREVIEW_COMMITS).reverse();
+  const commitsTruncated = totalCommits > commits.length;
+
+  const normalizedFiles: ForkSyncFilePreview[] = [];
+  for (const file of rawFiles) {
+    if (!file || typeof file.filename !== 'string' || !file.filename.trim()) continue;
+    const filename = file.filename.trim();
+    const additions = toNonNegativeInt(file.additions);
+    const deletions = toNonNegativeInt(file.deletions);
+    const changes =
+      typeof file.changes === 'number' && Number.isFinite(file.changes) && file.changes >= 0
+        ? Math.floor(file.changes)
+        : additions + deletions;
+    const status =
+      typeof file.status === 'string' && file.status.trim() ? file.status.trim() : 'modified';
+    const isWorkflow = filename.startsWith(WORKFLOW_PATH_PREFIX);
+    normalizedFiles.push({
+      filename,
+      status,
+      additions,
+      deletions,
+      changes,
+      ...(isWorkflow ? { isWorkflow: true } : {}),
+    });
+  }
+
+  // Prioritize .github/workflows/ files first, then removed files, preserving relative order.
+  const prioritizedFiles = normalizedFiles
+    .map((file, index) => ({ file, index, priority: getFilePriority(file) }))
+    .sort((a, b) => a.priority - b.priority || a.index - b.index)
+    .map((entry) => entry.file);
+
+  const totalFiles = prioritizedFiles.length;
+  const files = prioritizedFiles.slice(0, MAX_DIFF_PREVIEW_FILES);
+  const filesTruncated = totalFiles > files.length;
+
+  if (commits.length === 0 && files.length === 0) {
+    return undefined;
+  }
+
+  return {
+    commits,
+    totalCommits,
+    commitsTruncated,
+    files,
+    totalFiles,
+    filesTruncated,
+  };
+}
+
 export function classifyCompareResponse(
   compareData: CompareApiPayload,
   metadata: ForkSyncMetadata = {},
 ): ForkSyncCheckResult {
-  const behindBy = typeof compareData.behind_by === 'number' && compareData.behind_by > 0
-    ? compareData.behind_by
-    : 0;
-  const aheadBy = typeof compareData.ahead_by === 'number' && compareData.ahead_by > 0
-    ? compareData.ahead_by
-    : 0;
+  const behindBy =
+    typeof compareData.behind_by === 'number' && compareData.behind_by > 0
+      ? compareData.behind_by
+      : 0;
+  const aheadBy =
+    typeof compareData.ahead_by === 'number' && compareData.ahead_by > 0 ? compareData.ahead_by : 0;
   const status = resolveCompareStatus(compareData.status, behindBy, aheadBy);
   const riskSignals = computeForkRiskSignals(compareData.files, metadata);
+  const diffPreview = buildForkDiffPreview(compareData);
 
   return {
     status,
@@ -160,6 +318,7 @@ export function classifyCompareResponse(
     parentHtmlUrl: metadata.parentHtmlUrl,
     parentArchived: metadata.parentArchived,
     riskSignals,
+    ...(diffPreview ? { diffPreview } : {}),
   };
 }
 
@@ -194,9 +353,7 @@ export function createFailedForkResult(
   };
 }
 
-export function createSyncedForkResult(
-  previous?: ForkSyncCheckResult,
-): ForkSyncCheckResult {
+export function createSyncedForkResult(previous?: ForkSyncCheckResult): ForkSyncCheckResult {
   return {
     status: 'identical',
     behindBy: 0,
@@ -226,9 +383,9 @@ export function enrichForkSyncResult(
   const forkArchived = Boolean(fork.archived || result.riskSignals.forkArchived);
   const parentArchived = Boolean(
     fork.parent?.archived ||
-      fork.source?.archived ||
-      result.parentArchived ||
-      result.riskSignals.parentArchived,
+    fork.source?.archived ||
+    result.parentArchived ||
+    result.riskSignals.parentArchived,
   );
 
   if (
@@ -252,9 +409,7 @@ export function enrichForkSyncResult(
   };
 }
 
-export function getForkSidebarBucket(
-  result: ForkSyncCheckResult | undefined,
-): ForkSidebarBucket {
+export function getForkSidebarBucket(result: ForkSyncCheckResult | undefined): ForkSidebarBucket {
   if (!result || result.status === 'unchecked') return 'unchecked';
   switch (result.status) {
     case 'behind':
@@ -279,7 +434,12 @@ export function isSafeBatchSyncCandidate(
   if (result.status !== 'behind') return false;
   if (result.behindBy <= 0 || result.aheadBy !== 0) return false;
   if (fork.archived || result.riskSignals.forkArchived) return false;
-  if (fork.parent?.archived || fork.source?.archived || result.parentArchived || result.riskSignals.parentArchived) {
+  if (
+    fork.parent?.archived ||
+    fork.source?.archived ||
+    result.parentArchived ||
+    result.riskSignals.parentArchived
+  ) {
     return false;
   }
   const hasIntactParent = Boolean(
@@ -314,4 +474,99 @@ export function partitionForksForSafeBatchSync(
   }
 
   return { candidates, excludedCount };
+}
+
+export function isParentArchivedFork(fork: ForkRepo, result?: ForkSyncCheckResult): boolean {
+  if (fork.archived || result?.riskSignals.forkArchived) return false;
+  return Boolean(
+    fork.parent?.archived ||
+    fork.source?.archived ||
+    result?.parentArchived ||
+    result?.riskSignals.parentArchived,
+  );
+}
+
+export function getDaysSinceLastPush(fork: ForkRepo, nowMs: number = Date.now()): number {
+  const pushedMs = Date.parse(fork.pushed_at || fork.updated_at || '');
+  if (Number.isNaN(pushedMs)) return 0;
+  return Math.max(0, Math.floor((nowMs - pushedMs) / MS_PER_DAY));
+}
+
+/**
+ * Identifies stale unmodified forks:
+ * - Not already archived
+ * - Strictly no local commits (`aheadBy === 0`, status `identical` or `behind`; NEVER `diverged` or `ahead`)
+ * - Last push older than `staleDays` (default 180 days)
+ */
+export function isStaleUnmodifiedFork(
+  fork: ForkRepo,
+  result?: ForkSyncCheckResult,
+  staleDays: number = DEFAULT_STALE_FORK_DAYS,
+  nowMs: number = Date.now(),
+): boolean {
+  if (fork.archived || result?.riskSignals.forkArchived) return false;
+  if (!result) return false;
+  if (result.status !== 'identical' && result.status !== 'behind') return false;
+  if (result.aheadBy > 0) return false;
+  return getDaysSinceLastPush(fork, nowMs) >= staleDays;
+}
+
+export function hasLocalCommitsAhead(result?: ForkSyncCheckResult): boolean {
+  if (!result) return false;
+  return result.aheadBy > 0 || result.status === 'diverged' || result.status === 'ahead';
+}
+
+export function partitionForksForHygieneCleanup(
+  forks: ForkRepo[],
+  forkSyncMap: Record<number, ForkSyncCheckResult>,
+  workflowsMap: Record<number, WorkflowDefinition[]>,
+  options: { staleDays?: number; nowMs?: number } = {},
+): ForkHygienePartition {
+  const staleDays = options.staleDays ?? DEFAULT_STALE_FORK_DAYS;
+  const nowMs = options.nowMs ?? Date.now();
+  const candidates: ForkHygieneCandidate[] = [];
+  let parentArchivedCount = 0;
+  let staleUnmodifiedCount = 0;
+
+  for (const fork of forks) {
+    const enriched = enrichForkSyncResult(forkSyncMap[fork.id], fork, workflowsMap[fork.id]);
+    const parentArchived = isParentArchivedFork(fork, enriched);
+    const staleUnmodified = isStaleUnmodifiedFork(fork, enriched, staleDays, nowMs);
+
+    if (!parentArchived && !staleUnmodified) continue;
+
+    const reasons: ForkHygieneReason[] = [];
+    if (parentArchived) {
+      reasons.push('parent_archived');
+      parentArchivedCount += 1;
+    }
+    if (staleUnmodified) {
+      reasons.push('stale_unmodified');
+      staleUnmodifiedCount += 1;
+    }
+
+    const hasActiveWorkflows = Boolean(
+      enriched?.riskSignals.hasActiveWorkflows ||
+      (Array.isArray(workflowsMap[fork.id]) &&
+        workflowsMap[fork.id].some((wf) => wf.state === 'active')),
+    );
+    const localAhead = hasLocalCommitsAhead(enriched);
+    const canDelete = !localAhead && Boolean(enriched && enriched.status !== 'check_failed');
+
+    candidates.push({
+      fork,
+      syncResult: enriched,
+      reasons,
+      hasActiveWorkflows,
+      daysSinceLastPush: getDaysSinceLastPush(fork, nowMs),
+      canDelete,
+      preselected: !hasActiveWorkflows,
+    });
+  }
+
+  return {
+    candidates,
+    parentArchivedCount,
+    staleUnmodifiedCount,
+  };
 }
