@@ -23,7 +23,8 @@
     "group-yesterday": "Yesterday",
     "group-last-7-days": "Letzte 7 Tage",
     "group-last-30-days": "Letzte 30 Tage",
-    "group-earlier": "Earlier"
+    "group-earlier": "Earlier",
+    "clear-search": "Suche löschen"
   },
   "repositoryChatHistoryPanel": {
     "today": "Heute",
@@ -38,7 +39,8 @@
     "delete-this-conversation": "Diese Konversation löschen?",
     "this-only-deletes-the-conversation-and-tool-trac": "Nur die von diesem Gerät/Konto gespeicherten Konversations- und Tool-Tracks werden gelöscht. Es hat keine Auswirkungen auf das GitHub-Repository, Star, README oder vorhandene Vektorindizes.",
     "cancel": "Stornieren",
-    "delete-conversation": "Sitzung löschen"
+    "delete-conversation": "Sitzung löschen",
+    "clear-search": "Suche löschen"
   },
   "repositoryChatSheet": {
     "agent-execution-summary": "Zusammenfassung des Agenten",

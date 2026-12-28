@@ -1,7 +1,7 @@
 import { getIntlLocale } from '../i18n/format';
 import { useT } from "../i18n/useT";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { History, Search, Trash2 } from 'lucide-react';
+import { History, Search, Trash2, X } from 'lucide-react';
 import type { Repository } from '../types';
 import type { RepositoryChatSession } from '../types/repositoryChat';
 import { useAppStore } from '../store/useAppStore';
@@ -85,6 +85,7 @@ export const GlobalChatHistorySheet: React.FC<GlobalChatHistorySheetProps> = ({
   // 重叠刷新只允许最新请求提交，避免旧结果覆盖新状态。
   const requestIdRef = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   // 分页偏移跟随已加载数量，删除会话后下一页仍从列表末尾继续。
   const loadedCountRef = useRef(0);
 
@@ -229,6 +230,12 @@ export const GlobalChatHistorySheet: React.FC<GlobalChatHistorySheetProps> = ({
 
   const dateGroupLabel = useCallback((key: DateGroupKey) => t(`globalChatHistorySheet.group-${key}`), [t]);
 
+  const hasActiveQuery = query.trim().length > 0;
+  const totalCountLabel = hasMore ? `${sessions.length}+` : `${sessions.length}`;
+  const headerCountLabel = hasActiveQuery
+    ? `${visibleSessions.length}/${totalCountLabel}`
+    : totalCountLabel;
+
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
@@ -244,7 +251,9 @@ export const GlobalChatHistorySheet: React.FC<GlobalChatHistorySheetProps> = ({
           <SheetTitle className="flex items-center gap-2 text-base">
             <History className="h-4 w-4 shrink-0" aria-hidden="true" />
             {t('globalChatHistorySheet.chat-history')}
-            {!isLoading && !loadError && <span className="text-sm font-normal text-muted-foreground">({sessions.length})</span>}
+            {!isLoading && !loadError && (
+              <span className="text-sm font-normal text-muted-foreground tabular-nums">({headerCountLabel})</span>
+            )}
           </SheetTitle>
           <SheetDescription>
             {t('globalChatHistorySheet.conversations-across-repositories-select-one-to')}
@@ -254,12 +263,28 @@ export const GlobalChatHistorySheet: React.FC<GlobalChatHistorySheetProps> = ({
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
           <Input
+            ref={searchInputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-8 pl-8 text-xs"
+            className="h-8 pl-8 pr-8 text-xs"
             placeholder={t('globalChatHistorySheet.search-title-or-repository')}
             aria-label={t('globalChatHistorySheet.search-chat-history')}
           />
+          {query && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
+              aria-label={t('globalChatHistorySheet.clear-search')}
+              className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          )}
         </div>
 
         <section aria-label={t('globalChatHistorySheet.chat-history-list')} className="min-h-0 flex-1 overflow-y-auto pr-1">

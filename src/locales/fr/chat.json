@@ -23,7 +23,8 @@
     "group-yesterday": "Yesterday",
     "group-last-7-days": "7 derniers jours",
     "group-last-30-days": "30 derniers jours",
-    "group-earlier": "Earlier"
+    "group-earlier": "Earlier",
+    "clear-search": "Effacer la recherche"
   },
   "repositoryChatHistoryPanel": {
     "today": "aujourd'hui",
@@ -38,7 +39,8 @@
     "delete-this-conversation": "Supprimer cette conversation ?",
     "this-only-deletes-the-conversation-and-tool-trac": "Seules les pistes de conversation et d'outils enregistrées par cet appareil/compte seront supprimées. Cela n'affectera pas le référentiel GitHub, Star, README ou les index vectoriels existants.",
     "cancel": "Annuler",
-    "delete-conversation": "Supprimer la séance"
+    "delete-conversation": "Supprimer la séance",
+    "clear-search": "Effacer la recherche"
   },
   "repositoryChatSheet": {
     "agent-execution-summary": "Résumé exécutif de l'agent",

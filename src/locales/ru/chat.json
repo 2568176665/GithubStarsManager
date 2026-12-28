@@ -23,7 +23,8 @@
     "group-yesterday": "Yesterday",
     "group-last-7-days": "Последние 7 дней",
     "group-last-30-days": "Последние 30 дней",
-    "group-earlier": "Earlier"
+    "group-earlier": "Earlier",
+    "clear-search": "Очистить поиск"
   },
   "repositoryChatHistoryPanel": {
     "today": "сегодня",
@@ -38,7 +39,8 @@
     "delete-this-conversation": "Удалить этот разговор?",
     "this-only-deletes-the-conversation-and-tool-trac": "Будут удалены только записи разговоров и инструментов, сохраненные на этом устройстве/учетной записи. Это не повлияет на репозиторий GitHub, Star, README или существующие векторные индексы.",
     "cancel": "Отмена",
-    "delete-conversation": "Удалить сеанс"
+    "delete-conversation": "Удалить сеанс",
+    "clear-search": "Очистить поиск"
   },
   "repositoryChatSheet": {
     "agent-execution-summary": "Резюме агента",

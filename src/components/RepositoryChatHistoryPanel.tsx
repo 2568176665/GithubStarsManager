@@ -4,7 +4,7 @@
 
 import { useT } from '../i18n/useT';
 import type { AppLanguage } from '../i18n/languages';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Check, History, Search, Trash2, X } from 'lucide-react';
 import type { RepositoryChatSession } from '../types/repositoryChat';
 import { Button } from './ui/button';
@@ -48,6 +48,7 @@ export const RepositoryChatHistoryPanel: React.FC<RepositoryChatHistoryPanelProp
   const [query, setQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const t = useT('chat');
 
   const groupedSessions = useMemo(() => {
@@ -74,12 +75,28 @@ export const RepositoryChatHistoryPanel: React.FC<RepositoryChatHistoryPanelProp
       <div className="relative">
         <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
         <Input
+          ref={searchInputRef}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-8 pl-8 text-xs"
+          className="h-8 pl-8 pr-8 text-xs"
           placeholder={t('repositoryChatHistoryPanel.search-this-repository')}
           aria-label={t('repositoryChatHistoryPanel.search-repository-chat-history')}
         />
+        {query && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              setQuery('');
+              searchInputRef.current?.focus();
+            }}
+            aria-label={t('repositoryChatHistoryPanel.clear-search')}
+            className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {!hasVisibleSessions ? (

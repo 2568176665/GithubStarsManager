@@ -23,7 +23,8 @@
     "group-yesterday": "Yesterday",
     "group-last-7-days": "過去7日間",
     "group-last-30-days": "過去30日間",
-    "group-earlier": "Earlier"
+    "group-earlier": "Earlier",
+    "clear-search": "検索をクリア"
   },
   "repositoryChatHistoryPanel": {
     "today": "今日",
@@ -38,7 +39,8 @@
     "delete-this-conversation": "この会話を削除しますか?",
     "this-only-deletes-the-conversation-and-tool-trac": "このデバイス/アカウントによって保存された会話とツールのトラックのみが削除されます。 GitHub リポジトリ、Star、README、または既存のベクター インデックスには影響しません。",
     "cancel": "キャンセル",
-    "delete-conversation": "セッションの削除"
+    "delete-conversation": "セッションの削除",
+    "clear-search": "検索をクリア"
   },
   "repositoryChatSheet": {
     "agent-execution-summary": "エージェントの概要",

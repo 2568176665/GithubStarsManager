@@ -113,6 +113,8 @@ export const CategoryEditModal: React.FC<CategoryEditModalProps> = ({
   const [showCustomInput, setShowCustomInput] = useState(false);
 
   useEffect(() => {
+    setCustomIcon('');
+    setShowCustomInput(false);
     if (category && !isCreating) {
       setFormData({
         name: category.name,

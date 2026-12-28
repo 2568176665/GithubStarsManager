@@ -239,6 +239,7 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
   useEffect(() => {
     if (!repository || !isOpen) {
       initializedRepositoryIdRef.current = null;
+      setNewTag('');
       return;
     }
 
@@ -246,6 +247,7 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
     // user's in-progress draft when that happens; initialize only once per open.
     if (initializedRepositoryIdRef.current === repository.id) return;
     initializedRepositoryIdRef.current = repository.id;
+    setNewTag('');
 
     const currentCategory = getCurrentCategory(repository);
       const source = determineSource(repository);

@@ -23,7 +23,8 @@
     "group-yesterday": "昨天",
     "group-last-7-days": "过去 7 天",
     "group-last-30-days": "过去 30 天",
-    "group-earlier": "更早"
+    "group-earlier": "更早",
+    "clear-search": "清除搜索"
   },
   "repositoryChatHistoryPanel": {
     "today": "今天",
@@ -38,7 +39,8 @@
     "delete-this-conversation": "删除此会话？",
     "this-only-deletes-the-conversation-and-tool-trac": "仅删除此设备/账户保存的对话与工具轨迹，不会影响 GitHub 仓库、Star、README 或既有向量索引。",
     "cancel": "取消",
-    "delete-conversation": "删除会话"
+    "delete-conversation": "删除会话",
+    "clear-search": "清除搜索"
   },
   "repositoryChatSheet": {
     "agent-execution-summary": "Agent 执行摘要",
