@@ -1,12 +1,12 @@
 import { makeT, useT } from "../../../i18n/useT";
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Gist } from '../../../types';
 import type { GistCreateInput, GistUpdateInput } from '../../../services/githubApi';
 import { useAppStore } from '../../../store/useAppStore';
 import { selectGistViewState } from '../../../store/selectors';
 import { createGitHubApiService } from '../../../services/githubApiFactory';
-import { AIService } from '../../../services/aiService';
+import { AIService, isAbortError } from '../../../services/aiService';
 import { useDialog } from '../../../hooks/useDialog';
 import { applyGistAnalysisFilter, filterAndSortGists } from '../../../utils/gistUtils';
 
@@ -39,6 +39,15 @@ export const useGistActions = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [isAnalyzingAll, setIsAnalyzingAll] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
+  const aiSearchControllerRef = useRef<AbortController | null>(null);
+  const aiSearchSeqRef = useRef(0);
+
+  const cancelAiSearch = useCallback(() => {
+    aiSearchSeqRef.current += 1;
+    aiSearchControllerRef.current?.abort();
+    aiSearchControllerRef.current = null;
+    setIsSearching(false);
+  }, []);
   // isAnalyzingGist(id) 的渲染值恒等于 store 集合值：原 GistCard 的本地 isAnalyzingLocal
   // 与 setAnalyzingGist 同置同清，渲染上与集合值等价，故本 hook 只操作 store 集合、
   // 不再设本地 flag（勿"修复"回双 flag 写法）。
@@ -83,6 +92,10 @@ export const useGistActions = () => {
       state.setGistSearchFilters({ query });
       return;
     }
+    aiSearchControllerRef.current?.abort();
+    const controller = new AbortController();
+    aiSearchControllerRef.current = controller;
+    const seq = ++aiSearchSeqRef.current;
     setIsSearching(true);
     try {
       const aiService = new AIService(activeConfig, state.language);
@@ -91,7 +104,9 @@ export const useGistActions = () => {
       const ranked = await aiService.searchGistsWithReranking(
         filterAndSortGists(categoryItems, { ...state.gistSearchFilters, query: '', isAnalyzed: undefined }),
         query,
+        { signal: controller.signal },
       );
+      if (controller.signal.aborted || seq !== aiSearchSeqRef.current) return;
       const currentState = useAppStore.getState();
       const filteredRanked = applyGistAnalysisFilter(
         ranked,
@@ -100,10 +115,14 @@ export const useGistActions = () => {
       onReranked(ranked);
       currentState.setGistSearchFilters({ query });
       currentState.setGistSearchResults(filteredRanked);
-    } catch {
+    } catch (error) {
+      if (controller.signal.aborted || seq !== aiSearchSeqRef.current || isAbortError(error)) return;
       state.setGistSearchFilters({ query });
     } finally {
-      setIsSearching(false);
+      if (seq === aiSearchSeqRef.current) {
+        aiSearchControllerRef.current = null;
+        setIsSearching(false);
+      }
     }
   }, [state]);
 
@@ -331,6 +350,7 @@ export const useGistActions = () => {
     isMutating,
     refreshGists,
     aiSearch,
+    cancelAiSearch,
     analyzeVisibleGists,
     fetchGistDetail,
     submitGist,

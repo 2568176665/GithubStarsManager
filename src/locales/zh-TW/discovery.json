@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "未設定 AI 服務，已回退關鍵字搜尋",
     "semantic-fallback-toast": "AI 精選失敗，已按詞彙命中排序",
     "semantic-empty-recall": "全網程式碼中未比對到相關儲存庫，試試更具體的技術關鍵字",
-    "semantic-empty-ai": "AI 未找到相關儲存庫，可換個說法或補充技術關鍵字"
+    "semantic-empty-ai": "AI 未找到相關儲存庫，可換個說法或補充技術關鍵字",
+    "platform-filter-semantic-disabled": "AI 語意搜尋預設跨平台檢索，暫不支援依平台篩選",
+    "clear-local-filter": "清除本機篩選"
   },
   "weeklyIssueModal": {
     "submission-v1": "投稿 #{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "下滑",
     "streak-days": "連續 {{v1}} 天",
     "stars-gained": "自首次記錄新增 {{v1}} stars",
-    "first-seen": "榜首首次記錄於{{v1}}"
+    "first-seen": "榜首首次記錄於{{v1}}",
+    "expand": "展開",
+    "collapse": "摺疊",
+    "summary_one": "{{count}} 項變化",
+    "summary_other": "{{count}} 項變化"
   }
 }

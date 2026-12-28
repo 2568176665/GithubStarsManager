@@ -59,6 +59,7 @@ export const GistView: React.FC = () => {
     isAnalyzingAll,
     refreshGists,
     aiSearch: runAiSearch,
+    cancelAiSearch,
     analyzeVisibleGists,
     fetchGistDetail,
     submitGist,
@@ -79,6 +80,20 @@ export const GistView: React.FC = () => {
   const [editingGist, setEditingGist] = useState<Gist | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const detailRequestSeqRef = useRef(0);
+  const aiSearchSeqRef = useRef(0);
+  const prevGistCategoryRef = useRef(selectedGistCategory);
+
+  const cancelActiveAiSearch = useCallback(() => {
+    aiSearchSeqRef.current += 1;
+    cancelAiSearch?.();
+  }, [cancelAiSearch]);
+
+  useEffect(() => {
+    if (prevGistCategoryRef.current !== selectedGistCategory) {
+      prevGistCategoryRef.current = selectedGistCategory;
+      cancelActiveAiSearch();
+    }
+  }, [selectedGistCategory, cancelActiveAiSearch]);
 
   const categoryItems = useMemo(() => ({
     all: getGistCategoryItems('all', gists, starredGists, user?.login),
@@ -124,32 +139,42 @@ export const GistView: React.FC = () => {
     if (isComposing) return;
     if (query === gistSearchFilters.query) return;
     if (!query.trim()) {
+      cancelActiveAiSearch();
       aiSearchSnapshotRef.current = null;
       setGistSearchFilters({ query: '' });
       return;
     }
     searchDebounceTimerRef.current = setTimeout(() => {
       searchDebounceTimerRef.current = null;
+      cancelActiveAiSearch();
       aiSearchSnapshotRef.current = null;
       setGistSearchFilters({ query });
     }, 250);
     return clearSearchDebounce;
-  }, [clearSearchDebounce, gistSearchFilters.query, isComposing, query, setGistSearchFilters]);
+  }, [cancelActiveAiSearch, clearSearchDebounce, gistSearchFilters.query, isComposing, query, setGistSearchFilters]);
 
   const basicSearch = () => {
     clearSearchDebounce();
+    cancelActiveAiSearch();
     aiSearchSnapshotRef.current = null;
     setGistSearchFilters({ query });
   };
 
   const aiSearch = () => {
+    clearSearchDebounce();
     aiSearchSnapshotRef.current = null;
-    void runAiSearch(query, currentCategoryItems, (results) => {
+    const requestSeq = ++aiSearchSeqRef.current;
+    const requestedQuery = query;
+    const requestedCategory = selectedGistCategory;
+    const requestedSortBy = gistSearchFilters.sortBy;
+    const requestedSortOrder = gistSearchFilters.sortOrder;
+    void runAiSearch(requestedQuery, currentCategoryItems, (results) => {
+      if (requestSeq !== aiSearchSeqRef.current) return;
       aiSearchSnapshotRef.current = {
-        query,
-        category: selectedGistCategory,
-        sortBy: gistSearchFilters.sortBy,
-        sortOrder: gistSearchFilters.sortOrder,
+        query: requestedQuery,
+        category: requestedCategory,
+        sortBy: requestedSortBy,
+        sortOrder: requestedSortOrder,
         results,
       };
     });

@@ -118,8 +118,8 @@ const HighlightedCode: React.FC<HighlightedCodeProps> = ({ file, fetchRaw, onCon
   }
 
   return (
-    <pre className="max-h-[60vh] overflow-auto rounded-lg bg-muted p-4 text-sm leading-6 dark:bg-muted/40">
-      <code ref={codeRef} className={`language-${language} font-mono text-foreground `}>
+    <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap wrap-anywhere rounded-lg bg-muted p-4 text-sm leading-6 dark:bg-muted/40">
+      <code ref={codeRef} className={`language-${language} whitespace-pre-wrap wrap-anywhere font-mono text-foreground`}>
         {content || ''}
       </code>
     </pre>

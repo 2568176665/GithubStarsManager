@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "No AI service configured, fell back to keyword search",
     "semantic-fallback-toast": "AI selection failed, results ordered by lexical matches",
     "semantic-empty-recall": "No matching repositories found in public code, try more specific technical keywords",
-    "semantic-empty-ai": "AI found no relevant repositories, try rephrasing or adding technical keywords"
+    "semantic-empty-ai": "AI found no relevant repositories, try rephrasing or adding technical keywords",
+    "platform-filter-semantic-disabled": "AI semantic search searches across all platforms by default and does not support platform filtering",
+    "clear-local-filter": "Clear local filter"
   },
   "weeklyIssueModal": {
     "submission-v1": "Submission #{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "Down",
     "streak-days": "{{v1}} days in a row",
     "stars-gained": "+{{v1}} stars since we first recorded it",
-    "first-seen": "Top entry first recorded {{v1}}"
+    "first-seen": "Top entry first recorded {{v1}}",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "summary_one": "{{count}} change",
+    "summary_other": "{{count}} changes"
   }
 }

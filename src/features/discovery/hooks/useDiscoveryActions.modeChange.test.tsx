@@ -182,7 +182,7 @@ describe('useDiscoveryActions — 搜索生命周期', () => {
   });
 
   it('搜索键包含所有会改变请求的筛选条件', () => {
-    const base = buildDiscoverySearchKey('markdown editor', 'semantic', {
+    const base = buildDiscoverySearchKey('markdown editor', 'keyword', {
       owner: 'token',
       platform: 'GitHub',
       language: 'TypeScript',
@@ -190,21 +190,26 @@ describe('useDiscoveryActions — 搜索生命周期', () => {
       sortOrder: 'Descending',
     });
     const variants = [
-      buildDiscoverySearchKey('markdown editor', 'semantic', {
+      buildDiscoverySearchKey('markdown editor', 'keyword', {
         owner: 'token', platform: 'GitLab', language: 'TypeScript', sortBy: 'BestMatch', sortOrder: 'Descending',
       }),
-      buildDiscoverySearchKey('markdown editor', 'semantic', {
+      buildDiscoverySearchKey('markdown editor', 'keyword', {
         owner: 'token', platform: 'GitHub', language: 'Go', sortBy: 'BestMatch', sortOrder: 'Descending',
       }),
-      buildDiscoverySearchKey('markdown editor', 'semantic', {
+      buildDiscoverySearchKey('markdown editor', 'keyword', {
         owner: 'token', platform: 'GitHub', language: 'TypeScript', sortBy: 'Stars', sortOrder: 'Descending',
       }),
-      buildDiscoverySearchKey('markdown editor', 'semantic', {
+      buildDiscoverySearchKey('markdown editor', 'keyword', {
         owner: 'token', platform: 'GitHub', language: 'TypeScript', sortBy: 'BestMatch', sortOrder: 'Ascending',
       }),
     ];
 
     expect(new Set([base, ...variants]).size).toBe(5);
+    expect(
+      buildDiscoverySearchKey('markdown editor', 'semantic', { owner: 'token', platform: 'GitHub' }),
+    ).toBe(
+      buildDiscoverySearchKey('markdown editor', 'semantic', { owner: 'token', platform: 'GitLab' }),
+    );
   });
 
   it('卸载后的旧请求不能清除新实例搜索的加载态', async () => {

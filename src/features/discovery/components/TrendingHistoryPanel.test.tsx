@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TrendingHistoryPanel } from './TrendingHistoryPanel';
 import type { TrendingSnapshot } from '../../../types/trendingSnapshot';
@@ -62,6 +62,8 @@ describe('TrendingHistoryPanel', () => {
     render(<TrendingHistoryPanel period="daily" platform="All" />);
 
     expect(screen.getByTestId('trending-history')).toBeInTheDocument();
+    expect(screen.queryByTestId('trending-highlight-rising')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button'));
     expect(screen.getByTestId('trending-highlight-rising')).toHaveTextContent('owner/up');
     // 10 → 4 是上升 6 名
     expect(screen.getByTestId('trending-highlight-rising')).toHaveTextContent('6');
@@ -74,6 +76,7 @@ describe('TrendingHistoryPanel', () => {
     render(<TrendingHistoryPanel period="daily" platform="All" />);
 
     expect(screen.getByTestId('trending-history')).toHaveTextContent('与上一天的本地记录相比');
+    fireEvent.click(screen.getByRole('button'));
     // "新增 stars" 明确写成"自首次记录"，不是 GitHub 本周新增
     expect(screen.getByTestId('trending-history')).toHaveTextContent('自首次记录新增');
     expect(screen.getByTestId('trending-history')).toHaveTextContent('连续 2 天');

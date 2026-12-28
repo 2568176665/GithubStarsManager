@@ -271,10 +271,18 @@ interface PlatformFilterProps {
   platform: DiscoveryPlatform;
   onPlatformChange: (platform: DiscoveryPlatform) => void;
   language: AppLanguage;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
-const PlatformFilter: React.FC<PlatformFilterProps> = ({ platform, onPlatformChange, language }) => {
-    const t = useT('discovery');
+const PlatformFilter: React.FC<PlatformFilterProps> = ({
+  platform,
+  onPlatformChange,
+  language,
+  disabled = false,
+  disabledReason,
+}) => {
+  const t = useT('discovery');
   const platforms: { id: DiscoveryPlatform; name: string; nameEn: string; icon: React.ReactNode }[] = [
     { id: 'All', name: '全部平台', nameEn: 'All Platforms', icon: <Globe className="w-4 h-4" /> },
     { id: 'Android', name: 'Android', nameEn: 'Android', icon: <SiAndroid className="w-4 h-4" /> },
@@ -284,6 +292,7 @@ const PlatformFilter: React.FC<PlatformFilterProps> = ({ platform, onPlatformCha
   ];
 
   const selectedPlatform = platforms.find(p => p.id === platform);
+  const label = discoveryPlatformName(selectedPlatform ?? { id: 'All', name: '全部平台', nameEn: 'All Platforms' }, language);
 
   return (
     <DropdownMenu>
@@ -291,11 +300,16 @@ const PlatformFilter: React.FC<PlatformFilterProps> = ({ platform, onPlatformCha
         <Button
           type="button"
           variant="ghost"
-          aria-label={t('discoveryView.platform-filter-v1', { v1: discoveryPlatformName(selectedPlatform ?? { id: 'All', name: '全部平台', nameEn: 'All Platforms' }, language) })}
-          className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-muted text-foreground dark:bg-muted/40 dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors"
+          disabled={disabled}
+          title={disabled ? disabledReason : undefined}
+          aria-pressed={!disabled && platform !== 'All'}
+          aria-label={disabled && disabledReason
+            ? `${t('discoveryView.platform-filter-v1', { v1: label })} — ${disabledReason}`
+            : t('discoveryView.platform-filter-v1', { v1: label })}
+          className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-muted text-foreground dark:bg-muted/40 dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Filter className="h-4 w-4" />
-          <span className="hidden xl:inline">{selectedPlatform ? discoveryPlatformName(selectedPlatform, language) : ''}</span>
+          <span className="hidden lg:inline">{selectedPlatform ? label : ''}</span>
           <ChevronDown className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -600,6 +614,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
     trendingTimeRange,
     discoveryPlatform,
     discoveryLastRefresh?.trending ?? null,
+    discoveryIsLoading?.trending ?? false,
   );
 
   // 从 store 获取当前频道的总数量
@@ -1007,6 +1022,8 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       platform={discoveryPlatform}
                       onPlatformChange={setDiscoveryPlatform}
                       language={language}
+                      disabled={selectedDiscoveryChannel === 'search' && discoverySearchMode === 'semantic'}
+                      disabledReason={t('discoveryView.platform-filter-semantic-disabled')}
                     />
                   )}
                   <SortAlgorithmTooltip

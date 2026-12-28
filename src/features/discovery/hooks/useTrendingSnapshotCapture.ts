@@ -15,12 +15,20 @@ export const useTrendingSnapshotCapture = (
   period: TrendingTimeRange,
   platform: string,
   lastRefresh: string | null,
+  isLoading = false,
 ): void => {
   const recordTrendingSnapshot = useAppStore((state) => state.recordTrendingSnapshot);
   const capturedRefreshRef = useRef(lastRefresh);
 
   useEffect(() => {
-    if (!isTrendingChannel || !lastRefresh || lastRefresh === capturedRefreshRef.current || repos.length === 0) return;
+    if (
+      !isTrendingChannel
+      || isLoading
+      || !lastRefresh
+      || lastRefresh === capturedRefreshRef.current
+      || repos.length === 0
+      || repos.some((repo) => Boolean(repo.platform) && repo.platform !== platform)
+    ) return;
     capturedRefreshRef.current = lastRefresh;
     recordTrendingSnapshot({
       period,
@@ -33,5 +41,5 @@ export const useTrendingSnapshotCapture = (
         stars: typeof repo.stargazers_count === 'number' && repo.stargazers_count >= 0 ? repo.stargazers_count : 0,
       })),
     });
-  }, [repos, isTrendingChannel, period, platform, lastRefresh, recordTrendingSnapshot]);
+  }, [repos, isTrendingChannel, period, platform, lastRefresh, isLoading, recordTrendingSnapshot]);
 };

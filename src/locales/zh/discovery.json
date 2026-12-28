@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "未配置 AI 服务，已回退关键词搜索",
     "semantic-fallback-toast": "AI 精选失败，已按词法命中排序",
     "semantic-empty-recall": "全网代码中未匹配到相关仓库，试试更具体的技术关键词",
-    "semantic-empty-ai": "AI 未找到相关仓库，可换个说法或补充技术关键词"
+    "semantic-empty-ai": "AI 未找到相关仓库，可换个说法或补充技术关键词",
+    "platform-filter-semantic-disabled": "AI 语义搜索默认跨平台检索，暂不支持按平台筛选",
+    "clear-local-filter": "清除本地筛选"
   },
   "weeklyIssueModal": {
     "submission-v1": "投稿 #{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "下降",
     "streak-days": "连续 {{v1}} 天",
     "stars-gained": "自首次记录新增 {{v1}} stars",
-    "first-seen": "榜首首次记录于{{v1}}"
+    "first-seen": "榜首首次记录于{{v1}}",
+    "expand": "展开",
+    "collapse": "收起",
+    "summary_one": "{{count}} 项变化",
+    "summary_other": "{{count}} 项变化"
   }
 }

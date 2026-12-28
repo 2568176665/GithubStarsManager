@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "AI サービスが未設定のため、キーワード検索にフォールバックしました",
     "semantic-fallback-toast": "AI 選別に失敗したため、語彙マッチ順で並べ替えました",
     "semantic-empty-recall": "全ウェブのコードから関連リポジトリが見つかりませんでした。より具体的な技術キーワードを試してください",
-    "semantic-empty-ai": "AI は関連リポジトリを見つけられませんでした。言い換えや技術キーワードの追加を試してください"
+    "semantic-empty-ai": "AI は関連リポジトリを見つけられませんでした。言い換えや技術キーワードの追加を試してください",
+    "platform-filter-semantic-disabled": "AI セマンティック検索はデフォルトで全プラットフォームを対象としており、プラットフォーム絞り込みには対応していません",
+    "clear-local-filter": "ローカル絞り込みをクリア"
   },
   "weeklyIssueModal": {
     "submission-v1": "貢献番号{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "下降",
     "streak-days": "{{v1}} 日連続",
     "stars-gained": "初回記録から +{{v1}} stars",
-    "first-seen": "首位は{{v1}}に初記録"
+    "first-seen": "首位は{{v1}}に初記録",
+    "expand": "展開",
+    "collapse": "折りたたむ",
+    "summary_one": "{{count}} 件の変化",
+    "summary_other": "{{count}} 件の変化"
   }
 }

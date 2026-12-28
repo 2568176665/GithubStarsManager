@@ -224,7 +224,10 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-between sm:justify-start space-x-1 sm:space-x-2 overflow-x-auto pb-1 sm:pb-0 -mx-2 px-2 sm:mx-0 sm:px-0">
+          <div
+            data-testid="bulk-action-buttons"
+            className="flex items-center justify-between sm:justify-start space-x-1 sm:space-x-2 overflow-x-auto p-1 -m-1 lg:overflow-visible"
+          >
             <Button
               type="button"
               variant="ghost"

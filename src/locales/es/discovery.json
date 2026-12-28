@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "No hay servicio de IA configurado, se volvió a la búsqueda por palabras clave",
     "semantic-fallback-toast": "La selección de IA falló, resultados ordenados por coincidencias léxicas",
     "semantic-empty-recall": "No se encontraron repositorios relacionados en el código público, prueba palabras clave técnicas más específicas",
-    "semantic-empty-ai": "La IA no encontró repositorios relevantes, prueba otra formulación o añade palabras clave técnicas"
+    "semantic-empty-ai": "La IA no encontró repositorios relevantes, prueba otra formulación o añade palabras clave técnicas",
+    "platform-filter-semantic-disabled": "La búsqueda semántica con IA busca en todas las plataformas de forma predeterminada y no admite el filtrado por plataforma",
+    "clear-local-filter": "Limpiar filtro local"
   },
   "weeklyIssueModal": {
     "submission-v1": "Contribución #{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "Baja",
     "streak-days": "{{v1}} días seguidos",
     "stars-gained": "+{{v1}} stars desde la primera vez",
-    "first-seen": "El primero se registró {{v1}}"
+    "first-seen": "El primero se registró {{v1}}",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "summary_one": "{{count}} cambio",
+    "summary_other": "{{count}} cambios"
   }
 }

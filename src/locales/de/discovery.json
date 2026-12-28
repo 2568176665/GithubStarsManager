@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "Kein KI-Dienst konfiguriert, Rückfall auf die Schlüsselwortsuche",
     "semantic-fallback-toast": "KI-Auswahl fehlgeschlagen, Ergebnisse nach lexikalischen Treffern sortiert",
     "semantic-empty-recall": "Keine passenden Repositories im öffentlichen Code gefunden, versuche spezifischere technische Schlüsselwörter",
-    "semantic-empty-ai": "Die KI hat keine relevanten Repositories gefunden, formuliere um oder ergänze technische Schlüsselwörter"
+    "semantic-empty-ai": "Die KI hat keine relevanten Repositories gefunden, formuliere um oder ergänze technische Schlüsselwörter",
+    "platform-filter-semantic-disabled": "Die KI-semantische Suche durchsucht standardmäßig alle Plattformen und unterstützt keine Plattformfilterung",
+    "clear-local-filter": "Lokalen Filter zurücksetzen"
   },
   "weeklyIssueModal": {
     "submission-v1": "Beitrag #{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "Gefallen",
     "streak-days": "{{v1}} Tage in Folge",
     "stars-gained": "+{{v1}} stars seit dem ersten Eintrag",
-    "first-seen": "Erster Eintrag des Spitzenreiters {{v1}}"
+    "first-seen": "Erster Eintrag des Spitzenreiters {{v1}}",
+    "expand": "Aufklappen",
+    "collapse": "Einklappen",
+    "summary_one": "{{count}} Änderung",
+    "summary_other": "{{count}} Änderungen"
   }
 }

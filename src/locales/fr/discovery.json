@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "Aucun service IA configuré, retour à la recherche par mots-clés",
     "semantic-fallback-toast": "La sélection IA a échoué, résultats triés par correspondances lexicales",
     "semantic-empty-recall": "Aucun dépôt correspondant trouvé dans le code public, essayez des mots-clés techniques plus précis",
-    "semantic-empty-ai": "L'IA n'a trouvé aucun dépôt pertinent, reformulez ou ajoutez des mots-clés techniques"
+    "semantic-empty-ai": "L'IA n'a trouvé aucun dépôt pertinent, reformulez ou ajoutez des mots-clés techniques",
+    "platform-filter-semantic-disabled": "La recherche sémantique IA s’effectue par défaut sur toutes les plateformes et ne prend pas en charge le filtrage par plateforme",
+    "clear-local-filter": "Effacer le filtre local"
   },
   "weeklyIssueModal": {
     "submission-v1": "N° de contribution {{v1}}",
@@ -187,6 +189,10 @@
     "falling": "En baisse",
     "streak-days": "{{v1}} jours d’affilée",
     "stars-gained": "+{{v1}} stars depuis le premier relevé",
-    "first-seen": "Premier relevé du leader {{v1}}"
+    "first-seen": "Premier relevé du leader {{v1}}",
+    "expand": "Déplier",
+    "collapse": "Replier",
+    "summary_one": "{{count}} changement",
+    "summary_other": "{{count}} changements"
   }
 }

@@ -118,6 +118,7 @@ export const SearchBar: React.FC = () => {
   const previousStoredQueryRef = useRef(searchFilters.query);
   const [isRealTimeSearch, setIsRealTimeSearch] = useState(false);
   const [isComposing, setIsComposing] = useState(false);
+  const isComposingRef = useRef(false);
 
   // External actions such as Quick Access clear the committed query without
   // touching the local input. Only mirror real store changes so active typing
@@ -329,10 +330,12 @@ export const SearchBar: React.FC = () => {
   // Track composition separately so the debounce pauses for preedit text without
   // relying on composition events to re-arm real-time search after typing.
   const handleCompositionStart = () => {
+    isComposingRef.current = true;
     setIsComposing(true);
   };
 
   const handleCompositionEnd = (e: React.CompositionEvent<HTMLInputElement>) => {
+    isComposingRef.current = false;
     setIsComposing(false);
     updateRealTimeSearchState(e.currentTarget.value);
   };
@@ -420,22 +423,29 @@ export const SearchBar: React.FC = () => {
 
   // View-UI 部分（实时搜索开关/历史/建议下拉与搜索历史 localStorage）留在 View，
   // 搜索编排（向量 → 关键词，含 HyDE/rerank 与降级路径）在 useSearchActions.aiSearch。
-  const handleAISearch = async () => {
-    if (!searchQuery.trim()) return;
+  const handleAISearch = async (rawQuery?: unknown) => {
+    const effectiveInput = typeof rawQuery === 'string' ? rawQuery : searchQuery;
+    const trimmedQuery = effectiveInput.trim();
+    if (!trimmedQuery) return;
 
     // Switch to AI search mode and trigger advanced search
     setIsRealTimeSearch(false);
     setShowSearchHistory(false);
     setShowSuggestions(false);
 
-    // Add to search history if not empty and not already in history
-    if (searchQuery.trim() && !searchHistory.includes(searchQuery.trim())) {
-      const newHistory = [searchQuery.trim(), ...searchHistory.slice(0, 9)];
-      setSearchHistory(newHistory);
+    // Add to search history if not empty and move to top
+    const newHistory = [
+      trimmedQuery,
+      ...searchHistory.filter((item) => item !== trimmedQuery),
+    ].slice(0, 10);
+    setSearchHistory(newHistory);
+    try {
       localStorage.setItem('github-stars-search-history', JSON.stringify(newHistory));
+    } catch {
+      // Ignore storage write failures so AI search is never blocked.
     }
 
-    await aiSearch(searchQuery, applyFilters);
+    await aiSearch(effectiveInput, applyFilters);
   };
 
   const handleClearSearch = () => {
@@ -476,6 +486,10 @@ export const SearchBar: React.FC = () => {
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    // Reset IME composition state on blur so an interrupted composition never blocks future Enter presses.
+    isComposingRef.current = false;
+    setIsComposing(false);
+
     // Keyboard focus moving into the dropdown (relatedTarget) keeps it open;
     // only a genuine blur to elsewhere schedules the delayed hide that lets
     // pointer clicks on items land.
@@ -528,13 +542,18 @@ export const SearchBar: React.FC = () => {
     }
 
     // Arrow keys move focus into and across the option buttons (roving focus).
-    if (dropdownOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.nativeEvent.isComposing) {
+    if (dropdownOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.nativeEvent.isComposing && !isComposingRef.current) {
       e.preventDefault();
       focusSearchOption(e.key === 'ArrowDown' ? 0 : -1);
     }
 
-    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-      handleAISearch();
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing && !isComposingRef.current && e.nativeEvent.keyCode !== 229) {
+      e.preventDefault();
+      const currentValue = e.currentTarget instanceof HTMLInputElement ? e.currentTarget.value : searchQuery;
+      if (currentValue !== searchQuery) {
+        setSearchQuery(currentValue);
+      }
+      void handleAISearch(currentValue);
     }
   };
 

@@ -118,7 +118,9 @@
     "semantic-no-ai-config": "AI 서비스가 구성되지 않아 키워드 검색으로 대체했습니다",
     "semantic-fallback-toast": "AI 선별에 실패하여 어휘 매칭 순으로 정렬했습니다",
     "semantic-empty-recall": "전체 웹 코드에서 관련 저장소를 찾지 못했습니다. 더 구체적인 기술 키워드를 시도해 보세요",
-    "semantic-empty-ai": "AI가 관련 저장소를 찾지 못했습니다. 다른 표현이나 기술 키워드를 추가해 보세요"
+    "semantic-empty-ai": "AI가 관련 저장소를 찾지 못했습니다. 다른 표현이나 기술 키워드를 추가해 보세요",
+    "platform-filter-semantic-disabled": "AI 시맨틱 검색은 기본적으로 모든 플랫폼을 대상으로 하며 플랫폼 필터링을 지원하지 않습니다",
+    "clear-local-filter": "로컬 필터 지우기"
   },
   "weeklyIssueModal": {
     "submission-v1": "기여 #{{v1}}",
@@ -187,6 +189,10 @@
     "falling": "하락",
     "streak-days": "{{v1}}일 연속",
     "stars-gained": "처음 기록한 뒤 +{{v1}} stars",
-    "first-seen": "1위는 {{v1}}에 처음 기록"
+    "first-seen": "1위는 {{v1}}에 처음 기록",
+    "expand": "펼치기",
+    "collapse": "접기",
+    "summary_one": "{{count}}건 변화",
+    "summary_other": "{{count}}건 변화"
   }
 }

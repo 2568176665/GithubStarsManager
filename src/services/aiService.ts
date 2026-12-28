@@ -1782,7 +1782,7 @@ ${body}
       .trim();
   }
 
-  async searchGistsWithReranking(gists: Gist[], query: string): Promise<Gist[]> {
+  async searchGistsWithReranking(gists: Gist[], query: string, options?: { signal?: AbortSignal }): Promise<Gist[]> {
     if (gists.length === 0) return [];
 
     const gistSummaries = gists.slice(0, 120).map((gist, index) => {
@@ -1803,6 +1803,7 @@ AI Summary: ${gist.ai_summary || 'None'}`;
       user: `Query: ${query}\n\nGists:\n${this.sanitizeForPrompt(gistSummaries)}`,
       temperature: 0.1,
       maxTokens: AIService.RERANKING_MAX_TOKENS,
+      signal: options?.signal,
     });
 
     try {
