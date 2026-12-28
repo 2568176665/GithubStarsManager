@@ -1,6 +1,13 @@
 import type { Category, Repository } from '../../../types';
 import { getAICategory, getDefaultCategory } from '../../../utils/categoryUtils';
 
+export type StarAnalyticsRepository = Repository & {
+  custom_notes?: string;
+  custom_alias?: string;
+  star_status?: string;
+  tombstoned_at?: string | null;
+};
+
 export interface DistributionBucket {
   key: string;
   label: string;
@@ -31,7 +38,7 @@ export interface StarCoverageSummary {
 export type StarHygieneReason = 'archived' | 'stale' | 'both';
 
 export interface StarHygieneCandidate {
-  repo: Repository;
+  repo: StarAnalyticsRepository;
   reason: StarHygieneReason;
   monthsSincePush: number;
   hasLocalAssets: boolean;
@@ -45,25 +52,25 @@ export interface StarAnalyticsSummary {
   licenses: DistributionBucket[];
   categories: DistributionBucket[];
   monthlyGrowth: MonthlyStarPoint[];
-  tombstones: Repository[];
+  tombstones: StarAnalyticsRepository[];
   hygieneCandidates: StarHygieneCandidate[];
 }
 
 const MS_PER_MONTH = 1000 * 60 * 60 * 24 * 30.4375;
 export const STALE_REPOSITORY_MONTHS = 12;
 
-export function isTombstonedRepository(repo: Pick<Repository, 'star_status'>): boolean {
+export function isTombstonedRepository(repo: Pick<StarAnalyticsRepository, 'star_status'>): boolean {
   return repo.star_status === 'missing_remote' || repo.star_status === 'local_archived_unstarred';
 }
 
-export function isActiveStarredRepository(repo: Pick<Repository, 'star_status'>): boolean {
+export function isActiveStarredRepository(repo: Pick<StarAnalyticsRepository, 'star_status'>): boolean {
   return !isTombstonedRepository(repo);
 }
 
 /**
  * 判断仓库是否包含值得墓碑保护的本地知识资产（笔记、别名、自定义标签、自定义描述或 AI 总结）。
  */
-export function hasLocalRepositoryAssets(repo: Repository): boolean {
+export function hasLocalRepositoryAssets(repo: StarAnalyticsRepository): boolean {
   if ((repo.custom_notes || '').trim().length > 0) return true;
   if ((repo.custom_alias || '').trim().length > 0) return true;
   if ((repo.custom_description || '').trim().length > 0) return true;
@@ -122,7 +129,7 @@ function buildLast12MonthsSeries(
 }
 
 export function getStarHygieneCandidates(
-  repositories: readonly Repository[],
+  repositories: readonly StarAnalyticsRepository[],
   now: Date = new Date(),
   staleMonths: number = STALE_REPOSITORY_MONTHS,
 ): StarHygieneCandidate[] {
@@ -160,12 +167,12 @@ export function getStarHygieneCandidates(
 }
 
 export function computeStarAnalytics(
-  repositories: readonly Repository[],
+  repositories: readonly StarAnalyticsRepository[],
   allCategories: readonly Category[],
   now: Date = new Date(),
 ): StarAnalyticsSummary {
-  const activeRepos: Repository[] = [];
-  const tombstones: Repository[] = [];
+  const activeRepos: StarAnalyticsRepository[] = [];
+  const tombstones: StarAnalyticsRepository[] = [];
 
   let missingRemoteCount = 0;
   let localArchivedCount = 0;
@@ -275,7 +282,7 @@ export function computeStarAnalytics(
 /**
  * 将失联墓碑或本地归档仓库的笔记、别名、标签与 AI 总结导出为可读 Markdown。
  */
-export function formatTombstoneNotesMarkdown(repositories: readonly Repository[]): string {
+export function formatTombstoneNotesMarkdown(repositories: readonly StarAnalyticsRepository[]): string {
   const sections = repositories.map((repo) => {
     const lines: string[] = [`## ${repo.full_name}`];
     if (repo.custom_alias) lines.push(`- Alias: ${repo.custom_alias}`);

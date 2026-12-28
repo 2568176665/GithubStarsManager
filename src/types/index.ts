@@ -222,6 +222,33 @@ export interface ForkSyncRiskSignals {
   hasAnyRisk: boolean;
 }
 
+export interface ForkSyncCommitPreview {
+  sha: string;
+  shortSha: string;
+  message: string;
+  author?: string;
+  date?: string;
+  htmlUrl?: string;
+}
+
+export interface ForkSyncFilePreview {
+  filename: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  changes: number;
+  isWorkflow?: boolean;
+}
+
+export interface ForkSyncDiffPreview {
+  commits: ForkSyncCommitPreview[];
+  totalCommits: number;
+  commitsTruncated: boolean;
+  files: ForkSyncFilePreview[];
+  totalFiles: number;
+  filesTruncated: boolean;
+}
+
 export interface ForkSyncCheckResult {
   status: ForkSyncStatus;
   behindBy: number;
@@ -231,7 +258,40 @@ export interface ForkSyncCheckResult {
   parentHtmlUrl?: string;
   parentArchived?: boolean;
   riskSignals: ForkSyncRiskSignals;
+  diffPreview?: ForkSyncDiffPreview;
   errorReason?: string;
+}
+
+export type ForkMonitorIntervalMinutes = 30 | 60 | 180 | 360;
+
+export interface ForkMonitorQuietHours {
+  enabled: boolean;
+  start: string;
+  end: string;
+}
+
+export interface ForkMonitorConfig {
+  enabled: boolean;
+  intervalMinutes: ForkMonitorIntervalMinutes;
+  desktopNotificationEnabled: boolean;
+  aggregateSummary: boolean;
+  quietHours: ForkMonitorQuietHours;
+}
+
+export interface ForkMonitorSummary {
+  checkedAt: string;
+  checkedCount: number;
+  behindCount: number;
+  divergedCount: number;
+  failedCount: number;
+  newlyDetectedRepos: string[];
+  rateLimited?: boolean;
+  error?: string;
+}
+
+export interface ForkMonitorStorageSnapshot {
+  config: ForkMonitorConfig;
+  lastSummary: ForkMonitorSummary | null;
 }
 
 export type ForkBatchSyncItemStatus =

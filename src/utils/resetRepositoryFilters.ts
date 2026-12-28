@@ -37,7 +37,6 @@ export interface ResetRepositoryFiltersOverrides {
 function cloneSimilarView(view: SimilarViewState): SimilarViewState {
   return {
     ...view,
-    anchorRepo: view.anchorRepo ? { ...view.anchorRepo } : undefined,
     similarResults: [...view.similarResults],
     originalSearchResults: [...view.originalSearchResults],
     originalSearchFilters: cloneRepositorySearchFilters(view.originalSearchFilters),

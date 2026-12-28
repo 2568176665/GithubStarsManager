@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Category, Repository } from '../../../types';
+import type { Category } from '../../../types';
 import {
   computeStarAnalytics,
   formatTombstoneNotesMarkdown,
@@ -7,9 +7,10 @@ import {
   hasLocalRepositoryAssets,
   isActiveStarredRepository,
   isTombstonedRepository,
+  type StarAnalyticsRepository,
 } from './starAnalytics';
 
-function makeRepo(overrides: Partial<Repository> = {}): Repository {
+function makeRepo(overrides: Partial<StarAnalyticsRepository> = {}): StarAnalyticsRepository {
   return {
     id: 1,
     name: 'demo',
@@ -51,7 +52,7 @@ describe('starAnalytics', () => {
 
   it('computes active analytics while isolating tombstones from active distributions', () => {
     const now = new Date('2025-06-01T00:00:00Z');
-    const repos: Repository[] = [
+    const repos: StarAnalyticsRepository[] = [
       makeRepo({
         id: 1,
         language: 'TypeScript',
@@ -89,7 +90,7 @@ describe('starAnalytics', () => {
 
   it('identifies archived and stale hygiene candidates and formats tombstone Markdown', () => {
     const now = new Date('2025-06-01T00:00:00Z');
-    const repos: Repository[] = [
+    const repos: StarAnalyticsRepository[] = [
       makeRepo({
         id: 1,
         full_name: 'a/archived',

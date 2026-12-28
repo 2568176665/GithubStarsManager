@@ -11,7 +11,6 @@ import type { SimilarViewState } from '../types';
 
 const makeSimilarView = (overrides: Partial<SimilarViewState> = {}): SimilarViewState => ({
   active: true,
-  status: 'ready',
   anchorRepoFullName: 'org/anchor',
   anchorRepoName: 'anchor',
   similarResults: [],
