@@ -24,13 +24,21 @@ export interface CreateGitHubApiServiceOptions {
   direct?: boolean;
 }
 
+export const WORKER_ENV_GITHUB_TOKEN = 'worker-env';
+
+export function isWorkerEnvToken(token: string | null | undefined): boolean {
+  return token === WORKER_ENV_GITHUB_TOKEN;
+}
+
 export function createGitHubApiService(
   token: string,
   options: CreateGitHubApiServiceOptions = {},
 ): GitHubApiService {
   const api = new GitHubApiService(token);
 
-  if (!options.direct && shouldAttachBackend()) {
+  // Worker-env sentinel tokens cannot authenticate directly against api.github.com;
+  // always route them through the Worker proxy where env.GITHUB_TOKEN is injected.
+  if (isWorkerEnvToken(token) || (!options.direct && shouldAttachBackend())) {
     api.setBackendUrl(backend.backendUrl);
     api.setBackendAuthToken(useAppStore.getState().backendApiSecret || null);
   }

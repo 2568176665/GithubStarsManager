@@ -78,8 +78,9 @@ function LoginCardPattern() {
 }
 
 export const LoginScreen: React.FC = () => {
-  const { authenticateWithGitHub, configuredBackendUrl, restoreBackendSession, setupBackendGitHubToken, syncBackendData, syncTokenToBackend } = useLoginActions();
-  const [loginMode, setLoginMode] = useState<'github' | 'backend'>('github');
+  const { authenticateWithGitHub, configuredBackendUrl, loginWithAuthToken, restoreBackendSession, setupBackendGitHubToken, syncBackendData, syncTokenToBackend } = useLoginActions();
+  const [loginMode, setLoginMode] = useState<'authToken' | 'github' | 'backend'>('authToken');
+  const [authToken, setAuthToken] = useState('');
   const [backendStep, setBackendStep] = useState<'credentials' | 'githubToken'>('credentials');
   const [tokenSetupReason, setTokenSetupReason] = useState<'missing' | 'invalid'>('missing');
   const [token, setToken] = useState('');
@@ -138,11 +139,53 @@ export const LoginScreen: React.FC = () => {
     .sort();
   const cachedLastSync = lastSync ?? parkedLastSyncs[parkedLastSyncs.length - 1] ?? null;
 
-  const switchLoginMode = (mode: 'github' | 'backend') => {
+  const switchLoginMode = (mode: 'authToken' | 'github' | 'backend') => {
     setLoginMode(mode);
     setBackendStep('credentials');
     setTokenSetupReason('missing');
     setError('');
+  };
+
+  const handleAuthTokenConnect = async () => {
+    const trimmed = authToken.trim();
+    if (!trimmed) {
+      setError(t('loginScreen.please-enter-auth-token'));
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+    const previousApiSecret = backendApiSecret;
+    setBackendApiSecret(trimmed);
+
+    try {
+      const result = await loginWithAuthToken();
+      if (result.status === 'unauthorized') {
+        throw new Error(t('loginScreen.invalid-auth-token'));
+      }
+      if (result.status === 'github-token-missing') {
+        throw new Error(t('loginScreen.worker-github-token-missing'));
+      }
+      if (result.status === 'backend-unavailable') {
+        throw new Error(t('loginScreen.unable-to-connect-to-this-backend-url'));
+      }
+      if (result.status === 'error') {
+        throw new Error(result.message || t('loginScreen.sign-in-failed-please-try-again'));
+      }
+
+      setGitHubToken(result.githubToken);
+      setUser(result.user);
+      void syncBackendData().catch((err) => {
+        console.warn('Initial sync after auth token login failed:', err);
+      });
+    } catch (err) {
+      setBackendApiSecret(previousApiSecret);
+      setError(
+        err instanceof Error ? err.message : t('loginScreen.sign-in-failed-please-try-again')
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleConnect = async () => {
@@ -289,7 +332,9 @@ export const LoginScreen: React.FC = () => {
 
   const handleKeyPress = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !isLoading) {
-      if (loginMode === 'github') {
+      if (loginMode === 'authToken') {
+        void handleAuthTokenConnect();
+      } else if (loginMode === 'github') {
         void handleConnect();
       } else if (backendStep === 'githubToken') {
         void handleBackendTokenSetup();
@@ -306,7 +351,9 @@ export const LoginScreen: React.FC = () => {
       const result = await safeReadText();
       if (result.success && result.text) {
         const text = result.text.trim();
-        if (inputId === 'backend-url') {
+        if (inputId === 'auth-token') {
+          setAuthToken(text);
+        } else if (inputId === 'backend-url') {
           setBackendUrl(text);
         } else if (inputId === 'backend-api-key') {
           setBackendApiKey(text);
@@ -388,24 +435,28 @@ export const LoginScreen: React.FC = () => {
               <div className="mb-6 text-center">
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-muted">
                   <div className="flex h-full w-full items-center justify-center rounded-full bg-foreground text-background dark:bg-primary/10 dark:text-primary">
-                    {loginMode === 'github' ? <Github className="h-6 w-6" /> : <Database className="h-6 w-6" />}
+                    {loginMode === 'github' ? <Github className="h-6 w-6" /> : loginMode === 'authToken' ? <Key className="h-6 w-6" /> : <Database className="h-6 w-6" />}
                   </div>
                 </div>
                 <h2 className="mb-2 text-lg font-semibold tracking-tight text-foreground">
-                  {loginMode === 'github'
-                    ? t('loginScreen.connect-with-github')
-                    : backendStep === 'credentials'
-                      ? t('loginScreen.connect-to-your-backend')
-                      : t('loginScreen.set-up-github-access-token')}
+                  {loginMode === 'authToken'
+                    ? t('loginScreen.auth-token-title')
+                    : loginMode === 'github'
+                      ? t('loginScreen.connect-with-github')
+                      : backendStep === 'credentials'
+                        ? t('loginScreen.connect-to-your-backend')
+                        : t('loginScreen.set-up-github-access-token')}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {loginMode === 'github'
-                    ? t('loginScreen.enter-your-github-personal-access-token-to-get-s')
-                    : backendStep === 'credentials'
-                      ? t('loginScreen.enter-the-backend-url-and-api-key-to-restore-you')
-                      : tokenSetupReason === 'invalid'
-                        ? t('loginScreen.the-github-token-stored-on-the-backend-is-not-wo')
-                        : t('loginScreen.no-token-is-configured-on-this-backend-complete')}
+                  {loginMode === 'authToken'
+                    ? t('loginScreen.auth-token-description')
+                    : loginMode === 'github'
+                      ? t('loginScreen.enter-your-github-personal-access-token-to-get-s')
+                      : backendStep === 'credentials'
+                        ? t('loginScreen.enter-the-backend-url-and-api-key-to-restore-you')
+                        : tokenSetupReason === 'invalid'
+                          ? t('loginScreen.the-github-token-stored-on-the-backend-is-not-wo')
+                          : t('loginScreen.no-token-is-configured-on-this-backend-complete')}
                 </p>
               </div>
 
@@ -444,19 +495,29 @@ export const LoginScreen: React.FC = () => {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor={loginMode === 'github' ? 'github-token' : backendStep === 'credentials' ? 'backend-api-key' : 'backend-github-token'}>
-                    {loginMode === 'github' || backendStep === 'githubToken' ? 'GitHub Personal Access Token' : 'API Key'}
+                  <Label htmlFor={loginMode === 'authToken' ? 'auth-token' : loginMode === 'github' ? 'github-token' : backendStep === 'credentials' ? 'backend-api-key' : 'backend-github-token'}>
+                    {loginMode === 'authToken'
+                      ? t('loginScreen.auth-token-label')
+                      : loginMode === 'github' || backendStep === 'githubToken'
+                        ? 'GitHub Personal Access Token'
+                        : 'API Key'}
                   </Label>
                   <div className="relative">
                     <Key className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground dark:text-muted-foreground/70" />
                     <Input
-                      id={loginMode === 'github' ? 'github-token' : backendStep === 'credentials' ? 'backend-api-key' : 'backend-github-token'}
+                      id={loginMode === 'authToken' ? 'auth-token' : loginMode === 'github' ? 'github-token' : backendStep === 'credentials' ? 'backend-api-key' : 'backend-github-token'}
                       type="password"
                       autoComplete="current-password"
-                      placeholder={loginMode === 'github' || backendStep === 'githubToken' ? 'ghp_xxxxxxxxxxxxxxxxxxxx' : t('loginScreen.enter-backend-api-secret')}
-                      value={loginMode === 'github' ? token : backendStep === 'credentials' ? backendApiKey : backendGithubToken}
+                      placeholder={loginMode === 'authToken'
+                        ? t('loginScreen.auth-token-placeholder')
+                        : loginMode === 'github' || backendStep === 'githubToken'
+                          ? 'ghp_xxxxxxxxxxxxxxxxxxxx'
+                          : t('loginScreen.enter-backend-api-secret')}
+                      value={loginMode === 'authToken' ? authToken : loginMode === 'github' ? token : backendStep === 'credentials' ? backendApiKey : backendGithubToken}
                       onChange={(e) => {
-                        if (loginMode === 'github') {
+                        if (loginMode === 'authToken') {
+                          setAuthToken(e.target.value);
+                        } else if (loginMode === 'github') {
                           setToken(e.target.value);
                         } else if (backendStep === 'githubToken') {
                           setBackendGithubToken(e.target.value);
@@ -481,8 +542,8 @@ export const LoginScreen: React.FC = () => {
 
                 <Button
                   type="button"
-                  onClick={loginMode === 'github' ? handleConnect : backendStep === 'credentials' ? handleBackendConnect : handleBackendTokenSetup}
-                  disabled={isLoading || !(loginMode === 'github' ? token : backendStep === 'credentials' ? backendApiKey : backendGithubToken).trim() || (loginMode === 'backend' && backendStep === 'credentials' && !backendUrl.trim())}
+                  onClick={loginMode === 'authToken' ? handleAuthTokenConnect : loginMode === 'github' ? handleConnect : backendStep === 'credentials' ? handleBackendConnect : handleBackendTokenSetup}
+                  disabled={isLoading || !(loginMode === 'authToken' ? authToken : loginMode === 'github' ? token : backendStep === 'credentials' ? backendApiKey : backendGithubToken).trim() || (loginMode === 'backend' && backendStep === 'credentials' && !backendUrl.trim())}
                   className="w-full"
                 >
                   {isLoading ? (
@@ -493,11 +554,13 @@ export const LoginScreen: React.FC = () => {
                   ) : (
                     <>
                       <span>
-                        {loginMode === 'github'
-                          ? t('loginScreen.connect-to-github')
-                          : backendStep === 'credentials'
-                            ? t('loginScreen.connect-and-restore-data')
-                            : t('loginScreen.save-and-continue')}
+                        {loginMode === 'authToken'
+                          ? t('loginScreen.auth-token-submit')
+                          : loginMode === 'github'
+                            ? t('loginScreen.connect-to-github')
+                            : backendStep === 'credentials'
+                              ? t('loginScreen.connect-and-restore-data')
+                              : t('loginScreen.save-and-continue')}
                       </span>
                       <ArrowRight className="h-4 w-4" />
                     </>
@@ -509,21 +572,33 @@ export const LoginScreen: React.FC = () => {
                 type="button"
                 variant="ghost"
                 className="mt-4 w-full text-muted-foreground hover:text-foreground"
-                onClick={() => switchLoginMode(loginMode === 'github' ? 'backend' : 'github')}
+                onClick={() => switchLoginMode(loginMode === 'authToken' ? 'github' : 'authToken')}
                 disabled={isLoading}
               >
-                {loginMode === 'github' ? (
+                {loginMode === 'authToken' ? (
                   <>
-                    <span>{t('loginScreen.already-have-backend-data')}</span>
+                    <span>{t('loginScreen.sign-in-with-github-token')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </>
                 ) : (
                   <>
                     <ArrowLeft className="h-4 w-4" />
-                    <span>{t('loginScreen.sign-in-with-github-token')}</span>
+                    <span>{t('loginScreen.sign-in-with-auth-token')}</span>
                   </>
                 )}
               </Button>
+              {loginMode === 'github' && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="mt-1 w-full text-muted-foreground hover:text-foreground"
+                  onClick={() => switchLoginMode('backend')}
+                  disabled={isLoading}
+                >
+                  <span>{t('loginScreen.already-have-backend-data')}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              )}
               </div>
             </div>
 

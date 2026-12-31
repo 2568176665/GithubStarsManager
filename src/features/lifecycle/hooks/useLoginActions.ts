@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { GITHUB_TOKEN_INVALID_ERROR } from '../../../services/githubApi';
-import { createGitHubApiService } from '../../../services/githubApiFactory';
+import { createGitHubApiService, WORKER_ENV_GITHUB_TOKEN } from '../../../services/githubApiFactory';
 import { backend } from '../../../services/backendAdapter';
 import { syncFromBackend } from '../../../services/autoSync';
 import type { GitHubUser } from '../../../types';
@@ -13,10 +13,18 @@ export type BackendLoginResult =
   | { status: 'restored-token-invalid' }
   | { status: 'github-token-required' };
 
+export type AuthTokenLoginResult =
+  | { status: 'connected'; githubToken: string; user: GitHubUser }
+  | { status: 'backend-unavailable' }
+  | { status: 'unauthorized' }
+  | { status: 'github-token-missing' }
+  | { status: 'error'; message?: string };
+
 export interface LoginActions {
   authenticateWithGitHub: (token: string) => Promise<GitHubUser>;
   syncTokenToBackend: (token: string) => Promise<{ ok: boolean }>;
   configuredBackendUrl: string | null;
+  loginWithAuthToken: () => Promise<AuthTokenLoginResult>;
   restoreBackendSession: (url: string) => Promise<BackendLoginResult>;
   setupBackendGitHubToken: (token: string) => Promise<GitHubUser>;
   syncBackendData: () => Promise<void>;
@@ -81,6 +89,24 @@ export const useLoginActions = (): LoginActions => {
     backend.rememberActiveUrl();
     return user;
   }, [authenticateWithGitHub]);
+  const loginWithAuthToken = useCallback(async (): Promise<AuthTokenLoginResult> => {
+    if (!backend.isAvailable) {
+      await backend.init();
+    }
+    if (!backend.isAvailable) {
+      return { status: 'backend-unavailable' };
+    }
+    const result = await backend.fetchWorkerSession();
+    if (result.status === 'unauthorized') return { status: 'unauthorized' };
+    if (result.status === 'github-token-missing') return { status: 'github-token-missing' };
+    if (result.status === 'error') return { status: 'error', message: result.message };
+    backend.rememberActiveUrl();
+    return {
+      status: 'connected',
+      githubToken: WORKER_ENV_GITHUB_TOKEN,
+      user: result.user,
+    };
+  }, []);
   const syncBackendData = useCallback(async () => {
     await syncFromBackend({ force: true });
   }, []);
@@ -89,6 +115,7 @@ export const useLoginActions = (): LoginActions => {
     authenticateWithGitHub,
     syncTokenToBackend,
     configuredBackendUrl: backend.configuredUrl,
+    loginWithAuthToken,
     restoreBackendSession,
     setupBackendGitHubToken,
     syncBackendData,

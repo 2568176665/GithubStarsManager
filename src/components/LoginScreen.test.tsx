@@ -4,6 +4,7 @@ import { TooltipProvider } from './ui/tooltip';
 
 const mocks = vi.hoisted(() => ({
   safeReadText: vi.fn(),
+  loginWithAuthToken: vi.fn(),
   restoreBackendSession: vi.fn(),
   setupBackendGitHubToken: vi.fn(),
   syncBackendData: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('../features/lifecycle/hooks/useLoginActions', () => ({
     authenticateWithGitHub: vi.fn(),
     syncTokenToBackend: vi.fn().mockResolvedValue({ ok: true }),
     configuredBackendUrl: mocks.configuredBackendUrl,
+    loginWithAuthToken: mocks.loginWithAuthToken,
     restoreBackendSession: mocks.restoreBackendSession,
     setupBackendGitHubToken: mocks.setupBackendGitHubToken,
     syncBackendData: mocks.syncBackendData,
@@ -56,12 +58,17 @@ vi.mock('../store/useAppStore', () => ({
 
 import { LoginScreen } from './LoginScreen';
 
-const enterBackendMode = async () => {
+const enterGitHubMode = () => {
   render(
     <TooltipProvider>
       <LoginScreen />
     </TooltipProvider>
   );
+  fireEvent.click(screen.getByRole('button', { name: /使用 GitHub Token 登录/ }));
+};
+
+const enterBackendMode = async () => {
+  enterGitHubMode();
   fireEvent.click(screen.getByRole('button', { name: /已有后端数据/ }));
   return {
     urlInput: await screen.findByLabelText('后端 URL'),
@@ -69,9 +76,53 @@ const enterBackendMode = async () => {
   };
 };
 
+describe('LoginScreen auth token default login', () => {
+  beforeEach(() => {
+    mocks.loginWithAuthToken.mockReset();
+    mocks.store.setUser.mockReset();
+    mocks.store.setGitHubToken.mockReset();
+    mocks.store.setBackendApiSecret.mockReset();
+    mocks.syncBackendData.mockReset();
+    mocks.syncBackendData.mockResolvedValue(undefined);
+  });
+
+  it('defaults to Worker Auth Token login and enters app on valid token', async () => {
+    const user = { id: 1, login: 'syquui', name: 'Syquui', avatar_url: '', email: null };
+    mocks.loginWithAuthToken.mockResolvedValueOnce({
+      status: 'connected',
+      githubToken: 'worker-env',
+      user,
+    });
+
+    render(<TooltipProvider><LoginScreen /></TooltipProvider>);
+    expect(screen.getByText('访问验证')).toBeVisible();
+    expect(screen.queryByText('GitHub Token 权限')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Auth Token'), { target: { value: 'syquui123' } });
+    fireEvent.click(screen.getByRole('button', { name: /验证并进入/ }));
+
+    await waitFor(() => {
+      expect(mocks.store.setBackendApiSecret).toHaveBeenCalledWith('syquui123');
+      expect(mocks.store.setGitHubToken).toHaveBeenCalledWith('worker-env');
+      expect(mocks.store.setUser).toHaveBeenCalledWith(user);
+    });
+  });
+
+  it('rolls back auth secret and displays error on unauthorized token', async () => {
+    mocks.loginWithAuthToken.mockResolvedValueOnce({ status: 'unauthorized' });
+
+    render(<TooltipProvider><LoginScreen /></TooltipProvider>);
+    fireEvent.change(screen.getByLabelText('Auth Token'), { target: { value: 'wrong' } });
+    fireEvent.click(screen.getByRole('button', { name: /验证并进入/ }));
+
+    expect(await screen.findByText('Auth Token 无效，请检查后重试')).toBeVisible();
+    expect(mocks.store.setBackendApiSecret).toHaveBeenLastCalledWith(null);
+  });
+});
+
 describe('LoginScreen token guidance', () => {
   it('explains Star permissions before sign-in and defaults to classic token', () => {
-    render(<TooltipProvider><LoginScreen /></TooltipProvider>);
+    enterGitHubMode();
     expect(screen.getByText('GitHub Token 权限')).toBeVisible();
     expect(screen.getByRole('tab', { name: '经典 Token' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('public_repo')).toBeVisible();
@@ -81,7 +132,7 @@ describe('LoginScreen token guidance', () => {
   });
 
   it('shows limitation warning on fine-grained tab and allows switching to classic', () => {
-    render(<TooltipProvider><LoginScreen /></TooltipProvider>);
+    enterGitHubMode();
     fireEvent.click(screen.getByRole('tab', { name: '细粒度 Token' }));
     expect(screen.getByText('细粒度 Token 限制说明')).toBeVisible();
     expect(screen.getByText(/无法稳定跨组织\/他人仓库 Star 或取消 Star/)).toBeVisible();
@@ -95,7 +146,7 @@ describe('LoginScreen token guidance', () => {
   });
 
   it('adapts GitHub token creation link to the active mode', () => {
-    render(<TooltipProvider><LoginScreen /></TooltipProvider>);
+    enterGitHubMode();
     const link = screen.getByRole('link', { name: '在GitHub上创建token →' });
     expect(link).toHaveAttribute('href', 'https://github.com/settings/tokens/new?description=GithubStarsManager&scopes=public_repo,gist,user');
 

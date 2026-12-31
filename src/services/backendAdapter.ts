@@ -3,7 +3,7 @@ import { normalizeBackendUrl } from '../utils/backendUrl';
 import { logger } from './logger';
 import { setBackendAvailability, setBackendProbed } from './scrapeSupport';
 
-import { Repository, Release, AIConfig, WebDAVConfig, EmbeddingConfig, VectorSearchConfig } from '../types';
+import { Repository, Release, AIConfig, WebDAVConfig, EmbeddingConfig, VectorSearchConfig, GitHubUser } from '../types';
 import { useAppStore } from '../store/useAppStore';
 import { isReadmeCandidateItem, type GitHubReadmeCandidateItem } from '../utils/readmeVariants';
 
@@ -992,6 +992,35 @@ class BackendAdapter {
       return res.ok;
     } catch {
       return false;
+    }
+  }
+
+  /**
+   * Validate the shared auth token against `/api/session` and return the
+   * GitHub user resolved from the Worker's `GITHUB_TOKEN` secret.
+   */
+  async fetchWorkerSession(): Promise<
+    | { status: 'ok'; user: GitHubUser }
+    | { status: 'unauthorized' }
+    | { status: 'github-token-missing' }
+    | { status: 'error'; message?: string }
+  > {
+    if (!this._backendUrl) return { status: 'error', message: 'Backend not available' };
+
+    try {
+      const res = await this.fetchWithTimeout(`${this._backendUrl}/session`, {
+        headers: this.getAuthHeaders(),
+      }, 10000);
+      if (res.status === 401) return { status: 'unauthorized' };
+      if (res.status === 503) return { status: 'github-token-missing' };
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        return { status: 'error', message: text || `HTTP ${res.status}` };
+      }
+      const user = (await res.json()) as GitHubUser;
+      return { status: 'ok', user };
+    } catch (err) {
+      return { status: 'error', message: err instanceof Error ? err.message : String(err) };
     }
   }
 

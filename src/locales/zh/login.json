@@ -59,6 +59,15 @@
     "token-permissions-classic-gists": "`gist`",
     "token-permissions-classic-star-lists": "`user`",
     "token-permissions-classic-fork-workflows": "`repo`",
-    "token-permissions-local-storage": "Token 仅保存在本机与你配置的后端，不会上传到应用方服务器。"
+    "token-permissions-local-storage": "Token 仅保存在本机与你配置的后端，不会上传到应用方服务器。",
+    "auth-token-title": "访问验证",
+    "auth-token-description": "输入 Worker 访问密码（Auth Token）以继续使用，GitHub 凭证由 Worker 环境变量托管。",
+    "auth-token-label": "Auth Token",
+    "auth-token-placeholder": "输入访问密码",
+    "auth-token-submit": "验证并进入",
+    "sign-in-with-auth-token": "使用 Auth Token 登录",
+    "please-enter-auth-token": "请输入 Auth Token",
+    "invalid-auth-token": "Auth Token 无效，请检查后重试",
+    "worker-github-token-missing": "Worker 环境变量尚未配置 GITHUB_TOKEN"
   }
 }

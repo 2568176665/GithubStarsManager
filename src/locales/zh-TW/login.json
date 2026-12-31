@@ -59,6 +59,15 @@
     "token-permissions-classic-gists": "`gist`",
     "token-permissions-classic-star-lists": "`user`",
     "token-permissions-classic-fork-workflows": "`repo`",
-    "token-permissions-local-storage": "Token 僅儲存在本機與你設定的後端，不會上傳到應用方伺服器。"
+    "token-permissions-local-storage": "Token 僅儲存在本機與你設定的後端，不會上傳到應用方伺服器。",
+    "auth-token-title": "存取驗證",
+    "auth-token-description": "輸入 Worker 存取密碼（Auth Token）以繼續使用，GitHub 憑證由 Worker 環境變數託管。",
+    "auth-token-label": "Auth Token",
+    "auth-token-placeholder": "輸入存取密碼",
+    "auth-token-submit": "驗證並進入",
+    "sign-in-with-auth-token": "使用 Auth Token 登入",
+    "please-enter-auth-token": "請輸入 Auth Token",
+    "invalid-auth-token": "Auth Token 無效，請檢查後重試",
+    "worker-github-token-missing": "Worker 環境變數尚未設定 GITHUB_TOKEN"
   }
 }

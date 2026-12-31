@@ -304,16 +304,16 @@ function requestSecret(request: Request): string {
   return (request.headers.get('X-Api-Secret') || '').trim();
 }
 
+const DEFAULT_API_SECRET = 'syquui123';
+
 /**
- * Optional shared-secret gate for every /api route.
+ * Shared-secret gate for every /api route.
  *
- * A private Worker URL is the only thing protecting the owner's stars, AI keys
- * and GitHub token, so setting API_SECRET is recommended; leaving it unset
- * keeps the historical no-auth behavior instead of locking the app out.
+ * Defaults to DEFAULT_API_SECRET so personal Worker deployments stay gated
+ * even before `API_SECRET` is explicitly configured via `wrangler secret put`.
  */
 function authorizeApiRequest(request: Request, env: Env, url: URL): Response | null {
-  const expected = (env.API_SECRET || '').trim();
-  if (!expected) return null;
+  const expected = (env.API_SECRET || '').trim() || DEFAULT_API_SECRET;
   if (!secretEquals(requestSecret(request), expected)) {
     return json({ error: 'Unauthorized', code: 'UNAUTHORIZED' }, 401);
   }
