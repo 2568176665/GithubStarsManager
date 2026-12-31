@@ -120,7 +120,13 @@
     "semantic-empty-recall": "全網程式碼中未比對到相關儲存庫，試試更具體的技術關鍵字",
     "semantic-empty-ai": "AI 未找到相關儲存庫，可換個說法或補充技術關鍵字",
     "platform-filter-semantic-disabled": "AI 語意搜尋預設跨平台檢索，暫不支援依平台篩選",
-    "clear-local-filter": "清除本機篩選"
+    "clear-local-filter": "清除本機篩選",
+    "semantic-empty-title": "AI 語意搜尋",
+    "semantic-empty-initial": "用自然語言描述你想找的工具或使用情境，AI 將結合全網程式碼為你篩選 GitHub 儲存庫",
+    "stop-refresh": "停止重新整理",
+    "stop-search": "停止搜尋",
+    "semantic-sort-by-relevance": "依 AI 相關性排序",
+    "semantic-sort-by-relevance-tooltip": "AI 語意搜尋會自動依相關性排序，暫不支援手動變更排序方式"
   },
   "weeklyIssueModal": {
     "submission-v1": "投稿 #{{v1}}",

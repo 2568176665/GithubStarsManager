@@ -120,7 +120,13 @@
     "semantic-empty-recall": "전체 웹 코드에서 관련 저장소를 찾지 못했습니다. 더 구체적인 기술 키워드를 시도해 보세요",
     "semantic-empty-ai": "AI가 관련 저장소를 찾지 못했습니다. 다른 표현이나 기술 키워드를 추가해 보세요",
     "platform-filter-semantic-disabled": "AI 시맨틱 검색은 기본적으로 모든 플랫폼을 대상으로 하며 플랫폼 필터링을 지원하지 않습니다",
-    "clear-local-filter": "로컬 필터 지우기"
+    "clear-local-filter": "로컬 필터 지우기",
+    "semantic-empty-title": "AI 시맨틱 검색",
+    "semantic-empty-initial": "찾고 싶은 도구나 활용 시나리오를 자연어로 입력하면 AI가 공개 코드를 분석해 적합한 GitHub 저장소를 찾아드립니다",
+    "stop-refresh": "새로고침 중지",
+    "stop-search": "검색 중지",
+    "semantic-sort-by-relevance": "AI 관련도순 정렬",
+    "semantic-sort-by-relevance-tooltip": "AI 시맨틱 검색은 관련도에 따라 자동으로 정렬되며 수동 정렬 변경을 지원하지 않습니다"
   },
   "weeklyIssueModal": {
     "submission-v1": "기여 #{{v1}}",

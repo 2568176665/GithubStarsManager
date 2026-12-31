@@ -40,6 +40,7 @@ import { ScrollToBottom } from './ScrollToBottom';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from './ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { WorkspacePageHeader } from './WorkspacePageHeader';
 import type {
   DiscoveryChannel,
@@ -293,6 +294,39 @@ const PlatformFilter: React.FC<PlatformFilterProps> = ({
 
   const selectedPlatform = platforms.find(p => p.id === platform);
   const label = discoveryPlatformName(selectedPlatform ?? { id: 'All', name: '全部平台', nameEn: 'All Platforms' }, language);
+  const ariaLabel = disabled && disabledReason
+    ? `${t('discoveryView.platform-filter-v1', { v1: label })} — ${disabledReason}`
+    : t('discoveryView.platform-filter-v1', { v1: label });
+
+  if (disabled) {
+    const disabledButton = (
+      <Button
+        type="button"
+        variant="ghost"
+        aria-disabled="true"
+        aria-label={ariaLabel}
+        onClick={(event) => event.preventDefault()}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+          }
+        }}
+        className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-muted text-foreground dark:bg-muted/40 dark:text-muted-foreground opacity-50 cursor-not-allowed"
+      >
+        <Filter className="h-4 w-4" />
+        <span className="hidden lg:inline">{selectedPlatform ? label : ''}</span>
+        <ChevronDown className="h-4 w-4" />
+      </Button>
+    );
+    return disabledReason ? (
+      <Tooltip>
+        <TooltipTrigger asChild>{disabledButton}</TooltipTrigger>
+        <TooltipContent side="bottom" align="start" className="pointer-events-none max-w-64 whitespace-normal text-left leading-snug">
+          {disabledReason}
+        </TooltipContent>
+      </Tooltip>
+    ) : disabledButton;
+  }
 
   return (
     <DropdownMenu>
@@ -300,13 +334,9 @@ const PlatformFilter: React.FC<PlatformFilterProps> = ({
         <Button
           type="button"
           variant="ghost"
-          disabled={disabled}
-          title={disabled ? disabledReason : undefined}
-          aria-pressed={!disabled && platform !== 'All'}
-          aria-label={disabled && disabledReason
-            ? `${t('discoveryView.platform-filter-v1', { v1: label })} — ${disabledReason}`
-            : t('discoveryView.platform-filter-v1', { v1: label })}
-          className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-muted text-foreground dark:bg-muted/40 dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-pressed={platform !== 'All'}
+          aria-label={ariaLabel}
+          className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-muted text-foreground dark:bg-muted/40 dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors"
         >
           <Filter className="h-4 w-4" />
           <span className="hidden lg:inline">{selectedPlatform ? label : ''}</span>
@@ -1244,7 +1274,9 @@ export const DiscoveryView: React.FC = React.memo(() => {
                     )}
                     <div className="space-y-2 max-w-xs">
                       <p className="text-muted-foreground dark:text-muted-foreground font-medium text-base">
-                        {t('discoveryView.repo-search')}
+                        {discoverySearchMode === 'semantic'
+                          ? t('discoveryView.semantic-empty-title')
+                          : t('discoveryView.repo-search')}
                       </p>
                       <p className="text-sm text-muted-foreground dark:text-muted-foreground leading-relaxed">
                         {/* 仅当语义搜索真的给出了空态原因（召回为空/AI 判空）才显示语义空态文案：
@@ -1254,7 +1286,9 @@ export const DiscoveryView: React.FC = React.memo(() => {
                           ? (discoverySearchEmptyReason === 'ai_empty'
                               ? t('discoveryView.semantic-empty-ai')
                               : t('discoveryView.semantic-empty-recall'))
-                          : t('discoveryView.enter-keywords-to-search-github-repositories')}
+                          : discoverySearchMode === 'semantic' && !discoverySearchQuery.trim()
+                            ? t('discoveryView.semantic-empty-initial')
+                            : t('discoveryView.enter-keywords-to-search-github-repositories')}
                       </p>
                     </div>
                   </>

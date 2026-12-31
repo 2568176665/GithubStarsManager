@@ -120,7 +120,13 @@
     "semantic-empty-recall": "全网代码中未匹配到相关仓库，试试更具体的技术关键词",
     "semantic-empty-ai": "AI 未找到相关仓库，可换个说法或补充技术关键词",
     "platform-filter-semantic-disabled": "AI 语义搜索默认跨平台检索，暂不支持按平台筛选",
-    "clear-local-filter": "清除本地筛选"
+    "clear-local-filter": "清除本地筛选",
+    "semantic-empty-title": "AI 语义搜索",
+    "semantic-empty-initial": "用自然语言描述你想找的工具或场景，AI 将结合全网代码为你筛选 GitHub 仓库",
+    "stop-refresh": "停止刷新",
+    "stop-search": "停止搜索",
+    "semantic-sort-by-relevance": "按 AI 相关性排序",
+    "semantic-sort-by-relevance-tooltip": "AI 语义搜索自动按相关性排序，暂不支持手动更改排序方式"
   },
   "weeklyIssueModal": {
     "submission-v1": "投稿 #{{v1}}",

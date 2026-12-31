@@ -120,7 +120,13 @@
     "semantic-empty-recall": "全ウェブのコードから関連リポジトリが見つかりませんでした。より具体的な技術キーワードを試してください",
     "semantic-empty-ai": "AI は関連リポジトリを見つけられませんでした。言い換えや技術キーワードの追加を試してください",
     "platform-filter-semantic-disabled": "AI セマンティック検索はデフォルトで全プラットフォームを対象としており、プラットフォーム絞り込みには対応していません",
-    "clear-local-filter": "ローカル絞り込みをクリア"
+    "clear-local-filter": "ローカル絞り込みをクリア",
+    "semantic-empty-title": "AI セマンティック検索",
+    "semantic-empty-initial": "探しているツールや用途を自然言語で入力すると、AI が公開コードから最適な GitHub リポジトリを抽出します",
+    "stop-refresh": "更新を停止",
+    "stop-search": "検索を停止",
+    "semantic-sort-by-relevance": "AI 関連度順で表示",
+    "semantic-sort-by-relevance-tooltip": "AI セマンティック検索では関連度順に自動並び替えされるため、手動での並び替えには対応していません"
   },
   "weeklyIssueModal": {
     "submission-v1": "貢献番号{{v1}}",

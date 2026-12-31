@@ -120,7 +120,13 @@
     "semantic-empty-recall": "No se encontraron repositorios relacionados en el código público, prueba palabras clave técnicas más específicas",
     "semantic-empty-ai": "La IA no encontró repositorios relevantes, prueba otra formulación o añade palabras clave técnicas",
     "platform-filter-semantic-disabled": "La búsqueda semántica con IA busca en todas las plataformas de forma predeterminada y no admite el filtrado por plataforma",
-    "clear-local-filter": "Limpiar filtro local"
+    "clear-local-filter": "Limpiar filtro local",
+    "semantic-empty-title": "Búsqueda semántica con IA",
+    "semantic-empty-initial": "Describe en lenguaje natural la herramienta o el caso de uso que buscas; la IA analizará código público en la web para encontrar repositorios de GitHub",
+    "stop-refresh": "Detener actualización",
+    "stop-search": "Detener búsqueda",
+    "semantic-sort-by-relevance": "Ordenado por relevancia de IA",
+    "semantic-sort-by-relevance-tooltip": "La búsqueda semántica con IA ordena automáticamente por relevancia y no admite ordenación manual"
   },
   "weeklyIssueModal": {
     "submission-v1": "Contribución #{{v1}}",
