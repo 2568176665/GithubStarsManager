@@ -529,6 +529,7 @@ describe('indexAllRepos rate-limit circuit breaker', () => {
 
     const result = await indexAllRepos(repos, client, makeVectorService(), {
       batchSize: 2,
+      embedConcurrency: 1,
       indexMode: 'description',
     });
 
