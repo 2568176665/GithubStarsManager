@@ -164,7 +164,7 @@ const MobileTabNav: React.FC<MobileTabNavProps> = ({ tabs, activeTab, onTabChang
 
   return (
     <div 
-      className="relative w-full border-b border-border dark:border-border bg-background/95 dark:bg-card/95 backdrop-blur-sm"
+      className="relative w-full border-b border-border bg-background/95 dark:bg-card/95 backdrop-blur-sm"
     >
       {/* 滚动容器 */}
       <div
@@ -411,13 +411,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between border-b ui-divider bg-background px-5 py-4 dark:bg-card sm:px-6">
               <div className="flex items-center space-x-3">
-                <Settings className="h-6 w-6 text-muted-foreground dark:text-muted-foreground" />
-                <DialogTitle id="settings-modal-title" className="text-xl font-semibold text-foreground dark:text-foreground">
+                <Settings className="h-6 w-6 text-muted-foreground" />
+                <DialogTitle id="settings-modal-title" className="text-xl font-semibold text-foreground">
                   {t('settingsPanel.settings')}
                 </DialogTitle>
               </div>
               <Button type="button" variant="ghost" size="icon" onClick={handleClose} aria-label={t('settingsPanel.close-settings')}>
-                <X className="h-5 w-5 text-muted-foreground dark:text-muted-foreground" />
+                <X className="h-5 w-5 text-muted-foreground" />
               </Button>
             </div>
 

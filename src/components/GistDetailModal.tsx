@@ -104,8 +104,8 @@ const HighlightedCode: React.FC<HighlightedCodeProps> = ({ file, fetchRaw, onCon
   if (isLoadingRaw) {
     return (
       <div className="flex items-center justify-center rounded-lg bg-muted p-8 dark:bg-muted/40">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-muted-foreground dark:text-muted-foreground" />
-        <span className="text-sm text-muted-foreground dark:text-muted-foreground">{t('gistDetailModal.loading-file-content')}</span>
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-muted-foreground" />
+        <span className="text-sm text-muted-foreground">{t('gistDetailModal.loading-file-content')}</span>
       </div>
     );
   }
@@ -113,8 +113,8 @@ const HighlightedCode: React.FC<HighlightedCodeProps> = ({ file, fetchRaw, onCon
   if (needsRawFetch && rawError) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg bg-muted p-8 dark:bg-muted/40">
-        <AlertCircle className="mb-3 h-8 w-8 text-muted-foreground dark:text-muted-foreground" />
-        <p className="mb-4 max-w-md text-center text-sm text-muted-foreground dark:text-muted-foreground">{rawError}</p>
+        <AlertCircle className="mb-3 h-8 w-8 text-muted-foreground" />
+        <p className="mb-4 max-w-md text-center text-sm text-muted-foreground">{rawError}</p>
         <Button
           type="button"
           onClick={() => {
@@ -271,7 +271,7 @@ export const GistDetailModal: React.FC<GistDetailModalProps> = ({
     <Modal isOpen={isOpen} onClose={onClose} title={getGistTitle(gist)} maxWidth="max-w-5xl">
       <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 text-sm text-muted-foreground dark:text-muted-foreground">
+          <div className="min-w-0 text-sm text-muted-foreground">
             <span>{gist.owner?.login || t('gistDetailModal.unknown-owner')}</span>
             <span className="mx-2">·</span>
             <span>{t('gistDetailModal.updated')} {new Date(gist.updated_at).toLocaleString()}</span>
@@ -368,8 +368,8 @@ export const GistDetailModal: React.FC<GistDetailModalProps> = ({
           <div className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate font-medium text-foreground dark:text-foreground">{activeFile.filename}</div>
-                <div className="text-xs text-muted-foreground dark:text-muted-foreground">
+                <div className="truncate font-medium text-foreground">{activeFile.filename}</div>
+                <div className="text-xs text-muted-foreground">
                   {activeFile.language || inferGistCodeLanguage(activeFile.filename)} · {activeFile.size.toLocaleString()} bytes
                   {activeFile.truncated ? ` · ${t('gistDetailModal.content-truncated')}` : ''}
                 </div>

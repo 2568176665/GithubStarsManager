@@ -139,7 +139,7 @@ const RepoPickerPanel: React.FC<{
       <p
         className={cn(
           'text-sm font-medium',
-          accent === 'primary' ? 'text-primary dark:text-primary' : 'text-destructive dark:text-destructive',
+          accent === 'primary' ? 'text-primary' : 'text-destructive dark:text-destructive',
         )}
       >
         {title}
@@ -152,7 +152,7 @@ const RepoPickerPanel: React.FC<{
     </div>
 
     <div className="relative mt-3">
-      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground dark:text-muted-foreground" aria-hidden="true" />
+      <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
       <Input
         type="text"
         value={search}
@@ -160,17 +160,17 @@ const RepoPickerPanel: React.FC<{
         placeholder={searchPlaceholder}
         aria-label={searchPlaceholder}
         autoFocus
-        className="w-full pl-8 pr-3 py-2 border border-border dark:border-border rounded-lg focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent bg-card dark:bg-muted/40 text-foreground dark:text-foreground"
+        className="w-full pl-8 pr-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent bg-card dark:bg-muted/40 text-foreground"
       />
     </div>
 
-    <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-border dark:border-border" role="listbox" aria-multiselectable="true">
+    <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-border" role="listbox" aria-multiselectable="true">
       {!hasReleaseRepos ? (
-        <p className="px-3 py-6 text-center text-sm text-muted-foreground dark:text-muted-foreground">
+        <p className="px-3 py-6 text-center text-sm text-muted-foreground">
           {noReleaseReposText}
         </p>
       ) : options.length === 0 ? (
-        <p className="px-3 py-6 text-center text-sm text-muted-foreground dark:text-muted-foreground">
+        <p className="px-3 py-6 text-center text-sm text-muted-foreground">
           {emptyText}
         </p>
       ) : (
@@ -191,12 +191,12 @@ const RepoPickerPanel: React.FC<{
                   'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border shadow-sm transition-colors',
                   checked
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border dark:border-border bg-card'
+                    : 'border-border bg-card'
                 )}
               >
                 {checked && <Check className="h-3 w-3" />}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm text-foreground dark:text-foreground" title={fullName}>
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground" title={fullName}>
                 {fullName}
               </span>
             </button>
@@ -349,7 +349,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     onClose();
   };
 
-  const keywordInputClass = 'flex-1 px-3 py-2 border border-border dark:border-border rounded-lg focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent bg-card dark:bg-muted/40 text-foreground dark:text-foreground';
+  const keywordInputClass = 'flex-1 px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent bg-card dark:bg-muted/40 text-foreground';
 
   const assetRuleCount = keywords.length + excludeKeywords.length;
   const repoRuleCount = includeRepos.length + alwaysExcludeRepos.length;
@@ -369,15 +369,15 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             ? isInclude
               ? 'border-primary/50 dark:border-primary/50'
               : 'border-destructive/50 dark:border-destructive/50'
-            : 'border-border dark:border-border',
+            : 'border-border',
         )}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">
             {isInclude
-              ? <PlusCircle className="h-4 w-4 shrink-0 text-primary dark:text-primary" aria-hidden="true" />
+              ? <PlusCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               : <MinusCircle className="h-4 w-4 shrink-0 text-destructive dark:text-destructive" aria-hidden="true" />}
-            <span className="block text-sm font-medium text-foreground dark:text-foreground">
+            <span className="block text-sm font-medium text-foreground">
               {isInclude ? tModal('include-repos-label') : tModal('exclude-repos-label')}
             </span>
             <FieldHint text={isInclude ? tModal('include-repos-note') : tModal('exclude-repos-note')} />
@@ -413,7 +413,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             />
           </div>
         ) : (
-          <p className="mt-2 text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             {isInclude ? tModal('include-repos-empty') : tModal('exclude-repos-empty')}
           </p>
         )}
@@ -450,7 +450,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
         <div className="flex justify-end space-x-3">
           <Button
             onClick={onClose}
-            className="px-4 py-2 text-foreground dark:text-foreground bg-muted dark:bg-muted/40 dark:border dark:border-border rounded-lg hover:bg-accent dark:hover:bg-accent transition-colors"
+            className="px-4 py-2 text-foreground bg-muted dark:bg-muted/40 dark:border dark:border-border rounded-lg hover:bg-accent dark:hover:bg-accent transition-colors"
           >
             {tModal('cancel')}
           </Button>
@@ -467,7 +467,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
       <div className="space-y-4">
         {/* Filter Name */}
         <div>
-          <label htmlFor="filter-name" className="block text-sm font-medium text-foreground dark:text-foreground mb-2">
+          <label htmlFor="filter-name" className="block text-sm font-medium text-foreground mb-2">
             {tModal('name-label')}
           </label>
           <Input
@@ -476,7 +476,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={tModal('name-placeholder')}
-            className="w-full px-3 py-2 border border-border dark:border-border rounded-lg focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent bg-card dark:bg-muted/40 text-foreground dark:text-foreground"
+            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent bg-card dark:bg-muted/40 text-foreground"
           />
         </div>
 
@@ -504,7 +504,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             {/* Include keywords（白名单） */}
             <div>
               <div className="mb-2 flex items-center gap-1.5">
-                <label htmlFor="filter-keywords" className="block text-sm font-medium text-foreground dark:text-foreground">
+                <label htmlFor="filter-keywords" className="block text-sm font-medium text-foreground">
                   {tModal('include-keywords-label')}
                 </label>
                 <FieldHint text={tModal('tip-body')} />
@@ -537,7 +537,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               />
 
               {keywords.length === 0 && (
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {tModal('include-keywords-hint')}
                 </p>
               )}
@@ -546,7 +546,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             {/* Exclude keywords（黑名单） */}
             <div>
               <div className="mb-2 flex items-center gap-1.5">
-                <label htmlFor="filter-exclude-keywords" className="block text-sm font-medium text-foreground dark:text-foreground">
+                <label htmlFor="filter-exclude-keywords" className="block text-sm font-medium text-foreground">
                   {tModal('exclude-keywords-label')}
                 </label>
                 <FieldHint text={tModal('exclude-keywords-hint')} />

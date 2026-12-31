@@ -51,7 +51,7 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center space-x-2">
           {isRealTimeSearch ? (
-            <div className="flex items-center space-x-2 text-primary dark:text-primary">
+            <div className="flex items-center space-x-2 text-primary">
               <div className="w-2 h-2 bg-primary rounded-full"></div>
               <Search className="w-4 h-4" />
               <span className="font-medium text-sm">
@@ -59,7 +59,7 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
               </span>
             </div>
           ) : (
-            <div className="flex items-center space-x-2 text-muted-foreground dark:text-muted-foreground ">
+            <div className="flex items-center space-x-2 text-muted-foreground ">
               <Bot className="w-4 h-4" />
               <span className="font-medium text-sm">
                 {t('searchResultStats.ai-semantic-search-results')}
@@ -69,7 +69,7 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
         </div>
         
         {searchTime && (
-          <div className="flex items-center space-x-1 text-xs text-muted-foreground dark:text-muted-foreground tabular-nums">
+          <div className="flex items-center space-x-1 text-xs text-muted-foreground tabular-nums">
             <Clock className="w-3 h-3" />
             <span>{searchTime.toFixed(0)}ms</span>
           </div>
@@ -78,51 +78,51 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm tabular-nums">
         <div className="text-center">
-          <div className="text-lg font-semibold text-foreground dark:text-foreground">
+          <div className="text-lg font-semibold text-foreground">
             {foundRepos}
           </div>
-          <div className="text-muted-foreground dark:text-muted-foreground">
+          <div className="text-muted-foreground">
             {t('searchResultStats.found-repos')}
           </div>
-          <div className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             {filterRate}% {t('searchResultStats.match-rate')}
           </div>
         </div>
 
         <div className="text-center">
-          <div className="text-lg font-semibold text-foreground dark:text-foreground">
+          <div className="text-lg font-semibold text-foreground">
             {stats.languages.length}
           </div>
-          <div className="text-muted-foreground dark:text-muted-foreground">
+          <div className="text-muted-foreground">
             {t('searchResultStats.languages')}
           </div>
-          <div className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             {stats.languages.slice(0, 2).join(', ')}
             {stats.languages.length > 2 && '…'}
           </div>
         </div>
 
         <div className="text-center">
-          <div className="text-lg font-semibold text-foreground dark:text-foreground">
+          <div className="text-lg font-semibold text-foreground">
             {stats.avgStars.toLocaleString()}
           </div>
-          <div className="text-muted-foreground dark:text-muted-foreground">
+          <div className="text-muted-foreground">
             {t('searchResultStats.avg-stars')}
           </div>
-          <div className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             <TrendingUp className="w-3 h-3 inline mr-1" />
             {t('searchResultStats.popularity')}
           </div>
         </div>
 
         <div className="text-center">
-          <div className="text-lg font-semibold text-foreground dark:text-foreground">
+          <div className="text-lg font-semibold text-foreground">
             {stats.recentlyUpdated}
           </div>
-          <div className="text-muted-foreground dark:text-muted-foreground">
+          <div className="text-muted-foreground">
             {t('searchResultStats.recent-updates')}
           </div>
-          <div className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             {t('searchResultStats.within-30-days')}
           </div>
         </div>
@@ -131,10 +131,10 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
       {/* 搜索查询显示 */}
       <div className="mt-3 pt-3 border-t border-border">
         <div className="flex items-center space-x-2 text-sm">
-          <span className="text-muted-foreground dark:text-muted-foreground">
+          <span className="text-muted-foreground">
             {t('searchResultStats.search-query')}
           </span>
-          <code className="bg-card dark:bg-card px-2 py-1 rounded border text-foreground dark:text-foreground font-mono">
+          <code className="bg-card px-2 py-1 rounded border text-foreground font-mono">
             "{searchQuery}"
           </code>
           {stats.aiAnalyzed > 0 && (

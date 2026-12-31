@@ -51,7 +51,7 @@ export const PushCategoriesModal: React.FC<PushCategoriesModalProps> = ({
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 id={groupLabelId} className="text-sm font-medium text-foreground dark:text-foreground">
+          <h3 id={groupLabelId} className="text-sm font-medium text-foreground">
             {t('pushCategoriesModal.select-categories')}
           </h3>
           <div className="flex items-center space-x-3">
@@ -90,7 +90,7 @@ export const PushCategoriesModal: React.FC<PushCategoriesModalProps> = ({
                 checked={!deselectedIds.has(category.id)}
                 onCheckedChange={(checked) => toggle(category.id, checked === true)}
               />
-              <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground dark:text-foreground">
+              <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
                 <CategoryGlyph
                   icon={category.icon}
                   name={category.name}
@@ -105,7 +105,7 @@ export const PushCategoriesModal: React.FC<PushCategoriesModalProps> = ({
         <div className="flex justify-end space-x-3 pt-4">
           <Button
             onClick={onClose}
-            className="px-4 py-2 text-foreground dark:text-foreground bg-muted dark:bg-muted/40 rounded-lg hover:bg-accent dark:hover:bg-accent"
+            className="px-4 py-2 text-foreground bg-muted dark:bg-muted/40 rounded-lg hover:bg-accent dark:hover:bg-accent"
           >
             {t('pushCategoriesModal.cancel')}
           </Button>

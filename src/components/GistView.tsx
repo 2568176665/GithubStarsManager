@@ -487,7 +487,7 @@ export const GistView: React.FC = () => {
                     if (event.key === 'Enter' && !event.nativeEvent.isComposing && !isComposing) basicSearch();
                   }}
                   aria-label={t('gistView.search-gists-filenames-or-summaries')}
-                  className="ui-field w-full py-2 pl-9 pr-9 text-sm text-foreground dark:text-foreground"
+                  className="ui-field w-full py-2 pl-9 pr-9 text-sm text-foreground"
                   placeholder={t('gistView.search-gists-filenames-summaries')}
                 />
                 {query && (
@@ -609,7 +609,7 @@ export const GistView: React.FC = () => {
         </div>
 
         {gistSearchFilters.query && (
-          <div className="flex items-center justify-end text-sm text-muted-foreground dark:text-muted-foreground">
+          <div className="flex items-center justify-end text-sm text-muted-foreground">
             <span>{t('gistView.search-applied')}</span>
           </div>
         )}

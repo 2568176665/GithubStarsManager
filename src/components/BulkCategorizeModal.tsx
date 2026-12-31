@@ -67,12 +67,12 @@ export const BulkCategorizeModal: React.FC<BulkCategorizeModalProps> = ({
       title={t('bulkCategorizeModal.bulk-categorize')}
     >
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t('bulkCategorizeModal.will-set-category-for-v1-repositories', { v1: repositories.length })}
         </p>
 
         <div className="space-y-2">
-          <h3 id={categorySelectionLabelId} className="mb-2 block text-sm font-medium text-foreground dark:text-foreground">
+          <h3 id={categorySelectionLabelId} className="mb-2 block text-sm font-medium text-foreground">
             {t('bulkCategorizeModal.select-category')}
           </h3>
 
@@ -94,7 +94,7 @@ export const BulkCategorizeModal: React.FC<BulkCategorizeModalProps> = ({
                 }`}
               >
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm font-medium text-foreground dark:text-foreground">
+                  <span className="text-sm font-medium text-foreground">
                     {category.name}
                   </span>
                 </div>
@@ -115,7 +115,7 @@ export const BulkCategorizeModal: React.FC<BulkCategorizeModalProps> = ({
         )}
 
         <div className="bg-muted dark:bg-warning/10 border border-border dark:border-warning/20 rounded-lg p-3">
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground ">
+          <p className="text-sm text-muted-foreground ">
             {t('bulkCategorizeModal.note-this-operation-will-overwrite-the-existing')}
           </p>
         </div>
@@ -124,7 +124,7 @@ export const BulkCategorizeModal: React.FC<BulkCategorizeModalProps> = ({
           <Button
             onClick={onClose}
             disabled={isProcessing}
-            className="px-4 py-2 text-foreground dark:text-foreground bg-muted dark:bg-muted/40 rounded-lg hover:bg-accent dark:hover:bg-accent disabled:opacity-50"
+            className="px-4 py-2 text-foreground bg-muted dark:bg-muted/40 rounded-lg hover:bg-accent dark:hover:bg-accent disabled:opacity-50"
           >
             {t('bulkCategorizeModal.cancel')}
           </Button>

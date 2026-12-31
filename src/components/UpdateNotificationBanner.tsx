@@ -39,8 +39,8 @@ export const UpdateNotificationBanner: React.FC = () => {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20"><Package className="h-4 w-4 text-primary" /></div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center space-x-2">
-                <h4 className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">{t('updateNotificationBanner.new-version-available')} v{updateNotification.version}</h4>
-                <div className="flex items-center space-x-1 text-xs text-muted-foreground dark:text-muted-foreground"><Calendar className="h-3 w-3 shrink-0" /><span>{formatDate(updateNotification.releaseDate)}</span></div>
+                <h4 className="text-sm font-medium text-muted-foreground">{t('updateNotificationBanner.new-version-available')} v{updateNotification.version}</h4>
+                <div className="flex items-center space-x-1 text-xs text-muted-foreground"><Calendar className="h-3 w-3 shrink-0" /><span>{formatDate(updateNotification.releaseDate)}</span></div>
               </div>
             </div>
           </div>

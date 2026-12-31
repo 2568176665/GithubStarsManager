@@ -692,14 +692,14 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
   if (!repository) return null;
 
   // Unified card styles with enhanced light mode optimization
-  const sectionClass = "p-5 bg-card dark:bg-card rounded-xl border border-border dark:border-border shadow-sm";
-  const labelClass = "flex items-center space-x-2 text-[13px] font-medium text-foreground dark:text-foreground mb-3";
-  const inputClass = "h-auto w-full px-4 py-3 bg-accent/50 dark:bg-muted/40 border border-border dark:border-border rounded-xl text-foreground dark:text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-ring dark:focus:border-ring transition-[color,background-color,border-color] duration-200 hover:bg-accent/50 dark:hover:bg-accent hover:border-border dark:hover:border-border-strong text-[13px] leading-[1.625]";
+  const sectionClass = "p-5 bg-card rounded-xl border border-border shadow-sm";
+  const labelClass = "flex items-center space-x-2 text-[13px] font-medium text-foreground mb-3";
+  const inputClass = "h-auto w-full px-4 py-3 bg-accent/50 dark:bg-muted/40 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-ring dark:focus:border-ring transition-[color,background-color,border-color] duration-200 hover:bg-accent/50 dark:hover:bg-accent hover:border-border dark:hover:border-border-strong text-[13px] leading-[1.625]";
   const textareaClass = `${inputClass} resize-y min-h-[120px] max-h-[400px] overflow-y-auto scrollbar-auto`;
   const buttonSecondaryClass = "h-auto flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-[background-color,border-color,color] duration-200";
-  const tagClass = "inline-flex items-center px-2.5 py-1 bg-muted text-muted-foreground dark:bg-muted/40 dark:text-muted-foreground rounded-md text-sm border border-border dark:border-border";
-  const infoBoxClass = "mt-3 p-3.5 border border-border dark:border-border rounded-xl text-[12px] leading-[1.5]";
-  const infoTextClass = "text-muted-foreground dark:text-muted-foreground flex items-start";
+  const tagClass = "inline-flex items-center px-2.5 py-1 bg-muted text-muted-foreground dark:bg-muted/40 dark:text-muted-foreground rounded-md text-sm border border-border";
+  const infoBoxClass = "mt-3 p-3.5 border border-border rounded-xl text-[12px] leading-[1.5]";
+  const infoTextClass = "text-muted-foreground flex items-start";
 
   return (
     <Modal
@@ -720,7 +720,7 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
           <Button
             variant="outline"
             onClick={handleCloseWithConfirm}
-            className="flex items-center space-x-2 px-4 py-2.5 text-muted-foreground dark:text-foreground bg-card dark:bg-muted/40 rounded-xl hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent dark:hover:text-foreground border border-border dark:border-border transition-[background-color,color] duration-150 shadow-sm"
+            className="flex items-center space-x-2 px-4 py-2.5 text-muted-foreground dark:text-foreground bg-card dark:bg-muted/40 rounded-xl hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent dark:hover:text-foreground border border-border transition-[background-color,color] duration-150 shadow-sm"
           >
             <X className="w-4 h-4" />
             <span className="font-medium">{t('repositoryEditModal.cancel')}</span>
@@ -747,15 +747,15 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
             className="w-10 h-10 rounded-full border-2 border-card dark:border-card shadow-sm"
           />
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-foreground dark:text-foreground truncate">
+            <h4 className="font-semibold text-foreground truncate">
               {repository.name}
             </h4>
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {repository.owner.login}
             </p>
           </div>
           {repository.description && (
-            <div className="hidden sm:block text-xs text-muted-foreground dark:text-muted-foreground max-w-xs truncate">
+            <div className="hidden sm:block text-xs text-muted-foreground max-w-xs truncate">
               {repository.description}
             </div>
           )}
@@ -764,21 +764,21 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
         {/* Description Section */}
         <div className={sectionClass}>
           <div className={labelClass}>
-            <Edit3 className="w-4 h-4 text-primary dark:text-primary" />
+            <Edit3 className="w-4 h-4 text-primary" />
             <span>{t('repositoryEditModal.description')}</span>
             {customStatus.description && (
               <span className="ml-2 px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground dark:bg-muted/40 dark:text-muted-foreground rounded-full">
                 {t('repositoryEditModal.custom')}
               </span>
             )}
-            <span className="ml-auto text-xs text-muted-foreground dark:text-muted-foreground">
+            <span className="ml-auto text-xs text-muted-foreground">
               {formData.description.length > 0 ? t('app:repositoryEditModal.char-count', { count: formData.description.length }) : t('repositoryEditModal.empty')}
             </span>
           </div>
 
           {/* Source Indicator */}
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs text-muted-foreground dark:text-muted-foreground">{t('repositoryEditModal.source')}</span>
+            <span className="text-xs text-muted-foreground">{t('repositoryEditModal.source')}</span>
             {editIntent.description === 'follow' ? (
               <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground dark:bg-muted/40 dark:text-muted-foreground rounded-full">
                 <ListFilter className="w-3 h-3 mr-1" />
@@ -960,8 +960,8 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
 
           {/* Feature Tip - Enhanced */}
           <div className={`${infoBoxClass} bg-muted/30 dark:bg-muted/20`}>
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground flex items-start">
-              <Info className="w-3.5 h-3.5 mr-2 mt-0.5 flex-shrink-0 text-muted-foreground dark:text-muted-foreground" />
+            <p className="text-xs text-muted-foreground flex items-start">
+              <Info className="w-3.5 h-3.5 mr-2 mt-0.5 flex-shrink-0 text-muted-foreground" />
               <span>
                 {t('repositoryEditModal.description-priority-custom-ai-summary-original')}
               </span>
@@ -1109,12 +1109,12 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
                 {formData.categoryLocked && formData.category ? (
                   <Lock className="w-4 h-4 text-muted-foreground dark:text-warning" />
                 ) : (
-                  <Unlock className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                  <Unlock className="w-4 h-4 text-muted-foreground" />
                 )}
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-foreground dark:text-foreground">
+                  <span className="text-sm font-medium text-foreground">
                     {t('repositoryEditModal.category-lock')}
                   </span>
                   <Checkbox
@@ -1127,7 +1127,7 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
                     aria-label={t('repositoryEditModal.category-lock')}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {!formData.category
                     ? t('repositoryEditModal.select-a-category-first-to-enable-locking')
                     : formData.categoryLocked
@@ -1143,14 +1143,14 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
         {/* Tags Section */}
         <div className={sectionClass}>
           <div className={labelClass}>
-            <Tag className="w-4 h-4 text-muted-foreground dark:text-muted-foreground " />
+            <Tag className="w-4 h-4 text-muted-foreground " />
             <span>{t('repositoryEditModal.tags')}</span>
             {customStatus.tags && (
               <span className="ml-2 px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground dark:bg-muted/40 dark:text-muted-foreground rounded-full">
                 {t('repositoryEditModal.custom')}
               </span>
             )}
-            <span className="ml-auto text-xs text-muted-foreground dark:text-muted-foreground">
+            <span className="ml-auto text-xs text-muted-foreground">
               {formData.tags.length > 0 ? `${formData.tags.length} ${t('repositoryEditModal.tags-2')}` : t('repositoryEditModal.no-tags')}
             </span>
           </div>
@@ -1178,7 +1178,7 @@ export const RepositoryEditModal: React.FC<RepositoryEditModalProps> = ({
             </div>
           ) : (
             <div className="mb-4">
-              <span className="text-sm text-muted-foreground dark:text-muted-foreground">{t('repositoryEditModal.no-tags-2')}</span>
+              <span className="text-sm text-muted-foreground">{t('repositoryEditModal.no-tags-2')}</span>
             </div>
           )}
 

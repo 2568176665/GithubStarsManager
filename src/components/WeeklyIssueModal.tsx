@@ -42,17 +42,17 @@ export const WeeklyIssueModal: React.FC<WeeklyIssueModalProps> = ({ isOpen, onCl
         <div className="flex items-center justify-between gap-3 w-full">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {collectedLabel && (
-              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary dark:text-primary">
+              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary">
                 {t('weeklyIssueModal.in-weekly')}
               </span>
             )}
             {issueNumber != null && (
-              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground dark:text-muted-foreground">
+              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground">
                 {t('weeklyIssueModal.issue-issuenumber', { issueNumber: issueNumber })}
               </span>
             )}
             {submittedDate && (
-              <span className="flex items-center gap-1 text-xs text-muted-foreground dark:text-muted-foreground">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Calendar className="w-3 h-3" />
                 {submittedDate}
               </span>
@@ -73,10 +73,10 @@ export const WeeklyIssueModal: React.FC<WeeklyIssueModalProps> = ({ isOpen, onCl
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3">
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">{t('weeklyIssueModal.loading-original-post')}</p>
+          <p className="text-sm text-muted-foreground">{t('weeklyIssueModal.loading-original-post')}</p>
         </div>
       ) : error ? (
-        <div className="py-10 text-center text-sm text-muted-foreground dark:text-muted-foreground">{error}</div>
+        <div className="py-10 text-center text-sm text-muted-foreground">{error}</div>
       ) : (
         <MarkdownRenderer
           content={issueData?.body ?? ''}

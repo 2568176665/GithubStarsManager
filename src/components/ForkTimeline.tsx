@@ -325,7 +325,7 @@ export const ForkTimeline: React.FC = () => {
                 setForkSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="ui-field app-page-search w-full pl-10 pr-10 text-foreground dark:text-foreground"
+              className="ui-field app-page-search w-full pl-10 pr-10 text-foreground"
             />
             {searchQuery && (
               <Button
@@ -348,11 +348,11 @@ export const ForkTimeline: React.FC = () => {
         {/* Results Info and Pagination Controls */}
         <div className="app-context-row-copy flex w-full min-w-0 flex-col gap-2 mb-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-            <span className="text-sm text-muted-foreground dark:text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {t('forkTimeline.showing-displaystart-displayend-of-v3-forks', { displayStart: displayStart, displayEnd: displayEnd, v3: filteredForks.length })}
             </span>
             {hasActiveFilter && (
-              <span className="text-sm text-primary dark:text-primary">
+              <span className="text-sm text-primary">
                 ({t('forkTimeline.filtered')})
               </span>
             )}
@@ -361,7 +361,7 @@ export const ForkTimeline: React.FC = () => {
           <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-3 sm:w-auto sm:gap-4 lg:w-auto lg:justify-self-end">
             {/* Items per page selector */}
             <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-              <span id="fork-page-size-label" className="whitespace-nowrap text-sm text-muted-foreground dark:text-muted-foreground">{t('forkTimeline.per-page')}</span>
+              <span id="fork-page-size-label" className="whitespace-nowrap text-sm text-muted-foreground">{t('forkTimeline.per-page')}</span>
               <Select value={String(itemsPerPage)} onValueChange={(value) => { setItemsPerPage(Number(value)); setCurrentPage(1); }}>
                 <SelectTrigger aria-labelledby="fork-page-size-label" className="ui-field h-9 w-20 max-w-20 min-w-20 shrink-0 px-3 py-1 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem><SelectItem value="100">100</SelectItem><SelectItem value="200">200</SelectItem></SelectContent>
@@ -514,7 +514,7 @@ export const ForkTimeline: React.FC = () => {
         title={t('forkTimeline.sync-upstream')}
       >
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('forkTimeline.select-the-branch-to-merge-upstream-changes-into', { v1: syncModal.full_name })}
           </p>
 
@@ -523,7 +523,7 @@ export const ForkTimeline: React.FC = () => {
               {t('forkTimeline.target-branch')}
             </span>
             {isFetchingBranches ? (
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground dark:text-muted-foreground py-2">
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground py-2">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span>{t('forkTimeline.loading-branches')}</span>
               </div>

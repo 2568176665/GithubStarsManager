@@ -59,7 +59,7 @@ export const Toast: React.FC<ToastProps> = ({ message, type, onClose, duration =
         className={cn('pointer-events-auto flex w-[min(420px,calc(100vw_-_2rem))] items-center gap-3 rounded-lg border px-4 py-3 shadow-dialog outline-none data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in', className)}
       >
         <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-        <ToastPrimitive.Description className="flex-1 whitespace-pre-line text-sm text-foreground dark:text-foreground">
+        <ToastPrimitive.Description className="flex-1 whitespace-pre-line text-sm text-foreground">
           {message}
         </ToastPrimitive.Description>
         {action && (
@@ -82,7 +82,7 @@ export const Toast: React.FC<ToastProps> = ({ message, type, onClose, duration =
             aria-label={closeLabel}
             className="rounded p-1 opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-focus-ring) dark:hover:bg-accent"
           >
-            <X className="h-4 w-4 text-muted-foreground dark:text-muted-foreground" aria-hidden="true" />
+            <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </button>
         </ToastPrimitive.Close>
       </ToastPrimitive.Root>

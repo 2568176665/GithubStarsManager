@@ -26,7 +26,7 @@ export const AppearancePanel: React.FC<AppearancePanelProps> = ({ t }) => {
       <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
-            <Globe className="h-5 w-5 text-muted-foreground dark:text-muted-foreground" />
+            <Globe className="h-5 w-5 text-muted-foreground" />
             <CardTitle id="language-settings-title">{t('generalPanel.language-settings')}</CardTitle>
           </div>
         </CardHeader>
@@ -45,10 +45,10 @@ export const AppearancePanel: React.FC<AppearancePanelProps> = ({ t }) => {
               >
                 <RadioGroupItem value={definition.code} id={`language-${definition.code}`} aria-labelledby={`language-${definition.code}-label`} />
                 <span className="min-w-0">
-                  <span id={`language-${definition.code}-label`} className="block truncate text-sm font-medium text-foreground dark:text-foreground">
+                  <span id={`language-${definition.code}-label`} className="block truncate text-sm font-medium text-foreground">
                     {definition.nativeName}
                   </span>
-                  <span className="mt-1 block truncate text-xs font-normal text-muted-foreground dark:text-muted-foreground">
+                  <span className="mt-1 block truncate text-xs font-normal text-muted-foreground">
                     {definition.englishName}
                   </span>
                 </span>

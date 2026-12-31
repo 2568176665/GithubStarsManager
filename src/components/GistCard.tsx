@@ -71,7 +71,7 @@ export const GistCard: React.FC<GistCardProps> = ({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h3 className="app-list-row-title truncate">{title}</h3>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <User className="h-4 w-4" />
               {gist.owner?.login || t('gistCard.unknown')}
@@ -160,7 +160,7 @@ export const GistCard: React.FC<GistCardProps> = ({
         </div>
       </div>
 
-      <p className="app-list-row-description mt-4 line-clamp-2 text-muted-foreground dark:text-muted-foreground">
+      <p className="app-list-row-description mt-4 line-clamp-2 text-muted-foreground">
         {gist.ai_summary || gist.description || fileNames || t('gistCard.no-description')}
       </p>
 

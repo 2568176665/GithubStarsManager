@@ -1334,7 +1334,7 @@ export const ReleaseTimeline: React.FC = () => {
         <div className="flex flex-col gap-2 mb-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2 sm:gap-4">
             {visibleResultCount > 0 && (
-              <span className="text-sm text-muted-foreground dark:text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {viewMode === 'timeline'
                   ? releaseShowMode === 'unread'
                     ? t('releaseTimeline.showing-v1-v2-of-v3-unread-total-v4', { v1: startIndex + 1, v2: Math.min(startIndex + itemsPerPage, filteredReleases.length), v3: filteredReleases.length, v4: preUnreadFilteredReleases.length })
@@ -1346,17 +1346,17 @@ export const ReleaseTimeline: React.FC = () => {
               </span>
             )}
             {releaseShowMode === 'all' && unreadCount > 0 && (
-              <span className="text-sm text-primary dark:text-primary">
+              <span className="text-sm text-primary">
                 ({unreadCount} {t('releaseTimeline.unread')})
               </span>
             )}
             {(searchQuery || releaseSourceRepoFilter || selectedFilters.length > 0) && (
-              <span className="text-sm text-primary dark:text-primary">
+              <span className="text-sm text-primary">
                 ({t('releaseTimeline.filtered')})
               </span>
             )}
             {releaseLatestMode === 'latest' && (
-              <span className="text-sm text-primary dark:text-primary">
+              <span className="text-sm text-primary">
                 ({t('releaseTimeline.latest-only')})
               </span>
             )}
@@ -1365,7 +1365,7 @@ export const ReleaseTimeline: React.FC = () => {
           <div className="flex w-full flex-wrap items-center justify-start gap-3 lg:w-auto lg:justify-end">
             {/* Items per page selector */}
             <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-              <span className="whitespace-nowrap text-sm text-muted-foreground dark:text-muted-foreground">{t('releaseTimeline.per-page')}</span>
+              <span className="whitespace-nowrap text-sm text-muted-foreground">{t('releaseTimeline.per-page')}</span>
               <Select value={String(itemsPerPage)} onValueChange={(value) => { setItemsPerPage(Number(value)); setCurrentPage(1); }}>
                 <SelectTrigger aria-label={t('releaseTimeline.items-per-page')} className="ui-field h-9 w-20 shrink-0 px-3 py-1 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem><SelectItem value="100">100</SelectItem><SelectItem value="200">200</SelectItem></SelectContent>
@@ -1521,22 +1521,22 @@ export const ReleaseTimeline: React.FC = () => {
                       <LayoutGrid className="w-3.5 h-3.5 text-primary" />
                     </span>
                     <span className="text-left">
-                      <span className="block font-semibold text-sm text-foreground dark:text-foreground">
+                      <span className="block font-semibold text-sm text-foreground">
                         {repository.name}
                       </span>
-                      <span className="block text-xs text-muted-foreground dark:text-muted-foreground">
+                      <span className="block text-xs text-muted-foreground">
                         {repository.full_name}
                       </span>
                     </span>
                   </span>
                   <span className="flex items-center space-x-2 min-w-0 ml-2">
                     <span className="text-right min-w-0">
-                      <span className="block text-xs text-muted-foreground dark:text-muted-foreground hidden sm:block">
+                      <span className="block text-xs text-muted-foreground hidden sm:block">
                         {releases.length} {t('releaseTimeline.releases')}
                       </span>
                       {latestRelease && (
                         <>
-                          <span className="block text-xs text-muted-foreground dark:text-muted-foreground truncate">
+                          <span className="block text-xs text-muted-foreground truncate">
                             {t('releaseTimeline.latest')} {latestRelease.tag_name}
                           </span>
                           {latestEffectiveTime && (

@@ -46,7 +46,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
               {markItems.map((mark) => {
                 const pct = range > 0 ? ((mark - min) / range) * 100 : 0;
                 return (
-                  <span key={mark} className="absolute -translate-x-1/2 text-xs tabular-nums text-muted-foreground dark:text-muted-foreground" style={{ left: `${pct}%` }}>
+                  <span key={mark} className="absolute -translate-x-1/2 text-xs tabular-nums text-muted-foreground" style={{ left: `${pct}%` }}>
                     {formatValue ? formatValue(mark) : mark}
                   </span>
                 );
@@ -54,7 +54,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
             </div>
           )}
         </div>
-        <span className="min-w-[2.5rem] text-center text-sm font-medium tabular-nums text-foreground dark:text-foreground">
+        <span className="min-w-[2.5rem] text-center text-sm font-medium tabular-nums text-foreground">
           {displayValue}
         </span>
       </div>

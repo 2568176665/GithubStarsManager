@@ -564,7 +564,7 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
           }
         </p>
         {!similarView?.active && (
-          <p className="mt-1.5 max-w-md text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
             {searchFilters?.query ? (
               t('repositoryList.try-different-keywords-use-ai-search-for-semanti')
             ) : selectedCategory === 'all'
@@ -665,11 +665,11 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
             <div className="flex items-center space-x-2 sm:space-x-3">
               <div className="w-20 sm:w-32 bg-accent dark:bg-accent rounded-full h-2">
                 <div
-                  className="bg-primary dark:bg-primary h-2 rounded-full transition-[width] duration-300"
+                  className="bg-primary h-2 rounded-full transition-[width] duration-300"
                   style={{ width: `${(analysisProgress.current / analysisProgress.total) * 100}%` }}
                 ></div>
               </div>
-              <span className="text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground">
+              <span className="text-xs sm:text-sm text-muted-foreground">
                 {Math.round((analysisProgress.current / analysisProgress.total) * 100)}%
               </span>
               <Button
@@ -695,7 +695,7 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
           {/* Description Toggle - Radio Style - 移动端优化 */}
           {!isLoading && (
             <div className="app-repository-display-row flex flex-row flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-3">
-              <span id="repository-display-content-label" className="whitespace-nowrap shrink-0 text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground">
+              <span id="repository-display-content-label" className="whitespace-nowrap shrink-0 text-xs sm:text-sm text-muted-foreground">
                 {t('repositoryList.display')}
               </span>
               <RadioGroup aria-labelledby="repository-display-content-label" value={effectiveShowAISummary ? 'ai' : 'original'} onValueChange={(value) => {
@@ -721,12 +721,12 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
 
         {/* Statistics and view mode: the layout switch remains at the toolbar's far right. */}
         <div className={`ml-auto flex w-full flex-row flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-3 ${disableCardAnimations ? 'repository-list-syncing' : ''}`}>
-          <div className="app-context-row-copy text-xs text-muted-foreground dark:text-muted-foreground mt-0.5 sm:text-right tabular-nums">
+          <div className="app-context-row-copy text-xs text-muted-foreground mt-0.5 sm:text-right tabular-nums">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <div>
                 {t('repositoryList.showing-startindex-endindex-of-v3-repositories', { startIndex: startIndex, endIndex: endIndex, v3: filteredRepositories.length })}
                 {repositories.length !== filteredRepositories.length && (
-                  <span className="ml-2 text-primary dark:text-primary">
+                  <span className="ml-2 text-primary">
                     {t('repositoryList.filtered-from-v1', { v1: repositories.length })}
                   </span>
                 )}

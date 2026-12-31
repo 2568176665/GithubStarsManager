@@ -178,7 +178,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 bg-card dark:bg-card border-t border-border dark:border-border shadow-lg z-50 ${
+      className={`fixed bottom-0 left-0 right-0 bg-card border-t border-border shadow-lg z-50 ${
         isClosing ? 'animate-slide-down' : 'animate-slide-up'
       } ${isShaking ? 'animate-shake' : ''}`}
       onClick={handleToolbarClick}
@@ -188,7 +188,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
           {/* Selection Info */}
           <div className="flex items-center justify-between sm:justify-start space-x-2 sm:space-x-4">
             <div className="flex items-center space-x-2">
-              <span className="text-base sm:text-lg font-semibold text-foreground dark:text-foreground">
+              <span className="text-base sm:text-lg font-semibold text-foreground">
                 {t('bulkActionToolbar.selected-selectedcount', { selectedCount: selectedCount })}
               </span>
             </div>
@@ -199,7 +199,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                 variant="ghost"
                 onClick={onSelectAll}
                 disabled={isProcessing}
-                className="flex items-center space-x-1 px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center space-x-1 px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-muted-foreground hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('bulkActionToolbar.select-all-on-page')}
               >
                 <CheckSquare className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -209,7 +209,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
                 variant="ghost"
                 onClick={handleDeselectAll}
                 disabled={isProcessing}
-                className="flex items-center space-x-1 px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center space-x-1 px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-muted-foreground hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title={t('bulkActionToolbar.deselect-all')}
               >
                 <Square className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -398,7 +398,7 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
               variant="ghost"
               onClick={handleClose}
               disabled={isProcessing}
-              className="flex-shrink-0 p-2 text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50"
+              className="flex-shrink-0 p-2 text-muted-foreground hover:bg-muted dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50"
               title={t('bulkActionToolbar.close-toolbar')}
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5" />

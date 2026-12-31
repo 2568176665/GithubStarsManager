@@ -226,11 +226,11 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
               {isUnread && <span className="app-unread-marker" />}
             </span>
             <div className="linear-platform-icon flex items-center justify-center w-8 h-8 flex-shrink-0">
-              <GitBranch className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+              <GitBranch className="w-4 h-4 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1 ml-3">
               <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                  <h4 className="font-semibold text-foreground dark:text-foreground text-sm truncate">
+                  <h4 className="font-semibold text-foreground text-sm truncate">
                     {release.repository.name}
                   </h4>
                   {/* 超长 tag（如含完整 SHA 的 tag）截断为省略号，避免把右侧时间列挤出或覆盖。
@@ -259,7 +259,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
                     </span>
                   )}
                   {release.name && release.name !== release.tag_name && (
-                    <span className="text-xs text-muted-foreground dark:text-muted-foreground truncate max-w-[200px]">
+                    <span className="text-xs text-muted-foreground truncate max-w-[200px]">
                       {release.name}
                     </span>
                   )}
@@ -274,7 +274,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
               无徽标时仍维持 140px 栏宽对齐），否则 140px 内放不下徽标会把时间和
               徽标文字都挤到换行；按钮区仍固定 344px 靠右，位置不受影响。 */}
           <div className="flex items-center gap-6 flex-shrink-0 self-center md:justify-end">
-            <div className="hidden md:flex md:min-w-[140px] shrink-0 flex-col justify-center gap-1.5 text-xs text-muted-foreground dark:text-muted-foreground">
+            <div className="hidden md:flex md:min-w-[140px] shrink-0 flex-col justify-center gap-1.5 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <Calendar className="w-3.5 h-3.5" />
                 <span>
@@ -390,16 +390,16 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
         style={{ gridTemplateRows: (isAssetsExpanded || isReleaseNotesExpanded || isSummaryExpanded) ? '1fr' : '0fr' }}
       >
         <div className="overflow-hidden min-h-0">
-          <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 sm:pt-4 border-t border-border dark:border-border">
+          <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 sm:pt-4 border-t border-border">
           {isAssetsExpanded && visibleDownloadLinks.length > 0 && (
             <div className="py-2">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center space-x-2 min-w-0">
-                  <FileArchive className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground flex-shrink-0" />
+                  <FileArchive className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                   <span className="text-xs font-medium text-foreground dark:text-muted-foreground">
                     {t('releaseCard.download-files')}
                   </span>
-                  <span className="text-xs text-muted-foreground dark:text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     ({visibleDownloadLinks.length})
                   </span>
                 </div>
@@ -449,11 +449,11 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
                           ) : isDownloaded ? (
                             <CheckCircle2 className="w-3.5 h-3.5 text-success flex-shrink-0" />
                           ) : link.isSourceCode ? (
-                            <Code2 className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground flex-shrink-0" />
+                            <Code2 className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                           ) : (
                             <AssetLeadingIcon name={link.name} contentType={link.contentType} />
                           )}
-                          <span className={`text-sm truncate ${link.isSourceCode ? 'text-muted-foreground dark:text-muted-foreground font-medium' : 'text-foreground dark:text-muted-foreground'}`}>
+                          <span className={`text-sm truncate ${link.isSourceCode ? 'text-muted-foreground font-medium' : 'text-foreground dark:text-muted-foreground'}`}>
                             {link.name}
                           </span>
                           {assetBadges?.get(link.url) && (
@@ -463,7 +463,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
                             />
                           )}
                         </div>
-                        <div className="flex items-center space-x-2 text-xs text-muted-foreground dark:text-muted-foreground flex-shrink-0">
+                        <div className="flex items-center space-x-2 text-xs text-muted-foreground flex-shrink-0">
                           {isAssetUpdated && (
                             <span className="text-xs px-1 py-px rounded bg-primary/10 text-primary font-medium whitespace-nowrap">
                               {t('releaseCard.asset-updated')}
@@ -497,11 +497,11 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
                     >
                       <div className="flex items-center space-x-1.5 min-w-0 flex-1">
                         {link.isSourceCode ? (
-                          <Code2 className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground flex-shrink-0" />
+                          <Code2 className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                         ) : (
                           <AssetLeadingIcon name={link.name} contentType={link.contentType} />
                         )}
-                        <span className={`text-sm truncate ${link.isSourceCode ? 'text-muted-foreground dark:text-muted-foreground font-medium' : 'text-foreground dark:text-muted-foreground'}`}>
+                        <span className={`text-sm truncate ${link.isSourceCode ? 'text-muted-foreground font-medium' : 'text-foreground dark:text-muted-foreground'}`}>
                           {link.name}
                         </span>
                         {assetBadges?.get(link.url) && (
@@ -511,7 +511,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
                           />
                         )}
                       </div>
-                      <div className="flex items-center space-x-2 text-xs text-muted-foreground dark:text-muted-foreground flex-shrink-0">
+                      <div className="flex items-center space-x-2 text-xs text-muted-foreground flex-shrink-0">
                         {isAssetUpdated && (
                           <span className="text-xs px-1 py-px rounded bg-primary/10 text-primary font-medium whitespace-nowrap">
                             {t('releaseCard.asset-updated')}
@@ -548,7 +548,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
           {isReleaseNotesExpanded && release.body && (
             <div className="py-2">
               <div className="flex items-center space-x-2 mb-3">
-                <BookOpen className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground" />
+                <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="text-xs font-medium text-foreground dark:text-muted-foreground">
                   {t('releaseCard.release-notes')}
                 </span>
@@ -596,7 +596,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
           {isSummaryExpanded && release.body?.trim() && (
             <div className="py-2">
               <div className="flex items-center space-x-2 mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground" />
+                <Sparkles className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="text-xs font-medium text-foreground dark:text-muted-foreground">
                   {t('releaseCard.ai-summary')}
                 </span>
@@ -604,7 +604,7 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
 
               <div className="relative">
                 {summary.status === 'loading' && (
-                  <div className="flex items-center justify-center space-x-2 py-6 text-xs text-muted-foreground dark:text-muted-foreground">
+                  <div className="flex items-center justify-center space-x-2 py-6 text-xs text-muted-foreground">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>{t('releaseCard.analyzing-update')}</span>
                   </div>

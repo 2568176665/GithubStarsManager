@@ -143,22 +143,22 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div role="alert" className={containerClass}>
-          <div className="max-w-lg w-full bg-card dark:bg-card rounded-lg border border-border p-6">
+          <div className="max-w-lg w-full bg-card rounded-lg border border-border p-6">
             <div className="text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive" aria-hidden="true">
                 <AlertTriangle className="h-6 w-6" />
               </div>
-              <h1 className="text-xl font-bold text-foreground dark:text-foreground mb-2">
+              <h1 className="text-xl font-bold text-foreground mb-2">
                 {strings.title}
               </h1>
-              <p className="text-muted-foreground dark:text-muted-foreground mb-4">
+              <p className="text-muted-foreground mb-4">
                 {strings.description}
               </p>
 
               {error && (
                 <div className="mb-4 p-3 bg-muted dark:bg-muted/40 rounded text-left">
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
+                    <span className="text-sm font-semibold text-muted-foreground">
                       {strings.errorDetails}
                     </span>
                     <Button
@@ -169,7 +169,7 @@ export class ErrorBoundary extends Component<Props, State> {
                       {copied ? strings.copied : strings.copyError}
                     </Button>
                   </div>
-                  <p className="text-sm text-muted-foreground dark:text-muted-foreground font-mono break-words">
+                  <p className="text-sm text-muted-foreground font-mono break-words">
                     {error?.message || error?.toString() || String(error)}
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   onClick={this.handleToggleDetails}
                   aria-expanded={showDetails}
                   variant="ghost"
-                  className="text-sm text-primary dark:text-primary hover:text-muted-foreground dark:hover:text-muted-foreground underline"
+                  className="text-sm text-primary hover:text-muted-foreground dark:hover:text-muted-foreground underline"
                 >
                   {showDetails ? strings.hideDetails : strings.showDetails}
                 </Button>
@@ -189,7 +189,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     <p className="text-xs font-semibold text-foreground dark:text-muted-foreground mb-2">
                       {strings.stackTrace}:
                     </p>
-                    <pre className="text-xs text-muted-foreground dark:text-muted-foreground font-mono whitespace-pre-wrap">
+                    <pre className="text-xs text-muted-foreground font-mono whitespace-pre-wrap">
                       {error?.stack || strings.noStackTrace}
                     </pre>
                     {errorInfo?.componentStack && (
@@ -197,7 +197,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         <p className="text-xs font-semibold text-foreground dark:text-muted-foreground mt-3 mb-2">
                           {strings.componentStack}:
                         </p>
-                        <pre className="text-xs text-muted-foreground dark:text-muted-foreground font-mono whitespace-pre-wrap">
+                        <pre className="text-xs text-muted-foreground font-mono whitespace-pre-wrap">
                           {errorInfo.componentStack}
                         </pre>
                       </>
@@ -229,7 +229,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
 
               {variant === 'app' && (
-                <div className="mt-4 text-xs text-muted-foreground dark:text-muted-foreground">
+                <div className="mt-4 text-xs text-muted-foreground">
                   <p>{strings.browserHint}</p>
                   <p>Chrome 80+ / Firefox 75+ / Safari 13+ / Edge 80+</p>
                 </div>

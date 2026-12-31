@@ -111,8 +111,8 @@ export const MenuManagementPanel: React.FC<MenuManagementPanelProps> = ({ t }) =
   return (
     <div className="space-y-6">
       <div className="flex items-center space-x-3">
-        <Layout className="w-6 h-6 text-muted-foreground dark:text-muted-foreground" />
-        <h3 className="text-lg font-semibold text-foreground dark:text-foreground">
+        <Layout className="w-6 h-6 text-muted-foreground" />
+        <h3 className="text-lg font-semibold text-foreground">
           {t('menuManagementPanel.menu-management')}
         </h3>
       </div>
@@ -126,7 +126,7 @@ export const MenuManagementPanel: React.FC<MenuManagementPanelProps> = ({ t }) =
       </div>
 
       {/* Menu list */}
-      <div className="p-6 bg-card dark:bg-card rounded-xl border border-border dark:border-border">
+      <div className="p-6 bg-card rounded-xl border border-border">
         <div className="space-y-2">
           {sortedConfig.map((item, index) => {
 
@@ -148,18 +148,18 @@ export const MenuManagementPanel: React.FC<MenuManagementPanelProps> = ({ t }) =
                     ? 'opacity-50 border-primary/30 bg-primary/5'
                     : isDragOver
                       ? 'border-primary/50 bg-primary/5 scale-[1.01]'
-                      : 'border-border dark:border-border hover:bg-background dark:hover:bg-card/[0.03]'
+                      : 'border-border hover:bg-background dark:hover:bg-card/[0.03]'
                 }`}
               >
                 {/* Drag handle */}
-                <GripVertical className="w-4 h-4 text-muted-foreground dark:text-muted-foreground flex-shrink-0" />
+                <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0" />
 
                 {/* Menu icon + label + lock */}
-                <Icon className="w-5 h-5 text-muted-foreground dark:text-muted-foreground flex-shrink-0" />
-                <span className="flex-1 flex items-center gap-1.5 text-sm font-medium text-foreground dark:text-foreground">
+                <Icon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                <span className="flex-1 flex items-center gap-1.5 text-sm font-medium text-foreground">
                   <span>{t(`header.menu-${item.id}`)}</span>
                   {!meta.canHide && (
-                    <span className="text-muted-foreground dark:text-muted-foreground flex-shrink-0" title={t('menuManagementPanel.always-visible')}>
+                    <span className="text-muted-foreground flex-shrink-0" title={t('menuManagementPanel.always-visible')}>
                       <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                       </svg>
@@ -179,7 +179,7 @@ export const MenuManagementPanel: React.FC<MenuManagementPanelProps> = ({ t }) =
                     title={t('menuManagementPanel.move-up')}
                     aria-label={t('menuManagementPanel.move-v1-up', { v1: meta.labelZh })}
                   >
-                    <ChevronUp className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground" />
+                    <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
                   </Button>
                   <Button
                     type="button"
@@ -191,7 +191,7 @@ export const MenuManagementPanel: React.FC<MenuManagementPanelProps> = ({ t }) =
                     title={t('menuManagementPanel.move-down')}
                     aria-label={t('menuManagementPanel.move-v1-down', { v1: meta.labelZh })}
                   >
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   </Button>
                 </div>
 

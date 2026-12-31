@@ -109,7 +109,7 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
           </div>
 
           <div className="flex items-center gap-4 flex-shrink-0 self-stretch">
-            <div className="hidden md:flex min-w-[140px] flex-col justify-center gap-2 text-xs text-muted-foreground dark:text-muted-foreground">
+            <div className="hidden md:flex min-w-[140px] flex-col justify-center gap-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>
@@ -220,11 +220,11 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
         style={{ gridTemplateRows: isWorkflowsExpanded ? '1fr' : '0fr' }}
       >
         <div className="overflow-hidden min-h-0">
-          <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 sm:pt-4 border-t border-border dark:border-border">
+          <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-3 sm:pt-4 border-t border-border">
             {isLoadingWorkflows ? (
               <div className="flex items-center justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin text-muted-foreground dark:text-muted-foreground" />
-                <span className="ml-2 text-sm text-muted-foreground dark:text-muted-foreground">
+                <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                <span className="ml-2 text-sm text-muted-foreground">
                   {t('forkCard.loading-workflows')}
                 </span>
               </div>
@@ -262,22 +262,22 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                 )}
               </div>
             ) : workflows.length === 0 ? (
-              <div className="py-4 text-center text-sm text-muted-foreground dark:text-muted-foreground">
+              <div className="py-4 text-center text-sm text-muted-foreground">
                 {t('forkCard.no-workflows')}
               </div>
             ) : (
               <div className="py-2">
                 <div className="flex items-center space-x-2 mb-3">
-                  <Folder className="w-3.5 h-3.5 text-muted-foreground dark:text-muted-foreground" />
+                  <Folder className="w-3.5 h-3.5 text-muted-foreground" />
                   <span className="text-xs font-medium text-foreground dark:text-muted-foreground">
                     {t('forkCard.workflows')}
                   </span>
-                  <span className="text-xs text-muted-foreground dark:text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     ({workflows.length})
                   </span>
                 </div>
 
-                <div className="bg-accent/50 rounded border border-border dark:border-border max-h-72 overflow-y-auto">
+                <div className="bg-accent/50 rounded border border-border max-h-72 overflow-y-auto">
                   {workflows.map((workflow) => {
                     const normalizedState = normalizeWorkflowState(workflow.state);
                     const disabledTitle = normalizedState.canRun

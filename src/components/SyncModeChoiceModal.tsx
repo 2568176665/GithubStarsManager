@@ -62,7 +62,7 @@ export const SyncModeChoiceModal: React.FC = () => {
             <Star className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <span>
               <span className="block font-medium">{t('syncModeChoiceModal.starred-repos-only')}</span>
-              <span className="mt-1 block text-xs font-normal text-muted-foreground dark:text-muted-foreground">
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">
                 {t('syncModeChoiceModal.sync-all-your-starred-repositories-default-same')}
               </span>
             </span>
@@ -74,7 +74,7 @@ export const SyncModeChoiceModal: React.FC = () => {
             <ListChecks className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <span>
               <span className="block font-medium">{t('syncModeChoiceModal.starred-repos-lists')}</span>
-              <span className="mt-1 block text-xs font-normal text-muted-foreground dark:text-muted-foreground">
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">
                 {t('syncModeChoiceModal.also-fetch-your-lists-and-categorize-by-tags-unl')}
               </span>
             </span>

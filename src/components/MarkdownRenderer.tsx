@@ -676,9 +676,9 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
 
   if (hasError) {
     return (
-      <span className="my-2 px-3 py-2 bg-muted dark:bg-muted/40 rounded border border-border dark:border-border flex items-center gap-2 text-xs">
-        <ImageOff className="w-4 h-4 text-muted-foreground dark:text-muted-foreground flex-shrink-0" aria-hidden="true" />
-        <span className="text-muted-foreground dark:text-muted-foreground">
+      <span className="my-2 px-3 py-2 bg-muted dark:bg-muted/40 rounded border border-border flex items-center gap-2 text-xs">
+        <ImageOff className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
+        <span className="text-muted-foreground">
           {t('markdownRenderer.image-failed')}
         </span>
         {alt && <span className="text-muted-foreground dark:text-muted-foreground/70 truncate max-w-[120px]">{alt}</span>}
@@ -748,7 +748,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
           </span>
 
           {!isLoading && !hasError && (
-            <span data-translate="false" className="text-center mt-2 text-xs text-muted-foreground dark:text-muted-foreground opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 flex items-center gap-3">
+            <span data-translate="false" className="text-center mt-2 text-xs text-muted-foreground opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 flex items-center gap-3">
               <span>
                 {isInsideLink
                   ? (t('markdownRenderer.click-to-zoom-ctrl-click-to-open-link'))
@@ -767,7 +767,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
           {!isLoading && !hasError && isInsideLink && parentLinkHref && (
             <span
               data-translate="false"
-              className="text-center mt-1 text-xs text-primary dark:text-primary opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center gap-1 cursor-pointer"
+              className="text-center mt-1 text-xs text-primary opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center gap-1 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 e.preventDefault();

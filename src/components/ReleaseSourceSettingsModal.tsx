@@ -74,7 +74,7 @@ const PaginatedRepoList: React.FC<PaginatedRepoListProps> = ({ repos, emptyText,
       {isExpanded && (
         <div id={repositoryListId} className="mt-2 space-y-2">
           {repos.length === 0 ? (
-            <p className="rounded-lg bg-card dark:bg-card/[0.03] px-3 py-2 text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="rounded-lg bg-card dark:bg-card/[0.03] px-3 py-2 text-xs text-muted-foreground">
               {emptyText}
             </p>
           ) : visibleRepos.map(repo => (
@@ -83,15 +83,15 @@ const PaginatedRepoList: React.FC<PaginatedRepoListProps> = ({ repos, emptyText,
               className={`flex items-center justify-between gap-3 rounded-lg bg-card dark:bg-muted/40 px-3 py-2 ${repo.release_hidden ? 'opacity-60' : ''}`}
             >
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-foreground dark:text-foreground">{repo.full_name}</div>
-                <div className="truncate text-xs text-muted-foreground dark:text-muted-foreground">{repo.html_url}</div>
+                <div className="truncate text-sm font-medium text-foreground">{repo.full_name}</div>
+                <div className="truncate text-xs text-muted-foreground">{repo.html_url}</div>
               </div>
               {renderActions && <div className="flex flex-shrink-0 items-center gap-1">{renderActions(repo)}</div>}
             </div>
           ))}
 
           {repos.length > PAGE_SIZE && (
-            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground dark:text-muted-foreground">
+            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
               <span>{t('releaseSourceSettingsModal.page-currentpage-totalpages', { currentPage: currentPage, totalPages: totalPages })}</span>
               <div className="flex items-center gap-1">
                 <Button
@@ -209,10 +209,10 @@ const RepoListEditor: React.FC<RepoListEditorProps> = ({
   };
 
   return (
-    <div className="rounded-lg border border-border dark:border-border bg-muted/50 dark:bg-muted/20 p-4">
+    <div className="rounded-lg border border-border bg-muted/50 dark:bg-muted/20 p-4">
       <div className="mb-3">
-        <h4 className="text-sm font-semibold text-foreground dark:text-foreground">{title}</h4>
-        <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{description}</p>
+        <h4 className="text-sm font-semibold text-foreground">{title}</h4>
+        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
       </div>
 
       <div className="space-y-1.5">
@@ -232,7 +232,7 @@ const RepoListEditor: React.FC<RepoListEditorProps> = ({
               }
             }}
             placeholder={placeholder}
-            className="min-h-[60px] min-w-0 flex-1 resize-y rounded-lg border border-border dark:border-border bg-card dark:bg-muted/40 px-3 py-2 font-mono text-sm text-foreground dark:text-foreground focus:border-transparent focus:ring-2 focus:ring-(--ui-focus-ring)"
+            className="min-h-[60px] min-w-0 flex-1 resize-y rounded-lg border border-border bg-card dark:bg-muted/40 px-3 py-2 font-mono text-sm text-foreground focus:border-transparent focus:ring-2 focus:ring-(--ui-focus-ring)"
           />
           <Button
             type="button"
@@ -243,7 +243,7 @@ const RepoListEditor: React.FC<RepoListEditorProps> = ({
             {t('releaseSourceSettingsModal.add')}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('releaseSourceSettingsModal.batch-input-hint')}
         </p>
       </div>
@@ -287,14 +287,14 @@ const WatchCustomReleaseSyncPanel: React.FC<WatchCustomReleaseSyncPanelProps> = 
   };
 
   return (
-    <div className="rounded-lg border border-border dark:border-border bg-muted/50 dark:bg-muted/20 p-4">
+    <div className="rounded-lg border border-border bg-muted/50 dark:bg-muted/20 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h4 className="text-sm font-semibold text-foreground dark:text-foreground">{t('releaseSourceSettingsModal.watch-repository-sync')}</h4>
-          <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">
+          <h4 className="text-sm font-semibold text-foreground">{t('releaseSourceSettingsModal.watch-repository-sync')}</h4>
+          <p className="mt-1 text-xs text-muted-foreground">
             {t('releaseSourceSettingsModal.sync-pulls-repositories-watched-by-the-current-g')}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {t('releaseSourceSettingsModal.watch-sync-api-limit-note')}
           </p>
         </div>
@@ -376,7 +376,7 @@ export const ReleaseSourceSettingsModal: React.FC<ReleaseSourceSettingsModalProp
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={t('releaseSourceSettingsModal.release-source-settings')} maxWidth="max-w-2xl">
       <div className="space-y-5">
-        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground dark:text-muted-foreground">
+        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">
           {t('releaseSourceSettingsModal.choose-the-sources-checked-when-refreshing-relea')}
         </div>
 
@@ -402,8 +402,8 @@ export const ReleaseSourceSettingsModal: React.FC<ReleaseSourceSettingsModalProp
                     <Bell className="h-4 w-4" />
                   </span>
                   <span>
-                    <span className="block text-sm font-semibold text-foreground dark:text-foreground">{source.title}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">{source.description}</span>
+                    <span className="block text-sm font-semibold text-foreground">{source.title}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{source.description}</span>
                   </span>
                 </span>
                 <span className="app-release-source-control flex flex-shrink-0 items-center gap-3">

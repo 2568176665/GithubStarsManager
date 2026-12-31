@@ -237,7 +237,7 @@ const BilingualMarkdownRenderer = forwardRef<BilingualMarkdownRendererHandle, Bi
         const wrapper = document.createElement('div');
         wrapper.setAttribute(ATTR_TRANSLATION, 'true');
         wrapper.className =
-          'mt-1 pl-3 border-l-2 border-ring/70 dark:border-ring/80 text-muted-foreground dark:text-muted-foreground text-sm leading-relaxed';
+          'mt-1 pl-3 border-l-2 border-ring/70 dark:border-ring/80 text-muted-foreground text-sm leading-relaxed';
 
         if (segments[i].hasInlineCode) {
           // 修改正则以支持带属性的 code 标签（如 <code class="...">）
@@ -348,7 +348,7 @@ const BilingualMarkdownRenderer = forwardRef<BilingualMarkdownRendererHandle, Bi
       <style>{BILINGUAL_MODE_CSS}</style>
 
       {!isControlled && (
-        <div className="flex items-center justify-end gap-1 mb-3 pb-2 border-b border-border dark:border-border">
+        <div className="flex items-center justify-end gap-1 mb-3 pb-2 border-b border-border">
           {[
             {
               mode: 'original' as DisplayMode,
@@ -404,7 +404,7 @@ const BilingualMarkdownRenderer = forwardRef<BilingualMarkdownRendererHandle, Bi
       </div>
 
       {status === 'translating' && (
-        <div className="flex items-center justify-center py-4 gap-2 text-sm text-muted-foreground dark:text-muted-foreground">
+        <div className="flex items-center justify-center py-4 gap-2 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>
             {t('bilingualMarkdownRenderer.translating')}

@@ -76,8 +76,8 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <Server className="w-6 h-6 text-muted-foreground dark:text-muted-foreground " />
-          <h3 className="text-lg font-semibold text-foreground dark:text-foreground">
+          <Server className="w-6 h-6 text-muted-foreground " />
+          <h3 className="text-lg font-semibold text-foreground">
             {t('backendPanel.backend-server')}
           </h3>
         </div>
@@ -91,27 +91,27 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
       </div>
 
       {health && (
-        <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+        <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border">
           <div className="flex items-center space-x-2 mb-2">
-            <CheckCircle className="w-5 h-5 text-muted-foreground dark:text-muted-foreground" />
-            <span className="font-medium text-foreground dark:text-foreground">
+            <CheckCircle className="w-5 h-5 text-muted-foreground" />
+            <span className="font-medium text-foreground">
               {t('backendPanel.connection-ok')}
             </span>
           </div>
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('backendPanel.version')}: {health.version}
           </p>
         </div>
       )}
 
-      <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+      <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border">
         <div className="flex items-center space-x-2 mb-1">
-          <Route className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
-          <h4 className="text-sm font-medium text-foreground dark:text-foreground">
+          <Route className="w-4 h-4 text-muted-foreground" />
+          <h4 className="text-sm font-medium text-foreground">
             {t('backendPanel.network-request-routing')}
           </h4>
         </div>
-        <p className="text-xs text-muted-foreground dark:text-muted-foreground mb-3">
+        <p className="text-xs text-muted-foreground mb-3">
           {t('backendPanel.choose-where-backend-proxied-github-release-requ')}
         </p>
         <RadioGroup
@@ -127,8 +127,8 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
             >
               <RadioGroupItem value={option.value} id={`route-mode-${option.value}`} className="mt-0.5" />
               <div className="min-w-0">
-                <div className="text-sm font-medium text-foreground dark:text-foreground">{option.label}</div>
-                <div className="text-xs text-muted-foreground dark:text-muted-foreground">{option.hint}</div>
+                <div className="text-sm font-medium text-foreground">{option.label}</div>
+                <div className="text-xs text-muted-foreground">{option.hint}</div>
               </div>
             </label>
           ))}
@@ -138,12 +138,12 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
             {t('backendPanel.the-backend-is-unreachable-right-now-so-auto-pre')}
           </p>
         )}
-        <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-3">
+        <p className="text-xs text-muted-foreground mt-3">
           {t('backendPanel.tip-pick-browser-direct-when-the-server-e-g-a-ma')}
         </p>
       </div>
 
-      <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+      <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border">
         <label htmlFor="backend-url" className="block text-sm font-medium text-foreground dark:text-muted-foreground mb-2">
           {t('backendPanel.backend-url')}
         </label>
@@ -152,7 +152,7 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
           type="url"
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
-          className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none mb-3"
+          className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none mb-3"
           placeholder="https://example.com"
         />
         <label htmlFor="backend-api-secret" className="block text-sm font-medium text-foreground dark:text-muted-foreground mb-2">
@@ -164,7 +164,7 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
             type="password"
             value={secretInput}
             onChange={(e) => setSecretInput(e.target.value)}
-            className="flex-1 px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+            className="flex-1 px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
             placeholder={t('backendPanel.enter-backend-api-secret-optional')}
           />
           <Button
@@ -180,21 +180,21 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
             <span>{t('backendPanel.test-connection')}</span>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-2">
+        <p className="text-xs text-muted-foreground mt-2">
           {t('backendPanel.the-backend-url-is-shared-with-the-login-screen')}
         </p>
       </div>
 
       {backendAvailable && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-6 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+          <div className="p-6 bg-background dark:bg-muted/40 rounded-lg border border-border">
             <div className="flex items-center space-x-3 mb-4">
-              <Upload className="w-8 h-8 text-muted-foreground dark:text-muted-foreground" />
+              <Upload className="w-8 h-8 text-muted-foreground" />
               <div>
-                <h4 className="font-medium text-foreground dark:text-foreground">
+                <h4 className="font-medium text-foreground">
                   {t('backendPanel.sync-to-backend')}
                 </h4>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t('backendPanel.upload-local-data-to-backend')}
                 </p>
               </div>
@@ -213,14 +213,14 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
             </Button>
           </div>
 
-          <div className="p-6 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+          <div className="p-6 bg-background dark:bg-muted/40 rounded-lg border border-border">
             <div className="flex items-center space-x-3 mb-4">
-              <Download className="w-8 h-8 text-muted-foreground dark:text-muted-foreground" />
+              <Download className="w-8 h-8 text-muted-foreground" />
               <div>
-                <h4 className="font-medium text-foreground dark:text-foreground">
+                <h4 className="font-medium text-foreground">
                   {t('backendPanel.sync-from-backend')}
                 </h4>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {t('backendPanel.download-data-from-backend-to-local')}
                 </p>
               </div>
@@ -242,10 +242,10 @@ export const BackendPanel: React.FC<BackendPanelProps> = ({ t }) => {
       )}
 
       <div className="p-4 bg-background dark:bg-muted/40 rounded-lg">
-        <h4 className="font-medium text-foreground dark:text-foreground mb-2">
+        <h4 className="font-medium text-foreground mb-2">
           {t('backendPanel.sync-includes')}
         </h4>
-        <ul className="text-sm text-muted-foreground dark:text-muted-foreground space-y-1">
+        <ul className="text-sm text-muted-foreground space-y-1">
           <li>• {t('backendPanel.github-stars-repository-list')}</li>
           <li>• {t('backendPanel.release-information')}</li>
           <li>• {t('backendPanel.ai-service-configurations')}</li>

@@ -33,22 +33,22 @@ export const GeneralPanel: React.FC<GeneralPanelProps> = ({ t }) => {
   return (
     <div className="space-y-6">
       <div className="flex items-center space-x-3">
-        <Package className="h-6 w-6 text-muted-foreground dark:text-muted-foreground" />
-        <h3 className="text-lg font-semibold text-foreground dark:text-foreground">{t('generalPanel.general-settings')}</h3>
+        <Package className="h-6 w-6 text-muted-foreground" />
+        <h3 className="text-lg font-semibold text-foreground">{t('generalPanel.general-settings')}</h3>
       </div>
 
       <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
-            <Package className="h-5 w-5 text-muted-foreground dark:text-muted-foreground" />
+            <Package className="h-5 w-5 text-muted-foreground" />
             <CardTitle>{t('generalPanel.check-for-updates')}</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-foreground dark:text-foreground">{t('generalPanel.auto-update-check')}</p>
-              <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{t('generalPanel.auto-update-check-hint')}</p>
+              <p className="text-sm font-medium text-foreground">{t('generalPanel.auto-update-check')}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t('generalPanel.auto-update-check-hint')}</p>
             </div>
             <Switch
               aria-label={t('generalPanel.auto-update-check')}
@@ -58,8 +58,8 @@ export const GeneralPanel: React.FC<GeneralPanelProps> = ({ t }) => {
           </div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="mb-1 text-sm text-muted-foreground dark:text-muted-foreground">{t('generalPanel.current-version-v-version', { version: version })}</p>
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground">{t('generalPanel.check-if-a-new-version-is-available')}</p>
+              <p className="mb-1 text-sm text-muted-foreground">{t('generalPanel.current-version-v-version', { version: version })}</p>
+              <p className="text-xs text-muted-foreground">{t('generalPanel.check-if-a-new-version-is-available')}</p>
             </div>
             <UpdateChecker />
           </div>
@@ -69,12 +69,12 @@ export const GeneralPanel: React.FC<GeneralPanelProps> = ({ t }) => {
       <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
-            <Key className="h-5 w-5 text-muted-foreground dark:text-muted-foreground" />
+            <Key className="h-5 w-5 text-muted-foreground" />
             <CardTitle>{t('generalPanel.github-token')}</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {user?.login
               ? t('generalPanel.account-token-hint', { login: user.login })
               : t('generalPanel.token-hint')}
@@ -113,12 +113,12 @@ export const GeneralPanel: React.FC<GeneralPanelProps> = ({ t }) => {
       <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
-            <Mail className="h-5 w-5 text-muted-foreground dark:text-muted-foreground" />
+            <Mail className="h-5 w-5 text-muted-foreground" />
             <CardTitle>{t('generalPanel.contact-information')}</CardTitle>
           </div>
         </CardHeader>
         <CardContent>
-          <p className="mb-4 text-sm text-muted-foreground dark:text-muted-foreground">{t('generalPanel.if-you-encounter-any-issues-or-have-suggestions')}</p>
+          <p className="mb-4 text-sm text-muted-foreground">{t('generalPanel.if-you-encounter-any-issues-or-have-suggestions')}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button type="button" onClick={() => { const newWindow = window.open('https://x.com/GoodMan_Lee', '_blank', 'noopener,noreferrer'); if (newWindow) newWindow.opener = null; }} className="gap-2">
               <Twitter className="h-5 w-5" />

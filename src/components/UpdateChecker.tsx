@@ -122,7 +122,7 @@ export const UpdateChecker: React.FC<UpdateCheckerProps> = ({ onUpdateAvailable 
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20"><Package className="h-6 w-6 text-primary" /></div>
               <div><DialogTitle>{t('updateChecker.new-version-available')}</DialogTitle><DialogDescription>v{updateInfo?.number}</DialogDescription></div>
             </div>
-            {updateInfo && <div className="flex items-center gap-2 text-sm text-muted-foreground dark:text-muted-foreground"><Calendar className="h-4 w-4" /><span>{t('updateChecker.release-date')} {formatDate(updateInfo.releaseDate)}</span></div>}
+            {updateInfo && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Calendar className="h-4 w-4" /><span>{t('updateChecker.release-date')} {formatDate(updateInfo.releaseDate)}</span></div>}
           </DialogHeader>
           {updateInfo && (
             <div
@@ -132,8 +132,8 @@ export const UpdateChecker: React.FC<UpdateCheckerProps> = ({ onUpdateAvailable 
               role="region"
               aria-label={t('updateChecker.what-s-new')}
             >
-              <h4 className="mb-2 font-medium text-foreground dark:text-foreground">{t('updateChecker.what-s-new')}</h4>
-              <ul className="space-y-1">{updateInfo.changelog.map((item, index) => <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground dark:text-muted-foreground"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>{item}</span></li>)}</ul>
+              <h4 className="mb-2 font-medium text-foreground">{t('updateChecker.what-s-new')}</h4>
+              <ul className="space-y-1">{updateInfo.changelog.map((item, index) => <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>{item}</span></li>)}</ul>
             </div>
           )}
           <DialogFooter className="shrink-0 border-t border-border px-6 py-4">

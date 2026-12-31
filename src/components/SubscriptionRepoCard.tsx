@@ -59,7 +59,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
   const [telegramModalOpen, setTelegramModalOpen] = useState(false);
 
   const rankBadgeClass = useMemo(() => {
-    return 'bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground';
+    return 'bg-muted dark:bg-muted/40 text-muted-foreground';
   }, []);
 
   // 平台图标统一由 platformMeta 模块提供
@@ -168,7 +168,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                   className="w-6 h-6 rounded-full flex-shrink-0"
                 />
               )}
-              <span className="font-semibold text-foreground dark:text-foreground truncate">
+              <span className="font-semibold text-foreground truncate">
                 {cardTitle}
               </span>
             </div>
@@ -309,7 +309,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                       onClick={(event) => event.stopPropagation()}
                       className="relative mb-3 block w-full cursor-text text-left"
                     >
-                      <span className="block text-sm text-muted-foreground dark:text-muted-foreground line-clamp-2 rounded px-1 -mx-1 hover:bg-accent/50 dark:hover:bg-card/[0.02] transition-colors duration-200">
+                      <span className="block text-sm text-muted-foreground line-clamp-2 rounded px-1 -mx-1 hover:bg-accent/50 dark:hover:bg-card/[0.02] transition-colors duration-200">
                         {displayDescription}
                       </span>
                     </button>
@@ -340,8 +340,8 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                       onClick={(event) => event.stopPropagation()}
                       className="relative mb-3 flex w-full cursor-text items-start gap-1.5 text-left"
                     >
-                      <Bot className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground dark:text-muted-foreground" aria-hidden="true" />
-                      <span className="block text-sm text-muted-foreground dark:text-muted-foreground line-clamp-2 rounded px-1 -mx-1 hover:bg-accent/50 dark:hover:bg-card/[0.02] transition-colors duration-200">
+                      <Bot className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="block text-sm text-muted-foreground line-clamp-2 rounded px-1 -mx-1 hover:bg-accent/50 dark:hover:bg-card/[0.02] transition-colors duration-200">
                         {repo.ai_summary}
                       </span>
                     </button>
@@ -361,24 +361,24 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
           {((repo.ai_tags && repo.ai_tags.length > 0) || (repo.topics && repo.topics.length > 0) || repo.weeklyIssue || repo.xTweet || repo.telegram) && (
             <div className="flex flex-wrap gap-1.5 mb-3">
               {repo.telegram && (
-                <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary dark:text-primary">
+                <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary">
                   @{repo.telegram.channel}
                 </span>
               )}
               {repo.xTweet && (
-                <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary dark:text-primary">
+                <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary">
                   @{repo.xTweet.handle}
                 </span>
               )}
               {repo.weeklyIssue && (
                 <>
                   {isWeeklyCollected && (
-                    <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary dark:text-primary">
+                    <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary">
                       {t('subscriptionRepoCard.in-weekly')}
                     </span>
                   )}
                   {weeklyIssueNumber != null && (
-                    <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground dark:text-muted-foreground">
+                    <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground">
                       {t('subscriptionRepoCard.issue-weeklyissuenumber', { weeklyIssueNumber: weeklyIssueNumber })}
                     </span>
                   )}
@@ -387,7 +387,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
               {(repo.ai_tags || repo.topics || []).slice(0, 5).map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground dark:text-muted-foreground dark:bg-primary/20"
+                  className="px-2 py-0.5 rounded-md text-xs font-medium bg-muted text-muted-foreground dark:bg-primary/20"
                 >
                   {tag}
                 </span>
@@ -398,12 +398,12 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
           {/* Platform icons */}
           {repo.ai_platforms && repo.ai_platforms.length > 0 && (
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs text-muted-foreground dark:text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {t('subscriptionRepoCard.platforms')}
               </span>
               <div className="flex items-center gap-1">
                 {repo.ai_platforms.slice(0, 5).map((platform) => (
-                  <span key={platform} className="text-muted-foreground dark:text-muted-foreground" title={platform}>
+                  <span key={platform} className="text-muted-foreground" title={platform}>
                     {getPlatformIcon(platform)}
                   </span>
                 ))}
@@ -412,7 +412,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
           )}
 
           {/* Stats */}
-          <div className="flex items-center gap-4 text-sm text-muted-foreground dark:text-muted-foreground">
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
             {repo.language && (
               <div className="flex items-center gap-1">
                 <div
@@ -451,9 +451,9 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
       maxWidth="max-w-sm"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-3 text-muted-foreground dark:text-muted-foreground ">
+        <div className="flex items-center gap-3 text-muted-foreground ">
           <AlertTriangle className="w-8 h-8 flex-shrink-0" />
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('subscriptionRepoCard.are-you-sure-you-want-to-unstar-v1-this-will-rem', { v1: repo.full_name })}
           </p>
         </div>
@@ -463,7 +463,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
               setUnstarConfirmOpen(false);
             }}
             variant="ghost"
-            className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground dark:text-muted-foreground hover:bg-muted dark:hover:bg-accent transition-colors"
+            className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted dark:hover:bg-accent transition-colors"
           >
             {t('subscriptionRepoCard.cancel')}
           </Button>

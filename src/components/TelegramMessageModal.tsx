@@ -36,11 +36,11 @@ export const TelegramMessageModal: React.FC<TelegramMessageModalProps> = ({ isOp
       footer={
         <div className="flex items-center justify-between gap-3 w-full">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary dark:text-primary">
+            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-primary/10 text-primary">
               @{message.channel}
             </span>
             {messageDate && (
-              <span className="flex items-center gap-1 text-xs text-muted-foreground dark:text-muted-foreground">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Calendar className="w-3 h-3" />
                 {messageDate}
               </span>
@@ -65,7 +65,7 @@ export const TelegramMessageModal: React.FC<TelegramMessageModalProps> = ({ isOp
           baseUrl={message.html_url}
         />
       ) : (
-        <div className="py-10 text-center text-sm text-muted-foreground dark:text-muted-foreground">
+        <div className="py-10 text-center text-sm text-muted-foreground">
           {t('telegramMessageModal.this-message-is-media-only-and-has-no-text-conte')}
         </div>
       )}

@@ -209,7 +209,7 @@ export const GistEditorModal: React.FC<GistEditorModalProps> = ({ gist, isOpen, 
         )}
 
         <div className="space-y-2">
-          <label htmlFor="gist-description" className="text-sm font-medium text-foreground dark:text-foreground">
+          <label htmlFor="gist-description" className="text-sm font-medium text-foreground">
             {t('gistEditorModal.description')}
           </label>
           <Input
@@ -222,7 +222,7 @@ export const GistEditorModal: React.FC<GistEditorModalProps> = ({ gist, isOpen, 
         </div>
 
         {!gist && (
-          <div className="flex items-center gap-3 text-sm text-muted-foreground dark:text-muted-foreground">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <Checkbox id="gist-public" aria-label={t('gistEditorModal.public-gist')} checked={isPublic} onCheckedChange={(checked) => setIsPublic(checked === true)} />
             <label htmlFor="gist-public" className="cursor-pointer text-left">
               {t('gistEditorModal.public-gist')}
@@ -232,7 +232,7 @@ export const GistEditorModal: React.FC<GistEditorModalProps> = ({ gist, isOpen, 
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <div className="text-sm font-medium text-foreground dark:text-foreground">{t('gistEditorModal.files')}</div>
+            <div className="text-sm font-medium text-foreground">{t('gistEditorModal.files')}</div>
             {hasDuplicateFilenames && (
               <div className="text-xs text-destructive">
                 {t('gistEditorModal.filenames-must-be-unique')}

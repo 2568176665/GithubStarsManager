@@ -1087,10 +1087,10 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
           className={`app-repository-card-avatar ${viewMode === 'list' ? 'w-10 h-10' : 'w-8 h-8'} rounded-full flex-shrink-0`}
         />
         <div className="app-repository-card-identity min-w-0 flex-1">
-          <h3 className={`app-repository-card-title ${viewMode === 'list' ? 'text-base' : ''} font-semibold text-foreground dark:text-foreground truncate`}>
+          <h3 className={`app-repository-card-title ${viewMode === 'list' ? 'text-base' : ''} font-semibold text-foreground truncate`}>
             {highlightSearchTerm(repository.name, searchQuery)}
           </h3>
-          <p className="app-repository-card-owner text-sm text-muted-foreground dark:text-muted-foreground truncate">
+          <p className="app-repository-card-owner text-sm text-muted-foreground truncate">
             {repository.owner.login}
           </p>
         </div>
@@ -1099,7 +1099,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
         {viewMode === 'list' && (
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5">
             {displayContent.isCustomized && (
-              <span className="inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-muted dark:bg-muted/40 text-muted-foreground">
                 <Edit3 className="w-3 h-3" />
                 {t('repositoryCard.customized')}
               </span>
@@ -1115,7 +1115,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
                 {t('repositoryCard.analyzed')}
               </span>
             ) : (
-              <span className="inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground">
+              <span className="inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium bg-muted dark:bg-muted/40 text-muted-foreground">
                 <Bot className="w-3 h-3" />
                 {t('repositoryCard.not-analyzed')}
               </span>
@@ -1275,7 +1275,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
             <p
               tabIndex={0}
               className={`app-repository-card-description ${viewMode === 'list'
-                ? 'text-sm leading-6 text-muted-foreground dark:text-muted-foreground line-clamp-2 transition-colors duration-200 [text-wrap:pretty] hover:text-foreground dark:hover:text-foreground'
+                ? 'text-sm leading-6 text-muted-foreground line-clamp-2 transition-colors duration-200 [text-wrap:pretty] hover:text-foreground dark:hover:text-foreground'
                 : 'text-foreground dark:text-muted-foreground line-clamp-2 mb-2 transition-colors duration-200 [text-wrap:pretty] hover:text-foreground dark:hover:text-foreground rounded-md px-1 -mx-1 hover:bg-muted dark:hover:bg-card/[0.02]'}`}
             >
               {highlightSearchTerm(displayContent.content, searchQuery)}
@@ -1292,7 +1292,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
         <div className="flex items-center space-x-2 flex-wrap gap-y-1">
           {/* 已自定义标签 - 与筛选器逻辑一致 */}
           {displayContent.isCustomized && (
-            <div className="flex items-center space-x-1 text-xs text-muted-foreground dark:text-muted-foreground" title={t('repositoryCard.this-repository-has-been-customized-description')}>
+            <div className="flex items-center space-x-1 text-xs text-muted-foreground" title={t('repositoryCard.this-repository-has-been-customized-description')}>
               <Edit3 className="w-3 h-3" />
               <span>{t('repositoryCard.customized')}</span>
             </div>
@@ -1350,7 +1350,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
       {/* Platform Icons */}
       {viewMode === 'grid' && displayPlatforms.length > 0 && (
         <div className="app-repository-card-platforms flex items-center space-x-2">
-          <span className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {t('repositoryCard.platforms')}
           </span>
           <div className="flex space-x-1">
@@ -1375,7 +1375,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
       {/* Stats */}
       <div className={viewMode === 'list' ? 'app-repository-list-stats' : 'app-repository-card-stats space-y-3'}>
         {/* Language and Stars */}
-        <div className={`app-repository-card-meta flex items-center ${viewMode === 'list' ? 'space-x-3 flex-wrap gap-y-1' : 'space-x-4'} text-xs text-muted-foreground dark:text-muted-foreground`}>
+        <div className={`app-repository-card-meta flex items-center ${viewMode === 'list' ? 'space-x-3 flex-wrap gap-y-1' : 'space-x-4'} text-xs text-muted-foreground`}>
           {isRepositoryCardFieldVisible(cardFields, 'language') && repository.language && (
             <div className="flex items-center space-x-1 min-w-0">
               <div
@@ -1412,7 +1412,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
 
         {/* Update time is a compact footer in list mode and stays centered between divider and card edge. */}
         <div className={viewMode === 'list' ? 'app-repository-list-time flex-none' : 'mt-4'}>
-        <div className={`app-repository-card-footer flex items-center justify-between text-muted-foreground dark:text-muted-foreground border-t ui-divider ${viewMode === 'list' ? 'w-full text-xs' : 'pt-2 text-sm'}`}>
+        <div className={`app-repository-card-footer flex items-center justify-between text-muted-foreground border-t ui-divider ${viewMode === 'list' ? 'w-full text-xs' : 'pt-2 text-sm'}`}>
           <div className="group/footer relative flex min-w-0 items-center gap-1.5">
             {isRepositoryCardFieldVisible(cardFields, 'lastUpdated') && (
             <>
@@ -1431,7 +1431,7 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
                   handleFindSimilar();
                 }}
                 disabled={isFindingSimilar}
-                className={`absolute -inset-y-1 left-0 flex h-auto items-center space-x-1 text-primary dark:text-primary font-medium transition-opacity duration-150 hover:underline disabled:cursor-not-allowed disabled:hover:no-underline ${isFindingSimilar ? 'opacity-100 pointer-events-auto' : 'opacity-0 group-hover:opacity-100 group-focus-within/footer:opacity-100 focus-visible:opacity-100 pointer-events-none group-hover:pointer-events-auto group-focus-within/footer:pointer-events-auto focus-visible:pointer-events-auto'}`}
+                className={`absolute -inset-y-1 left-0 flex h-auto items-center space-x-1 text-primary font-medium transition-opacity duration-150 hover:underline disabled:cursor-not-allowed disabled:hover:no-underline ${isFindingSimilar ? 'opacity-100 pointer-events-auto' : 'opacity-0 group-hover:opacity-100 group-focus-within/footer:opacity-100 focus-visible:opacity-100 pointer-events-none group-hover:pointer-events-auto group-focus-within/footer:pointer-events-auto focus-visible:pointer-events-auto'}`}
                 title={t('repositoryCard.find-similar-repositories-2')}
               >
                 {isFindingSimilar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}

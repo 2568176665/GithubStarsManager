@@ -522,8 +522,8 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
 
   const tocTextClass = (level: number): string => {
     if (level <= 2) return 'font-medium text-foreground dark:text-muted-foreground';
-    if (level <= 4) return 'text-muted-foreground dark:text-muted-foreground';
-    return 'text-muted-foreground dark:text-muted-foreground text-xs';
+    if (level <= 4) return 'text-muted-foreground';
+    return 'text-muted-foreground text-xs';
   };
 
   const isTranslating = translateStatus === 'translating';
@@ -544,7 +544,7 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
           onCloseAutoFocus();
         }}
       >
-        <div className="relative flex min-h-0 min-w-0 max-w-full w-full flex-1 flex-col overflow-hidden bg-card dark:bg-card">
+        <div className="relative flex min-h-0 min-w-0 max-w-full w-full flex-1 flex-col overflow-hidden bg-card">
           {readmeContent && !loading && (
             <div className="absolute top-0 left-0 right-0 h-0.5 bg-accent dark:bg-muted z-20 rounded-t-xl overflow-hidden">
               <div
@@ -564,10 +564,10 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
                 className="w-8 h-8 rounded-full"
               />
               <div>
-                <DialogTitle className="text-lg font-semibold text-foreground dark:text-foreground">
+                <DialogTitle className="text-lg font-semibold text-foreground">
                   {repository.full_name}
                 </DialogTitle>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground truncate max-w-[260px]" title={currentReadmeVariant.path || 'README'}>
+                <p className="text-sm text-muted-foreground truncate max-w-[260px]" title={currentReadmeVariant.path || 'README'}>
                   {currentReadmeVariant.isDefault ? 'README' : currentReadmeVariant.path}
                 </p>
               </div>
@@ -722,10 +722,10 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
             {showToc && tocItems.length > 0 && (
               <>
                 <div
-                  className="app-readme-toc border-r border-border dark:border-border overflow-y-auto p-4 flex-shrink-0 readme-scrollbar"
+                  className="app-readme-toc border-r border-border overflow-y-auto p-4 flex-shrink-0 readme-scrollbar"
                   style={{ width: tocWidth }}
                 >
-                  <h4 className="text-sm font-semibold text-foreground dark:text-foreground mb-3">
+                  <h4 className="text-sm font-semibold text-foreground mb-3">
                     {t('readmeModal.contents')}
                   </h4>
                   <nav className="space-y-0.5">
@@ -770,14 +770,14 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
             >
             {loading ? (
               <div className="flex flex-col items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 text-primary dark:text-primary animate-spin mb-4" />
-                <p className="text-muted-foreground dark:text-muted-foreground">
+                <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
+                <p className="text-muted-foreground">
                   {t('readmeModal.loading-readme')}
                 </p>
               </div>
             ) : error ? (
               <div className="flex flex-col items-center justify-center py-12">
-                <AlertCircle className="w-12 h-12 text-muted-foreground dark:text-muted-foreground mb-4" />
+                <AlertCircle className="w-12 h-12 text-muted-foreground mb-4" />
                 <p className="text-foreground dark:text-muted-foreground text-center mb-4">
                   {error}
                 </p>
@@ -805,7 +805,7 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
             ) : (
               <div className="flex flex-col items-center justify-center py-12">
                 <FileText className="w-12 h-12 text-muted-foreground dark:text-muted-foreground/70 mb-4" />
-                <p className="text-muted-foreground dark:text-muted-foreground">
+                <p className="text-muted-foreground">
                   {t('readmeModal.this-repository-has-no-readme-file')}
                 </p>
               </div>
@@ -816,7 +816,7 @@ export const ReadmeModal: React.FC<ReadmeModalProps> = ({
               <Button
                 onClick={scrollToTop}
                 aria-label={t('readmeModal.back-to-top')}
-                className="absolute bottom-4 right-4 h-8 w-8 p-0 bg-card dark:bg-muted rounded-full shadow-lg border border-border dark:border-border text-muted-foreground dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent hover:text-foreground transition-[background-color,color] duration-150 z-10"
+                className="absolute bottom-4 right-4 h-8 w-8 p-0 bg-card dark:bg-muted rounded-full shadow-lg border border-border text-muted-foreground hover:bg-accent dark:hover:bg-accent hover:text-foreground transition-[background-color,color] duration-150 z-10"
                 title={t('readmeModal.back-to-top')}
               >
                 <ArrowUp className="w-4 h-4" />

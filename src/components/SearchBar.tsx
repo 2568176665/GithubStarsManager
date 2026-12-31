@@ -834,7 +834,7 @@ export const SearchBar: React.FC = () => {
             <span className="hidden sm:inline">{t('searchBar.chat-history')}</span>
           </Button>
           {isSearching && searchPhase && (
-            <span className="max-w-[12rem] truncate text-xs text-muted-foreground dark:text-muted-foreground animate-pulse whitespace-nowrap">
+            <span className="max-w-[12rem] truncate text-xs text-muted-foreground animate-pulse whitespace-nowrap">
               {searchPhase}
             </span>
           )}
@@ -866,19 +866,19 @@ export const SearchBar: React.FC = () => {
         <div className="app-command-status mb-4 flex items-center justify-between text-sm">
           <div className="flex items-center space-x-2">
             {isRealTimeSearch ? (
-              <div className="flex items-center space-x-2 text-primary dark:text-primary">
+              <div className="flex items-center space-x-2 text-primary">
                 <div className="w-2 h-2 bg-primary rounded-full"></div>
                 <span>{t('searchBar.real-time-search-mode-matching-repository-names')}</span>
               </div>
             ) : searchFilters.query ? (
-              <div className="flex items-center space-x-2 text-muted-foreground dark:text-muted-foreground ">
+              <div className="flex items-center space-x-2 text-muted-foreground ">
                 <Bot className="w-4 h-4" />
                 <span>{t('searchBar.ai-semantic-search-mode-intelligent-matching-and')}</span>
               </div>
             ) : null}
           </div>
           {isRealTimeSearch && (
-            <div className="text-muted-foreground dark:text-muted-foreground">
+            <div className="text-muted-foreground">
               {t('searchBar.press-enter-or-click-ai-search-for-deep-search')}
             </div>
           )}
@@ -920,7 +920,7 @@ export const SearchBar: React.FC = () => {
             <Button
               variant="ghost"
               onClick={clearFilters}
-              className="flex items-center space-x-1 px-3 py-2 text-sm text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground transition-colors"
+              className="flex items-center space-x-1 px-3 py-2 text-sm text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground transition-colors"
             >
               <X className="w-4 h-4" />
               <span>{t('searchBar.clear-all')}</span>
@@ -1018,7 +1018,7 @@ export const SearchBar: React.FC = () => {
         <div id="advanced-filters-panel" className="app-command-filter-panel">
           {/* Status Filters */}
           <div>
-            <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+            <h4 className="text-sm font-medium text-foreground mb-3">
               {t('searchBar.status-filters')}
             </h4>
             <div className="flex flex-wrap gap-2">
@@ -1188,7 +1188,7 @@ export const SearchBar: React.FC = () => {
           {/* Languages */}
           {availableLanguages.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+              <h4 className="text-sm font-medium text-foreground mb-3">
                 {t('searchBar.programming-languages')}
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -1214,7 +1214,7 @@ export const SearchBar: React.FC = () => {
           {/* Platforms */}
           {availablePlatforms.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+              <h4 className="text-sm font-medium text-foreground mb-3">
                 {t('searchBar.supported-platforms')}
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -1241,7 +1241,7 @@ export const SearchBar: React.FC = () => {
           {/* Licenses */}
           {availableLicenses.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+              <h4 className="text-sm font-medium text-foreground mb-3">
                 {t('searchBar.license')}
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -1269,7 +1269,7 @@ export const SearchBar: React.FC = () => {
           {/* Tags */}
           {availableTags.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+              <h4 className="text-sm font-medium text-foreground mb-3">
                 {t('searchBar.tags')}
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -1294,12 +1294,12 @@ export const SearchBar: React.FC = () => {
 
           {/* Star Range */}
           <div>
-            <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+            <h4 className="text-sm font-medium text-foreground mb-3">
               {t('searchBar.star-count-range')}
             </h4>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:space-x-4 sm:gap-4">
               <div className="flex items-center space-x-2">
-                <label htmlFor="minimum-stars" className="text-sm text-muted-foreground dark:text-muted-foreground">
+                <label htmlFor="minimum-stars" className="text-sm text-muted-foreground">
                   {t('searchBar.min')}
                 </label>
                 <NumberInput
@@ -1314,7 +1314,7 @@ export const SearchBar: React.FC = () => {
                 />
               </div>
               <div className="flex items-center space-x-2">
-                <label htmlFor="maximum-stars" className="text-sm text-muted-foreground dark:text-muted-foreground">
+                <label htmlFor="maximum-stars" className="text-sm text-muted-foreground">
                   {t('searchBar.max')}
                 </label>
                 <NumberInput
@@ -1360,7 +1360,7 @@ export const SearchBar: React.FC = () => {
           {/* Repository Health 客观事实过滤（见 src/utils/repositoryHealth.ts）。
               这里刻意不放「健康 / 不健康」之类主观筛选，只按可验证事实过滤。 */}
           <div>
-            <h4 className="text-sm font-medium text-foreground dark:text-foreground mb-3">
+            <h4 className="text-sm font-medium text-foreground mb-3">
               {t('searchBar.repository-health-facts')}
             </h4>
             <div className="flex flex-wrap gap-2">

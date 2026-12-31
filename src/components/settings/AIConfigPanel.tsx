@@ -459,8 +459,8 @@ Repository information:
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <Bot className="w-6 h-6 text-muted-foreground dark:text-muted-foreground " />
-          <h3 className="text-lg font-semibold text-foreground dark:text-foreground">
+          <Bot className="w-6 h-6 text-muted-foreground " />
+          <h3 className="text-lg font-semibold text-foreground">
             {t('aIConfigPanel.ai-service-configuration')}
           </h3>
         </div>
@@ -523,7 +523,7 @@ Repository information:
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                 placeholder={t('aIConfigPanel.e-g-openai-gpt-4')}
               />
             </div>
@@ -547,7 +547,7 @@ Repository information:
                   <SelectTrigger aria-labelledby="ai-mimo-plan-label" className="h-10 w-full"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="api">{t('aIConfigPanel.api-pay-as-you-go')}</SelectItem><SelectItem value="token-plan">{t('aIConfigPanel.token-plan-subscription')}</SelectItem></SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {form.mimoPlan === 'api'
                     ? t('aIConfigPanel.api-key-starts-with-sk-endpoint-api-xiaomimimo-c')
                     : t('aIConfigPanel.api-key-starts-with-tp-endpoint-token-plan-cn-xi')}
@@ -564,14 +564,14 @@ Repository information:
                 type="url"
                 value={form.baseUrl}
                 onChange={(e) => setForm(prev => ({ ...prev, baseUrl: e.target.value }))}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                 placeholder={getEndpointPlaceholder(form.apiType, form.mimoPlan)}
               />
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {getEndpointHelpText(form.apiType, t)}
               </p>
               {form.baseUrl && (
-                <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t('aIConfigPanel.final-request-url')}
                   <span className="font-mono break-all">
                     {buildFinalApiUrl(form.baseUrl, form.apiType)}
@@ -589,7 +589,7 @@ Repository information:
                 type="password"
                 value={form.apiKey}
                 onChange={(e) => setForm(prev => ({ ...prev, apiKey: e.target.value }))}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                 placeholder={t('aIConfigPanel.enter-api-key')}
               />
             </div>
@@ -603,7 +603,7 @@ Repository information:
                 type="text"
                 value={form.model}
                 onChange={(e) => setForm(prev => ({ ...prev, model: e.target.value }))}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                 placeholder="gpt-4"
               />
             </div>
@@ -620,7 +620,7 @@ Repository information:
                 max={10}
                 showMarks={false}
               />
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {t('aIConfigPanel.number-of-repositories-to-analyze-simultaneously')}
               </p>
             </div>
@@ -633,7 +633,7 @@ Repository information:
                 <SelectTrigger aria-labelledby="ai-reasoning-effort-label" className="h-10 w-full"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="default">{t('aIConfigPanel.default-do-not-send')}</SelectItem><SelectItem value="none">{t('aIConfigPanel.none-no-reasoning')}</SelectItem><SelectItem value="low">{t('aIConfigPanel.low-quick-response')}</SelectItem><SelectItem value="medium">{t('aIConfigPanel.medium-balanced')}</SelectItem><SelectItem value="high">{t('aIConfigPanel.high-deep-reasoning')}</SelectItem><SelectItem value="xhigh">{t('aIConfigPanel.xhigh-deepest-reasoning')}</SelectItem></SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {t('aIConfigPanel.only-applies-to-openai-compatible-apis-leave-emp')}
               </p>
             </div>
@@ -716,10 +716,10 @@ Repository information:
             
             {showDefaultPrompt && !showCustomPrompt && (
               <div className="mb-3">
-                <label className="block text-xs font-medium text-muted-foreground dark:text-muted-foreground mb-1">
+                <label className="block text-xs font-medium text-muted-foreground mb-1">
                   {t('aIConfigPanel.default-prompt-read-only')}
                 </label>
-                <pre className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-background dark:bg-card text-foreground dark:text-muted-foreground font-mono text-xs whitespace-pre-wrap overflow-auto max-h-64">
+                <pre className="w-full px-3 py-2 border border-border rounded-lg bg-background dark:bg-card text-foreground dark:text-muted-foreground font-mono text-xs whitespace-pre-wrap overflow-auto max-h-64">
                   {defaultPrompt}
                 </pre>
               </div>
@@ -728,15 +728,15 @@ Repository information:
             {showCustomPrompt && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="ai-custom-prompt" className="block text-xs font-medium text-muted-foreground dark:text-muted-foreground">
+                  <label htmlFor="ai-custom-prompt" className="block text-xs font-medium text-muted-foreground">
                     {t('aIConfigPanel.custom-prompt')}
                     {isCustomPromptModified && (
-                      <span className="ml-2 text-muted-foreground dark:text-muted-foreground ">
+                      <span className="ml-2 text-muted-foreground ">
                         ({t('aIConfigPanel.modified')})
                       </span>
                     )}
                     {isCustomPromptSameAsDefault && (
-                      <span className="ml-2 text-muted-foreground dark:text-muted-foreground">
+                      <span className="ml-2 text-muted-foreground">
                         ({t('aIConfigPanel.default')})
                       </span>
                     )}
@@ -750,7 +750,7 @@ Repository information:
                   value={form.customPrompt}
                   onChange={(e) => setForm(prev => ({ ...prev, customPrompt: e.target.value }))}
                   rows={10}
-                  className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground font-mono text-sm focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground font-mono text-sm focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
                   placeholder={t('aIConfigPanel.enter-custom-prompt-here')}
                 />
               </div>
@@ -769,7 +769,7 @@ Repository information:
             className={`p-4 rounded-lg border transition-colors ${
               config.id === activeAIConfig
                 ? 'border-border bg-accent/50 dark:border-border/[0.12] dark:bg-accent/60'
-                : 'border-border dark:border-border hover:border-border dark:hover:border-border-strong'
+                : 'border-border hover:border-border dark:hover:border-border-strong'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -780,7 +780,7 @@ Repository information:
                   aria-label={config.name || t('aIConfigPanel.ai-configuration')}
                 />
                 <div>
-                  <h4 className="font-medium text-foreground dark:text-foreground flex items-center">
+                  <h4 className="font-medium text-foreground flex items-center">
                     {config.name}
                     {config.useCustomPrompt && (
                       <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground dark:bg-muted/40 dark:text-muted-foreground">
@@ -789,12 +789,12 @@ Repository information:
                       </span>
                     )}
                   </h4>
-                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {(config.apiType || 'openai').toUpperCase()} • {config.baseUrl} • {config.model} • {t('aIConfigPanel.concurrency')}: {config.concurrency || 1}
                     {config.reasoningEffort ? ` • reasoning: ${config.reasoningEffort}` : ''}
                   </p>
                   {(config.apiKeyStatus === 'decrypt_failed' || config.apiKeyStatus === 'empty') && (
-                    <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground ">
+                    <p className="mt-1 text-sm text-muted-foreground ">
                       {t('aIConfigPanel.the-stored-api-key-could-not-be-decrypted-or-is')}
                     </p>
                   )}
@@ -858,7 +858,7 @@ Repository information:
         ))}
       </RadioGroup>
         {aiConfigs.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground dark:text-muted-foreground">
+          <div className="text-center py-8 text-muted-foreground">
             <Bot className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('aIConfigPanel.no-ai-services-configured-yet')}</p>
             <p className="text-sm">{t('aIConfigPanel.click-the-button-above-to-add-ai-configuration')}</p>
@@ -982,10 +982,10 @@ Repository information:
         </details>
       </section>
 
-      <div className="mt-6 p-4 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+      <div className="mt-6 p-4 bg-background dark:bg-muted/40 rounded-lg border border-border">
         <div className="flex items-center space-x-2 mb-3">
-          <Languages className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
-          <h4 className="text-sm font-medium text-foreground dark:text-foreground">
+          <Languages className="w-4 h-4 text-muted-foreground" />
+          <h4 className="text-sm font-medium text-foreground">
             {t('aIConfigPanel.translation-engine')}
           </h4>
         </div>
@@ -1003,7 +1003,7 @@ Repository information:
               </SelectContent>
             </Select>
           </div>
-          <p className="text-xs text-muted-foreground dark:text-muted-foreground self-end pb-1">
+          <p className="text-xs text-muted-foreground self-end pb-1">
             {translationEngine === 'ai'
               ? t('aIConfigPanel.ai-translation-usually-has-higher-quality-but-is')
               : translationEngine === 'google'
@@ -1011,7 +1011,7 @@ Repository information:
                 : t('aIConfigPanel.free-microsoft-edge-endpoint-no-configuration-ne')}
           </p>
         </div>
-        <label htmlFor="auto-translate-repo-descriptions" className="mt-4 flex cursor-pointer items-start gap-2 text-sm text-foreground dark:text-foreground">
+        <label htmlFor="auto-translate-repo-descriptions" className="mt-4 flex cursor-pointer items-start gap-2 text-sm text-foreground">
           <Checkbox
             id="auto-translate-repo-descriptions"
             checked={autoTranslateRepoDescription}
@@ -1020,7 +1020,7 @@ Repository information:
           />
           <span>
             {t('aIConfigPanel.auto-translate-repo-descriptions')}
-            <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">
+            <span className="mt-1 block text-xs text-muted-foreground">
               {t('aIConfigPanel.when-enabled-card-repository-description')}
             </span>
           </span>

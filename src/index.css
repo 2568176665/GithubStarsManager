@@ -215,7 +215,7 @@ html:has(body[data-scroll-locked]) { overflow: hidden !important; }
 
 /* 窗口滚动条颜色由 --ui-line-strong 等 token 统一驱动（见文件底部 Linear 段落）。 */
 
-/* ========== Linear Design System: application shell, surfaces and interaction states ========== */
+/* ========== Application shell, surfaces and interaction states ========== */
 
 :root {
   color-scheme: light;
@@ -261,8 +261,7 @@ html:has(body[data-scroll-locked]) { overflow: hidden !important; }
   --overlay: 0 0% 0%;
   --overlay-foreground: 0 0% 100%;
 
-  /* Typography stacks (theme presets may swap families). Inter leads the
-  latin stack for the premium SaaS voice; CJK falls through to the OS face. */
+  /* Typography stacks (system sans by default for CJK legibility and zero webfont overhead). */
   --font-sans: ui-sans-serif, system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
@@ -1188,9 +1187,7 @@ confined to a tiny icon area. */
   .animate-spin { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
 }
 
-/* Option-1 prototype sidebar language: mono uppercase eyebrow + compact
-semibold heading + quiet group labels + right-aligned tabular count badges.
-Pure visual layer; components keep their existing layout and handlers. */
+/* Sidebar typography: mono uppercase group label + compact semibold heading + right-aligned tabular count badges. */
 .app-side-title { margin-block-start: 0; color: var(--app-sidebar-heading-color); font-size: var(--app-sidebar-heading-size); font-weight: var(--app-sidebar-heading-weight); letter-spacing: var(--app-sidebar-heading-tracking); line-height: var(--app-sidebar-line-height); }
 
 .app-section-label { color: var(--app-sidebar-muted-color); font-size: var(--app-sidebar-label-size); font-weight: var(--app-sidebar-label-weight); letter-spacing: var(--app-sidebar-label-tracking); }
@@ -2561,7 +2558,7 @@ html, body, #root, .ui-shell { width: 100%; min-width: 100%; margin: 0; }
 
 .app-workspace-page-header { margin: 0; padding: 0 0 0.75rem; border: 0; }
 
-.app-workspace-title { color: hsl(var(--foreground)); font-size: clamp(1.5rem, 1.8vw, 1.875rem); font-weight: 600; letter-spacing: -0.035em; }
+.app-workspace-title { color: hsl(var(--foreground)); font-size: clamp(1.5rem, 1.8vw, 1.875rem); font-weight: 600; letter-spacing: -0.02em; }
 
 .app-workspace-description { margin-block-start: 0.375rem; color: hsl(var(--muted-foreground)); font-size: var(--app-final-row-copy-size); }
 

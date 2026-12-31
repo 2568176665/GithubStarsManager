@@ -268,8 +268,8 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <Package className="w-6 h-6 text-muted-foreground dark:text-muted-foreground " />
-          <h3 className="text-lg font-semibold text-foreground dark:text-foreground">
+          <Package className="w-6 h-6 text-muted-foreground " />
+          <h3 className="text-lg font-semibold text-foreground">
             {t('categoryPanel.category-management')}
           </h3>
         </div>
@@ -283,24 +283,24 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
       </div>
 
       {/* 分类匹配模式设置 */}
-      <div className="p-4 bg-muted dark:bg-muted/40 rounded-lg border border-border dark:border-border">
+      <div className="p-4 bg-muted dark:bg-muted/40 rounded-lg border border-border">
         <div className="flex items-center space-x-3 mb-2">
-          <LayoutGrid className="w-5 h-5 text-muted-foreground dark:text-muted-foreground" />
-          <h4 id="category-match-mode-label" className="font-medium text-foreground dark:text-foreground">
+          <LayoutGrid className="w-5 h-5 text-muted-foreground" />
+          <h4 id="category-match-mode-label" className="font-medium text-foreground">
             {t('categoryPanel.repository-categorization')}
           </h4>
         </div>
-        <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-3">
+        <p className="text-sm text-muted-foreground mb-3">
           {t('categoryPanel.choose-how-repositories-are-assigned-to-categori')}
         </p>
         <RadioGroup aria-labelledby="category-match-mode-label" value={categoryMatchMode} onValueChange={(value) => setCategoryMatchMode(value as 'effective' | 'legacy')} className="space-y-3">
           <div className="flex items-start space-x-3">
             <RadioGroupItem value="effective" id="category-match-effective" aria-labelledby="category-match-effective-label" className="mt-1" />
             <div>
-              <label id="category-match-effective-label" htmlFor="category-match-effective" className="block cursor-pointer text-sm font-medium text-foreground dark:text-foreground">
+              <label id="category-match-effective-label" htmlFor="category-match-effective" className="block cursor-pointer text-sm font-medium text-foreground">
                 {t('categoryPanel.match-by-tags-shown-on-cards-recommended')}
               </label>
-              <span className="block text-xs text-muted-foreground dark:text-muted-foreground mt-0.5">
+              <span className="block text-xs text-muted-foreground mt-0.5">
                 {t('categoryPanel.repositories-are-grouped-by-the-tags-actually-sh')}
               </span>
             </div>
@@ -308,10 +308,10 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
           <div className="flex items-start space-x-3">
             <RadioGroupItem value="legacy" id="category-match-legacy" aria-labelledby="category-match-legacy-label" className="mt-1" />
             <div>
-              <label id="category-match-legacy-label" htmlFor="category-match-legacy" className="block cursor-pointer text-sm font-medium text-foreground dark:text-foreground">
+              <label id="category-match-legacy-label" htmlFor="category-match-legacy" className="block cursor-pointer text-sm font-medium text-foreground">
                 {t('categoryPanel.match-by-ai-generated-tags-only-legacy')}
               </label>
-              <span className="block text-xs text-muted-foreground dark:text-muted-foreground mt-0.5">
+              <span className="block text-xs text-muted-foreground mt-0.5">
                 {t('categoryPanel.uses-the-legacy-logic-that-categorizes-only-by-a')}
               </span>
             </div>
@@ -320,8 +320,8 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
       </div>
 
       {showAddForm && (
-        <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border dark:border-border">
-          <h4 className="font-medium text-foreground dark:text-foreground mb-4">
+        <div className="p-4 bg-background dark:bg-muted/40 rounded-lg border border-border">
+          <h4 className="font-medium text-foreground mb-4">
             {t('categoryPanel.add-custom-category')}
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -334,7 +334,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                 type="text"
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                 placeholder={t('categoryPanel.e-g-my-projects')}
               />
             </div>
@@ -353,7 +353,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                     setNewCategoryIcon(value);
                   }
                 }}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                 placeholder="📁"
               />
             </div>
@@ -367,10 +367,10 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
               type="text"
               value={newCategoryKeywords}
               onChange={(e) => setNewCategoryKeywords(e.target.value)}
-              className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+              className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
               placeholder={t('categoryPanel.comma-separated-keywords')}
             />
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {t('categoryPanel.used-to-automatically-match-repositories-to-this')}
             </p>
           </div>
@@ -390,7 +390,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                 setNewCategoryIcon('📁');
                 setNewCategoryKeywords('');
               }}
-              className="flex items-center space-x-2 px-4 py-2 bg-muted hover:bg-accent dark:bg-muted/40 dark:hover:bg-accent text-foreground dark:text-foreground rounded-lg border border-border dark:border-border transition-colors"
+              className="flex items-center space-x-2 px-4 py-2 bg-muted hover:bg-accent dark:bg-muted/40 dark:hover:bg-accent text-foreground rounded-lg border border-border transition-colors"
             >
               <X className="w-4 h-4" />
               <span>{t('categoryPanel.cancel')}</span>
@@ -401,12 +401,12 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
 
       <div className="space-y-4">
         {/* 分类排序区域 */}
-        <div className="border-t border-border dark:border-border pt-4">
+        <div className="border-t border-border pt-4">
           <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-foreground dark:text-foreground flex items-center">
+            <h4 className="font-medium text-foreground flex items-center">
               <GripVertical className="w-4 h-4 mr-2" />
               {t('categoryPanel.category-order')}
-              <span className="ml-2 text-sm text-muted-foreground dark:text-muted-foreground">
+              <span className="ml-2 text-sm text-muted-foreground">
                 ({allVisibleCategories.length})
               </span>
             </h4>
@@ -433,15 +433,15 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
           </div>
 
           {isReordering && (
-            <div className="mb-3 p-3 bg-muted dark:bg-muted/40 rounded-lg border border-border dark:border-border dark:border-border dark:border-border">
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground ">
+            <div className="mb-3 p-3 bg-muted dark:bg-muted/40 rounded-lg border border-border dark:border-border dark:border-border">
+              <p className="text-sm text-muted-foreground ">
                 {t('categoryPanel.tip-drag-categories-to-quickly-reorder-or-use-bu')}
               </p>
             </div>
           )}
 
           {allVisibleCategories.length === 0 ? (
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground py-4">
+            <p className="text-sm text-muted-foreground py-4">
               {t('categoryPanel.no-visible-categories')}
             </p>
           ) : (
@@ -469,8 +469,8 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                   onDrop={(e) => handleDrop(e, index)}
                   className={`flex flex-col p-3 rounded-lg border transition-[background-color,border-color,box-shadow,transform,opacity] ${
                     category.isCustom
-                      ? 'bg-muted dark:bg-muted/40 border-border dark:border-border dark:border-border dark:border-border'
-                      : 'bg-card dark:bg-card border-border dark:border-border'
+                      ? 'bg-muted dark:bg-muted/40 border-border dark:border-border dark:border-border'
+                      : 'bg-card border-border'
                   } ${isEditing ? 'ring-2 ring-ring' : ''} ${
                     draggingId === category.id ? 'opacity-50' : ''
                   } ${
@@ -493,8 +493,8 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                       </div>
                       
                       {isDefault && isModified && originalCategory && (
-                        <div className="mb-2 p-2 bg-muted dark:bg-muted/40 rounded border border-border dark:border-border dark:border-border dark:border-border">
-                          <p className="text-xs text-muted-foreground dark:text-muted-foreground ">
+                        <div className="mb-2 p-2 bg-muted dark:bg-muted/40 rounded border border-border dark:border-border dark:border-border">
+                          <p className="text-xs text-muted-foreground ">
                             {t('categoryPanel.modified-original-v1-v2', { v1: originalCategory.icon, v2: originalCategory.name })}
                           </p>
                         </div>
@@ -515,7 +515,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                                 setEditIcon(value);
                               }
                             }}
-                            className="w-14 px-2 py-1.5 border border-border dark:border-border rounded bg-card dark:bg-muted/40 text-center text-lg text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                            className="w-14 px-2 py-1.5 border border-border rounded bg-card dark:bg-muted/40 text-center text-lg text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                             placeholder="📁"
                           />
                           <Input
@@ -523,7 +523,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                             aria-label={t('categoryPanel.edit-category-name')}
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="flex-1 px-2 py-1.5 border border-border dark:border-border rounded bg-card dark:bg-muted/40 text-sm text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                            className="flex-1 px-2 py-1.5 border border-border rounded bg-card dark:bg-muted/40 text-sm text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                             placeholder={t('categoryPanel.category-name-2')}
                           />
                         </div>
@@ -533,7 +533,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                             aria-label={t('categoryPanel.edit-category-keywords')}
                             value={editKeywords}
                             onChange={(e) => setEditKeywords(e.target.value)}
-                            className="flex-1 px-2 py-1.5 border border-border dark:border-border rounded bg-card dark:bg-muted/40 text-sm text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
+                            className="flex-1 px-2 py-1.5 border border-border rounded bg-card dark:bg-muted/40 text-sm text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent focus:outline-none"
                             placeholder={t('categoryPanel.keywords-comma-separated')}
                           />
                           <Button
@@ -558,7 +558,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                         </div>
                         {isDefault && isModified && (
                           <div className="flex items-center space-x-2 pt-1">
-                            <span className="text-xs text-muted-foreground dark:text-muted-foreground">{t('categoryPanel.reset-2')}</span>
+                            <span className="text-xs text-muted-foreground">{t('categoryPanel.reset-2')}</span>
                             {hasNameIconModified(category.id) && (
                               <Button
                                 onClick={() => {
@@ -600,7 +600,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         {isReordering && (
-                          <GripVertical className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                          <GripVertical className="w-4 h-4 text-muted-foreground" />
                         )}
                         <CategoryGlyph
                           icon={category.icon}
@@ -608,7 +608,7 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
                           categoryId={category.id}
                           className="app-settings-category-glyph"
                         />
-                        <span className="text-sm font-medium text-foreground dark:text-foreground">
+                        <span className="text-sm font-medium text-foreground">
                           {category.name}
                         </span>
                         {category.isCustom && (
@@ -723,11 +723,11 @@ export const CategoryPanel: React.FC<CategoryPanelProps> = ({ t }) => {
 
         {/* 隐藏的默认分类 */}
         {hiddenDefaultCategories.length > 0 && (
-          <div className="border-t border-border dark:border-border pt-4">
-            <h4 className="font-medium text-foreground dark:text-foreground mb-3 flex items-center">
+          <div className="border-t border-border pt-4">
+            <h4 className="font-medium text-foreground mb-3 flex items-center">
               <EyeOff className="w-4 h-4 mr-2" />
               {t('categoryPanel.hidden-default-categories')}
-              <span className="ml-2 text-sm text-muted-foreground dark:text-muted-foreground">
+              <span className="ml-2 text-sm text-muted-foreground">
                 ({hiddenDefaultCategories.length})
               </span>
             </h4>

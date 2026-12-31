@@ -57,7 +57,7 @@ export function ExternalDiscoveryFeedsModal({ isOpen, onClose, channels, mode }:
           <p className="text-sm text-muted-foreground">{mode === 'rss' ? t('externalFeeds.rssFormat') : t('externalFeeds.format')}</p>
           {mode === 'json' && (
             <div className="relative rounded-md border border-border bg-muted/40 dark:bg-muted/20">
-              <pre className="overflow-x-auto p-3 pr-11 text-xs leading-relaxed text-foreground dark:text-foreground"><code dangerouslySetInnerHTML={{ __html: highlightedExample }} /></pre>
+              <pre className="overflow-x-auto p-3 pr-11 text-xs leading-relaxed text-foreground"><code dangerouslySetInnerHTML={{ __html: highlightedExample }} /></pre>
               <Button
                 type="button"
                 variant="ghost"

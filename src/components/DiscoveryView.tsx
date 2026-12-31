@@ -56,55 +56,39 @@ import type {
 } from '../types';
 
 const discoveryChannelIconMap: Record<DiscoveryChannelIcon, React.ReactNode> = {
-  trending: <TrendingUp className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  rocket: <Rocket className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  star: <Crown className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  tag: <Tag className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  tweet: <SiX className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  telegram: <SiTelegram className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  weekly: <Newspaper className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
-  search: <Search className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />,
+  trending: <TrendingUp className="w-4 h-4 text-muted-foreground" />,
+  rocket: <Rocket className="w-4 h-4 text-muted-foreground" />,
+  star: <Crown className="w-4 h-4 text-muted-foreground" />,
+  tag: <Tag className="w-4 h-4 text-muted-foreground" />,
+  tweet: <SiX className="w-4 h-4 text-muted-foreground" />,
+  telegram: <SiTelegram className="w-4 h-4 text-muted-foreground" />,
+  weekly: <Newspaper className="w-4 h-4 text-muted-foreground" />,
+  search: <Search className="w-4 h-4 text-muted-foreground" />,
 };
 
-const discoveryChannelStyleMap: Record<DiscoveryChannelIcon, { gradient: string; shadow: string; largeIcon: React.ReactNode }> = {
+const discoveryChannelStyleMap: Record<DiscoveryChannelIcon, { largeIcon: React.ReactNode }> = {
   trending: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <TrendingUp className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   rocket: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <Rocket className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   star: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <Crown className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   tag: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <Tag className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   tweet: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <SiX className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   telegram: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <SiTelegram className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   weekly: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <Newspaper className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
   search: {
-    gradient: 'from-muted to-muted/60 dark:from-muted/40 dark:to-muted/20',
-    shadow: 'shadow-subtle',
     largeIcon: <Search className="w-9 h-9 text-muted-foreground dark:text-foreground" />,
   },
 };
@@ -204,7 +188,7 @@ const MobileTabNav: React.FC<MobileTabNavProps> = ({
 
   return (
     <div 
-      className="relative w-full border-b border-border dark:border-border bg-background/95 dark:bg-card/95 backdrop-blur-sm lg:hidden"
+      className="relative w-full border-b border-border bg-background/95 dark:bg-card/95 backdrop-blur-sm lg:hidden"
     >
       <div className="flex min-w-0 items-center">
         <div
@@ -237,8 +221,8 @@ const MobileTabNav: React.FC<MobileTabNavProps> = ({
                 transition-[color,background-color] duration-200 ease-out
                 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-focus-ring) focus-visible:ring-offset-2
                 ${selectedChannel === channel.id
-                  ? 'text-foreground dark:text-foreground '
-                  : 'text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground hover:bg-muted dark:hover:bg-accent'
+                  ? 'text-foreground '
+                  : 'text-muted-foreground hover:text-foreground dark:hover:text-foreground hover:bg-muted dark:hover:bg-accent'
                 }
               `}
             >
@@ -398,7 +382,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
           variant="outline"
           disabled={disabled}
           aria-label={ariaLabel ?? selectedOption?.label}
-          className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-card dark:bg-muted/40 border border-border dark:border-border text-foreground dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+          className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-card dark:bg-muted/40 border border-border text-foreground dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
         >
           {selectedOption?.icon && <span className="h-4 w-4">{selectedOption.icon}</span>}
           <span>{selectedOption?.label}</span>
@@ -439,14 +423,14 @@ const SemanticSearchProgress: React.FC<{ phase: string; detail: string | null }>
   const t = useT('discovery');
   const currentIndex = SEMANTIC_PHASE_ORDER.indexOf(phase as typeof SEMANTIC_PHASE_ORDER[number]);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground dark:text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
       {SEMANTIC_PHASE_ORDER.map((step, index) => {
         const done = currentIndex > index;
         const active = currentIndex === index;
         return (
           <span
             key={step}
-            className={`flex items-center gap-1.5 ${active ? 'text-foreground dark:text-foreground' : ''} ${!done && !active ? 'opacity-50' : ''}`}
+            className={`flex items-center gap-1.5 ${active ? 'text-foreground' : ''} ${!done && !active ? 'opacity-50' : ''}`}
           >
             {done
               ? <Check className="h-3 w-3" />
@@ -473,12 +457,12 @@ const LoadMoreButton: React.FC<LoadMoreButtonProps> = ({
   if (!hasMore) {
     return (
       <div className="flex flex-col items-center gap-2 py-8">
-        <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <div className="w-8 h-px bg-muted dark:bg-muted/40" />
           <span className="text-sm">{t('discoveryView.all-loaded')}</span>
           <div className="w-8 h-px bg-muted dark:bg-muted/40" />
         </div>
-        <span className="text-xs text-muted-foreground dark:text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {t('discoveryView.total-totalcount-items', { totalCount: totalCount })}
         </span>
       </div>
@@ -490,7 +474,7 @@ const LoadMoreButton: React.FC<LoadMoreButtonProps> = ({
       <Button
         onClick={onLoadMore}
         disabled={isLoading}
-        className="w-full py-3.5 rounded-xl font-medium bg-muted dark:bg-muted/20 border border-border dark:border-border hover:bg-accent dark:hover:bg-accent text-foreground dark:text-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 flex items-center justify-center gap-2"
+        className="w-full py-3.5 rounded-xl font-medium bg-muted dark:bg-muted/20 border border-border hover:bg-accent dark:hover:bg-accent text-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 flex items-center justify-center gap-2"
       >
         {isLoading ? (
           <>
@@ -499,7 +483,7 @@ const LoadMoreButton: React.FC<LoadMoreButtonProps> = ({
           </>
         ) : (
           <>
-            <RefreshCw className="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+            <RefreshCw className="w-4 h-4 text-muted-foreground" />
             <span>{t('discoveryView.load-more')}</span>
           </>
         )}
@@ -519,7 +503,7 @@ const DataStats: React.FC<DataStatsProps> = ({ currentCount, totalCount }) => {
   const t = useT('discovery');
   
   return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground dark:text-muted-foreground">
+    <div className="flex items-center gap-2 text-sm text-muted-foreground">
       <div className="w-1.5 h-1.5 rounded-full bg-primary" />
       <span>
         {totalCount > 0 && currentCount < totalCount
@@ -979,9 +963,9 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 {selectedDiscoveryChannel === 'trending' && (
             <div className="app-discovery-time-filter">
               <Select value={trendingTimeRange} onValueChange={(value) => setTrendingTimeRange(value as TrendingTimeRange)}>
-                <SelectTrigger aria-label={t('discoveryView.time-range')} className="ui-field app-discovery-time-select h-9 w-auto min-w-28 px-3 py-1.5 text-sm font-medium text-foreground dark:text-foreground">
+                <SelectTrigger aria-label={t('discoveryView.time-range')} className="ui-field app-discovery-time-select h-9 w-auto min-w-28 px-3 py-1.5 text-sm font-medium text-foreground">
                   <span className="app-discovery-time-select-value">
-                    <Calendar className="h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
                     <SelectValue />
                   </span>
                 </SelectTrigger>
@@ -995,7 +979,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
           )}
         {selectedDiscoveryChannel === 'topic' && (
                   <Select value={discoverySelectedTopic || 'all'} onValueChange={(value) => setDiscoverySelectedTopic(value === 'all' ? null : value as TopicCategory)}>
-                    <SelectTrigger aria-label={t('discoveryView.topic-filter')} className="ui-field h-9 w-auto min-w-28 px-3 py-1.5 text-sm font-medium text-foreground dark:text-foreground"><SelectValue placeholder={t('discoveryView.topic')} /></SelectTrigger>
+                    <SelectTrigger aria-label={t('discoveryView.topic-filter')} className="ui-field h-9 w-auto min-w-28 px-3 py-1.5 text-sm font-medium text-foreground"><SelectValue placeholder={t('discoveryView.topic')} /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">{t('discoveryView.topic')}</SelectItem>
                       <SelectItem value="ai">{t('discoveryView.ai')}</SelectItem>
@@ -1026,19 +1010,19 @@ export const DiscoveryView: React.FC = React.memo(() => {
                   </button>
                 )}
                 {selectedDiscoveryChannel === 'weekly' && weeklyStatusText && (
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground dark:text-muted-foreground" aria-live="polite">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     {weeklyStatusText}
                   </span>
                 )}
                 {selectedDiscoveryChannel === 'x-tweet' && xTweetStatusText && (
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground dark:text-muted-foreground" aria-live="polite">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     {xTweetStatusText}
                   </span>
                 )}
                 {selectedDiscoveryChannel === 'telegram' && telegramStatusText && (
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground dark:text-muted-foreground" aria-live="polite">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     {telegramStatusText}
                   </span>
@@ -1060,7 +1044,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                   {isAnalyzingThisChannel ? (
                     <div className="flex items-center gap-1">
                       <div className="relative">
-                        <div className="px-2 py-1.5 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground flex items-center gap-1.5 overflow-hidden">
+                        <div className="px-2 py-1.5 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground flex items-center gap-1.5 overflow-hidden">
                           <div 
                             className="absolute left-0 top-0 h-full bg-gradient-to-r from-primary/50 via-primary/70 to-primary/50 transition-[width] duration-400 ease-out"
                             style={{
@@ -1137,7 +1121,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                     ]}
                   />
                   <div className="flex-1 relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       type="text"
                       aria-label={discoverySearchMode === 'semantic'
@@ -1149,7 +1133,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       placeholder={discoverySearchMode === 'semantic'
                         ? t('discoveryView.search-mode-semantic-placeholder')
                         : t('discoveryView.search-repositories-2')}
-                      className="ui-field h-auto w-full py-2.5 pl-10 pr-4 text-foreground dark:text-foreground" />
+                      className="ui-field h-auto w-full py-2.5 pl-10 pr-4 text-foreground" />
                   </div>
                   {currentIsLoading ? (
                     <Button
@@ -1174,7 +1158,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                   )}
                 </div>
                 {discoverySearchMode === 'semantic' && (
-                  <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {t('discoveryView.search-mode-hint')}
                   </p>
                 )}
@@ -1184,7 +1168,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 
                 <div className="flex flex-wrap gap-2.5">
                   <Select value={discoveryLanguage} onValueChange={(value) => setDiscoveryLanguage(value as ProgrammingLanguage)}>
-                    <SelectTrigger aria-label={t('discoveryView.programming-language')} className="ui-field h-9 w-auto min-w-32 px-3 py-1.5 text-sm font-medium text-foreground dark:text-foreground"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={t('discoveryView.programming-language')} className="ui-field h-9 w-auto min-w-32 px-3 py-1.5 text-sm font-medium text-foreground"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="All">{t('discoveryView.all-languages')}</SelectItem>
                       <SelectItem value="JavaScript">JavaScript</SelectItem>
@@ -1240,7 +1224,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                   <p className="text-foreground dark:text-muted-foreground font-medium text-sm">
                     {t('discoveryView.fetching-data')}
                   </p>
-                  <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {selectedDiscoveryChannel === 'weekly' && weeklyStatusText
                       ? weeklyStatusText
                       : selectedDiscoveryChannel === 'x-tweet' && xTweetStatusText
@@ -1267,12 +1251,12 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       </div>
                     )}
                     <div className="space-y-2 max-w-xs">
-                      <p className="text-muted-foreground dark:text-muted-foreground font-medium text-base">
+                      <p className="text-muted-foreground font-medium text-base">
                         {discoverySearchMode === 'semantic'
                           ? t('discoveryView.semantic-empty-title')
                           : t('discoveryView.repo-search')}
                       </p>
-                      <p className="text-sm text-muted-foreground dark:text-muted-foreground leading-relaxed">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {/* 仅当语义搜索真的给出了空态原因（召回为空/AI 判空）才显示语义空态文案：
                             语义模式但回退到关键词搜索（如 AI 配置不完整）时 reason 为 null，
                             此时显示通用关键词文案，不能宣称"语义召回为空" */}
@@ -1298,10 +1282,10 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       </div>
                     )}
                     <div className="space-y-2 max-w-xs">
-                      <p className="text-muted-foreground dark:text-muted-foreground font-medium text-base">
+                      <p className="text-muted-foreground font-medium text-base">
                         {t('discoveryView.x-tweets')}
                       </p>
-                      <p className="text-sm text-muted-foreground dark:text-muted-foreground leading-relaxed">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {t('discoveryView.fetches-github-projects-from-followed-accounts-l')}
                       </p>
                     </div>
@@ -1331,10 +1315,10 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       </div>
                     )}
                     <div className="space-y-2 max-w-xs">
-                      <p className="text-muted-foreground dark:text-muted-foreground font-medium text-base">
+                      <p className="text-muted-foreground font-medium text-base">
                         {t('discoveryView.telegram-channels')}
                       </p>
-                      <p className="text-sm text-muted-foreground dark:text-muted-foreground leading-relaxed">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {t('discoveryView.fetches-github-projects-from-followed-channels-m')}
                       </p>
                     </div>
@@ -1364,10 +1348,10 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       </div>
                     )}
                     <div className="space-y-2 max-w-xs">
-                      <p className="text-muted-foreground dark:text-muted-foreground font-medium text-base">
+                      <p className="text-muted-foreground font-medium text-base">
                         {t('discoveryView.ruanyifeng-weekly')}
                       </p>
-                      <p className="text-sm text-muted-foreground dark:text-muted-foreground leading-relaxed">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {t('discoveryView.sync-open-source-submissions-from-the-weekly-ear')}
                       </p>
                     </div>
@@ -1395,10 +1379,10 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       </div>
                     )}
                     <div className="space-y-2 max-w-xs">
-                      <p className="text-muted-foreground dark:text-muted-foreground font-medium text-base">
+                      <p className="text-muted-foreground font-medium text-base">
                         {t('discoveryView.no-data-yet')}
                       </p>
-                      <p className="text-sm text-muted-foreground dark:text-muted-foreground leading-relaxed">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {t('discoveryView.click-refresh-to-fetch-latest-rankings')}
                       </p>
                     </div>
@@ -1444,13 +1428,13 @@ export const DiscoveryView: React.FC = React.memo(() => {
             {currentIsLoadingMore && (
               <div className="flex items-center justify-center py-6 gap-3">
                 <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                <span className="text-sm text-muted-foreground dark:text-muted-foreground">{t('discoveryView.loading-more')}</span>
+                <span className="text-sm text-muted-foreground">{t('discoveryView.loading-more')}</span>
               </div>
             )}
 
             {currentLoadMoreError && (
               <div className="flex flex-col items-center gap-3 py-4">
-                <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground ">
+                <div className="flex items-center gap-2 text-muted-foreground ">
                   <X className="w-4 h-4" />
                   <span className="text-sm">{currentLoadMoreError}</span>
                 </div>
@@ -1461,7 +1445,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                       refreshChannel(selectedDiscoveryChannel, nextPage, true);
                     }
                   }}
-                  className="px-4 py-2 rounded-lg text-sm font-medium bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors flex items-center gap-2"
+                  className="px-4 py-2 rounded-lg text-sm font-medium bg-muted dark:bg-muted/40 text-muted-foreground hover:bg-accent dark:hover:bg-accent transition-colors flex items-center gap-2"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   {t('discoveryView.retry')}
@@ -1472,12 +1456,12 @@ export const DiscoveryView: React.FC = React.memo(() => {
             {/* Page Info */}
             {!currentIsLoading && allRepos.length > 0 && (
               <div className={isDesktopSafeMode
-                ? 'flex items-center justify-between py-3.5 px-5 bg-background dark:bg-card rounded-lg border border-border dark:border-border text-sm'
+                ? 'flex items-center justify-between py-3.5 px-5 bg-background dark:bg-card rounded-lg border border-border text-sm'
                 : 'flex items-center justify-between py-3.5 px-5 bg-gradient-to-r from-muted/60 to-muted/30 rounded-xl border border-border/60 dark:border-border/50 text-sm'}>
-                <div className="flex items-center gap-2 text-muted-foreground dark:text-muted-foreground">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                   <span>
-                    {t('discoveryView.total')} <strong className="text-foreground dark:text-foreground">{allRepos.length}</strong> {t('discoveryView.items')}
+                    {t('discoveryView.total')} <strong className="text-foreground">{allRepos.length}</strong> {t('discoveryView.items')}
                   </span>
                 </div>
 
