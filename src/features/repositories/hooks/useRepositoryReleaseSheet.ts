@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Release, ReleaseAsset, Repository } from '../../../types';
 import { backend } from '../../../services/backendAdapter';
-import { createGitHubApiService } from '../../../services/githubApiFactory';
+import { createGitHubApiService, isWorkerEnvToken } from '../../../services/githubApiFactory';
 import { shouldBypassBackend } from '../../../services/routeMode';
 import { useAppStore } from '../../../store/useAppStore';
 import { useDialog } from '../../../hooks/useDialog';
@@ -196,7 +196,7 @@ export const useRepositoryReleaseSheet = (repository: Repository) => {
       }
 
       if (liveReleases === null) {
-        if (!githubToken) {
+        if (!githubToken || isWorkerEnvToken(githubToken)) {
           throw backendError || new Error(t('useRepositoryReleaseSheet.configure-a-github-token-in-settings-or-connect'));
         }
         const githubApi = createGitHubApiService(githubToken, { direct: true });
@@ -237,33 +237,30 @@ export const useRepositoryReleaseSheet = (repository: Repository) => {
     setBrowserDownloadStates((previous) => ({ ...previous, [downloadKey]: 'sending' }));
 
     try {
+      // 优先使用公开下载链接（browser_download_url / zipball_url / tarball_url），
+      // 避免在 Worker 模式或公开仓库中携带令牌直连 api.github.com 导致 401 认证失败提示。
+      if (link.url) {
+        window.open(link.url, '_blank', 'noopener,noreferrer');
+        setBrowserDownloadStates((previous) => ({ ...previous, [downloadKey]: 'idle' }));
+        return;
+      }
+
       let blob: Blob;
-      if (githubToken && link.authenticatedUrl) {
+      if (!shouldBypassBackend() && backend.isAvailable && link.authenticatedPath) {
+        blob = await backend.downloadGitHubResource(link.authenticatedPath);
+      } else if (githubToken && !isWorkerEnvToken(githubToken) && link.authenticatedUrl) {
         const response = await fetch(link.authenticatedUrl, {
           headers: {
             Accept: 'application/octet-stream',
             Authorization: `Bearer ${githubToken}`,
           },
         });
-        if (response.status === 401) {
-          const anchor = document.createElement('a');
-          anchor.href = link.url;
-          anchor.rel = 'noopener noreferrer';
-          anchor.click();
-          setBrowserDownloadStates((previous) => ({ ...previous, [downloadKey]: 'idle' }));
-          toast(t('useRepositoryReleaseSheet.invalid-token-public-download'), 'error');
-          return;
-        }
         if (!response.ok) {
           throw new Error(`${t('useRepositoryReleaseSheet.download-failed')} (${response.status})`);
         }
         blob = await response.blob();
-      } else if (!shouldBypassBackend() && backend.isAvailable && link.authenticatedPath) {
-        blob = await backend.downloadGitHubResource(link.authenticatedPath);
       } else {
-        window.open(link.url, '_blank', 'noopener,noreferrer');
-        setBrowserDownloadStates((previous) => ({ ...previous, [downloadKey]: 'idle' }));
-        return;
+        throw new Error(t('useRepositoryReleaseSheet.download-failed'));
       }
       downloadBrowserBlob(blob, link.name);
       setBrowserDownloadStates((previous) => ({ ...previous, [downloadKey]: 'idle' }));

@@ -134,7 +134,33 @@ describe('useRepositoryReleaseSheet', () => {
     expect(result.current.releases[0]?.repository.id).toBe(repository.id);
   });
 
-  it('downloads a private asset through its authenticated GitHub API endpoint', async () => {
+  it('prefers the public download link without sending authenticated API requests', async () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const fetchMock = vi.mocked(window.fetch);
+    const { result } = renderHook(() => useRepositoryReleaseSheet(repository));
+    const url = 'https://github.com/owner/repo/releases/download/v1/public.zip';
+
+    await act(async () => {
+      await result.current.downloadAsset({
+        id: 'asset-public',
+        name: 'public.zip',
+        url,
+        authenticatedUrl: 'https://api.github.com/repos/owner/repo/releases/assets/1',
+        authenticatedPath: '/repos/owner/repo/releases/assets/1',
+        size: 10,
+        isSourceCode: false,
+        assetId: 1,
+      });
+    });
+
+    expect(openSpy).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mocks.toast).not.toHaveBeenCalled();
+    expect(Object.values(result.current.downloadStates)).not.toContain('sending');
+    openSpy.mockRestore();
+  });
+
+  it('downloads through the authenticated GitHub API endpoint when no public url is available', async () => {
     const blob = new Blob(['release asset']);
     const fetchMock = vi.mocked(window.fetch).mockResolvedValue({
       ok: true,
@@ -150,7 +176,7 @@ describe('useRepositoryReleaseSheet', () => {
       await result.current.downloadAsset({
         id: 'asset-1',
         name: 'private.zip',
-        url: 'https://github.com/owner/repo/releases/download/v1/private.zip',
+        url: '',
         authenticatedUrl: 'https://api.github.com/repos/owner/repo/releases/assets/1',
         size: 10,
         isSourceCode: false,
@@ -166,49 +192,30 @@ describe('useRepositoryReleaseSheet', () => {
     });
     expect(createObjectUrl).toHaveBeenCalledWith(blob);
     expect(clickSpy).toHaveBeenCalledOnce();
-  });
-
-  it('opens the public link and warns about the token when GitHub returns 401', async () => {
-    vi.mocked(window.fetch).mockResolvedValue({ ok: false, status: 401 } as Response);
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    const { result } = renderHook(() => useRepositoryReleaseSheet(repository));
-    const url = 'https://github.com/owner/repo/releases/download/v1/public.zip';
-
-    await act(async () => {
-      await result.current.downloadAsset({
-        id: 'asset-401', name: 'public.zip', url,
-        authenticatedUrl: 'https://api.github.com/repos/owner/repo/releases/assets/401',
-        size: 10, isSourceCode: false, assetId: 401,
-      });
-    });
-
-    expect(clickSpy).toHaveBeenCalledOnce();
-    expect((clickSpy.mock.instances[0] as HTMLAnchorElement).href).toBe(url);
-    expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('Token'), 'error');
-    expect(Object.values(result.current.downloadStates)).not.toContain('sending');
     clickSpy.mockRestore();
   });
 
-  it('does not fall back to the public link for other GitHub errors', async () => {
+  it('reports GitHub API errors when authenticated fallback fails', async () => {
     vi.mocked(window.fetch).mockResolvedValue({ ok: false, status: 403 } as Response);
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     const { result } = renderHook(() => useRepositoryReleaseSheet(repository));
 
     await act(async () => {
       await result.current.downloadAsset({
-        id: 'asset-403', name: 'asset.zip', url: 'https://github.com/owner/repo/releases/download/v1/asset.zip',
+        id: 'asset-403',
+        name: 'asset.zip',
+        url: '',
         authenticatedUrl: 'https://api.github.com/repos/owner/repo/releases/assets/403',
-        size: 10, isSourceCode: false, assetId: 403,
+        size: 10,
+        isSourceCode: false,
+        assetId: 403,
       });
     });
 
-    expect(clickSpy).not.toHaveBeenCalled();
     expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('403'), 'error');
-    clickSpy.mockRestore();
   });
 
-  it('uses the authenticated backend proxy for private downloads in backend-only sessions', async () => {
-    mocks.store.githubToken = null;
+  it('uses the authenticated backend proxy when no public url is available in backend or worker-env sessions', async () => {
+    mocks.store.githubToken = 'worker-env';
     mocks.backend.isAvailable = true;
     const blob = new Blob(['backend release asset']);
     mocks.backend.downloadGitHubResource.mockResolvedValue(blob);
@@ -221,8 +228,9 @@ describe('useRepositoryReleaseSheet', () => {
       await result.current.downloadAsset({
         id: 'asset-2',
         name: 'backend-private.zip',
-        url: 'https://github.com/owner/repo/releases/download/v1/backend-private.zip',
+        url: '',
         authenticatedPath: '/repos/owner/repo/releases/assets/2',
+        authenticatedUrl: 'https://api.github.com/repos/owner/repo/releases/assets/2',
         size: 10,
         isSourceCode: false,
         assetId: 2,
@@ -231,6 +239,7 @@ describe('useRepositoryReleaseSheet', () => {
 
     expect(mocks.backend.downloadGitHubResource).toHaveBeenCalledWith('/repos/owner/repo/releases/assets/2');
     expect(clickSpy).toHaveBeenCalledOnce();
+    clickSpy.mockRestore();
   });
 
   it('skips the backend proxy and fetches releases directly in browser route mode', async () => {
