@@ -111,10 +111,10 @@ export const Header: React.FC = () => {
                   aria-pressed={isActive}
                   title={label}
                   aria-label={label}
-                  className="whitespace-nowrap xl:px-3"
+                  className="whitespace-nowrap lg:px-3"
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="hidden xl:inline">{label}</span>
+                  <span className="hidden lg:inline">{label}</span>
                 </Button>
               );
             })}

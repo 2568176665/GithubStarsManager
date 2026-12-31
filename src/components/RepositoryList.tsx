@@ -722,7 +722,7 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
         {/* Statistics and view mode: the layout switch remains at the toolbar's far right. */}
         <div className={`ml-auto flex w-full flex-col items-end gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3 ${disableCardAnimations ? 'repository-list-syncing' : ''}`}>
           <div className="app-context-row-copy text-xs text-muted-foreground dark:text-muted-foreground mt-0.5 sm:text-right tabular-nums">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <div>
                 {t('repositoryList.showing-startindex-endindex-of-v3-repositories', { startIndex: startIndex, endIndex: endIndex, v3: filteredRepositories.length })}
                 {repositories.length !== filteredRepositories.length && (
