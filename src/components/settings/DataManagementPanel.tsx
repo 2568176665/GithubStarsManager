@@ -56,6 +56,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { removePersistedSnapshot } from '../../store/persistence/storage';
 import { useShallow } from 'zustand/react/shallow';
 import { IncludeKeysToggle } from './IncludeKeysToggle';
+import { CloudSyncSection } from './CloudSyncSection';
 import type { 
   Repository, 
   Release, 
@@ -1797,6 +1798,9 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
           </div>
         </div>
       </section>
+
+      {/* Cloud Sync & v2.0 Workspace Snapshot */}
+      <CloudSyncSection />
 
       {/* Data Cleanup Suggestions */}
       {cleanupSuggestions.length > 0 && (
