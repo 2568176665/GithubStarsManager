@@ -475,7 +475,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         >
           <div className="context-sidebar-head">
             <div>
-              <p className="app-side-eyebrow">{t('settingsPanel.preferences-label')}</p>
               <h2 className="app-side-title">{t('settingsPanel.settings')}</h2>
             </div>
           </div>
@@ -536,8 +535,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         {/* 内容区域 */}
         <div className="workspace-content app-workspace-content">
           <WorkspacePageHeader
-            eyebrow={t('settingsPanel.preferences-label')}
-            section={t('settingsPanel.settings')}
             title={t('settingsPanel.settings')}
             meta={(
               <span className="app-workspace-meta-pill">

@@ -221,8 +221,6 @@ const RepositoriesView = React.memo(({
       />
       <div className="workspace-content app-workspace-content space-y-5">
         <WorkspacePageHeader
-          eyebrow={t('categorySidebar.workspace-label')}
-          section={t('header.menu-repositories')}
           title={selectedCategory === 'all'
             ? t('categorySidebar.all-repositories')
             : currentCategory?.name ?? t('categorySidebar.all-repositories')}

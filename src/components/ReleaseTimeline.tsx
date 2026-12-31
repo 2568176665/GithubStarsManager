@@ -966,7 +966,6 @@ export const ReleaseTimeline: React.FC = () => {
     >
       <div className="context-sidebar-head">
         <div>
-          <p className="app-side-eyebrow">{t('releaseTimeline.inbox-label')}</p>
           <h3 className="app-side-title">
             {t('releaseTimeline.filters')}
           </h3>
@@ -1269,12 +1268,7 @@ export const ReleaseTimeline: React.FC = () => {
           {releaseContextSidebar}
           <div className="workspace-content app-workspace-content">
             <WorkspacePageHeader
-              eyebrow={t('releaseTimeline.inbox-label')}
-              section={t('app:header.menu-releases')}
               title={t('releaseTimeline.release-timeline')}
-              description={t('releaseTimeline.latest-releases-from-your-activereleaserepocount', {
-                activeReleaseRepoCount: subscribedRepoCount,
-              })}
               actions={releaseHeaderActions}
             />
             {releaseToolbar}
@@ -1327,8 +1321,6 @@ export const ReleaseTimeline: React.FC = () => {
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <WorkspacePageHeader
-          eyebrow={t('releaseTimeline.inbox-label')}
-          section={t('app:header.menu-releases')}
           title={t('releaseTimeline.release-timeline')}
           description={t('releaseTimeline.latest-releases-from-your-activereleaserepocount', { activeReleaseRepoCount: activeReleaseRepoCount })}
           actions={(

@@ -545,7 +545,6 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
           <div className="linear-sidebar relative w-(--app-sidebar-width) overflow-visible">
             <div className="context-sidebar-head">
               <div>
-                <p className="app-side-eyebrow">{t('categorySidebar.workspace-label')}</p>
                 <h2 className="app-side-title">{t('categorySidebar.categories')}</h2>
               </div>
             </div>

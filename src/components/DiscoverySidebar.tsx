@@ -78,7 +78,6 @@ export const DiscoverySidebar: React.FC<DiscoverySidebarProps> = ({
     <div className="flex h-full min-h-0 w-full shrink-0 flex-col">
       <div className="context-sidebar-head">
         <div className="min-w-0">
-          <p className="app-side-eyebrow">{t('discoverySidebar.discovery-label')}</p>
           <h3 className="app-side-title truncate">
             {t('discoverySidebar.discovery-channels')}
           </h3>

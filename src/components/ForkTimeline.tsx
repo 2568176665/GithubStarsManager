@@ -178,7 +178,6 @@ export const ForkTimeline: React.FC = () => {
     >
       <div className="context-sidebar-head">
         <div>
-          <p className="app-side-eyebrow">{t('forkTimeline.fork-control-label')}</p>
           <h3 className="app-side-title">
             {t('forkTimeline.fork-status')}
           </h3>
@@ -287,8 +286,6 @@ export const ForkTimeline: React.FC = () => {
         <div className="workspace-content app-workspace-content">
           <div className="w-full">
       <WorkspacePageHeader
-        eyebrow={t('forkTimeline.fork-control-label')}
-        section={t('forkTimeline.fork')}
         title={t('forkTimeline.fork')}
         meta={(
           <span className="app-workspace-meta-pill">

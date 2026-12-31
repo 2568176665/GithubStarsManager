@@ -933,8 +933,6 @@ export const DiscoveryView: React.FC = React.memo(() => {
 
         <div className="workspace-content app-workspace-content flex flex-col min-h-0 min-w-0 relative">
           <WorkspacePageHeader
-            eyebrow={t('discoverySidebar.channels-section')}
-            section={t('app:header.menu-subscription')}
             title={language === 'zh'
               ? currentChannel?.name ?? t('discoveryView.repo-search')
               : discoveryChannelName(currentChannel ?? { id: 'search', name: '仓库搜索', nameEn: 'Repo Search' }, language)}

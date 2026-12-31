@@ -261,7 +261,6 @@ export const GistView: React.FC = () => {
       >
         <div className="context-sidebar-head">
           <div>
-            <p className="app-side-eyebrow">{t('gistView.library-label')}</p>
             <div className="flex items-center gap-1">
               <h2 className="app-side-title">{t('gistView.sidebar-title')}</h2>
               <Tooltip>
@@ -467,7 +466,6 @@ export const GistView: React.FC = () => {
 
       <section className="workspace-content app-workspace-content w-full min-w-0 flex-1 space-y-5 lg:self-start">
         <WorkspacePageHeader
-          eyebrow={t('gistView.library-label')}
           title={t('app:header.menu-gists')}
           meta={(
             <span className="app-workspace-meta-pill">
