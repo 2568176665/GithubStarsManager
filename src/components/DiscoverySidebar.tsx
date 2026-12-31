@@ -1,13 +1,14 @@
 import { discoveryChannelName } from '../i18n/discoveryNames';
 import { useT } from "../i18n/useT";
 import type { AppLanguage } from '../i18n/languages';
-import React from 'react';
-import { RefreshCw, Loader2, TrendingUp, Rocket, Crown, Tag, Search, Newspaper } from 'lucide-react';
+import React, { useState } from 'react';
+import { RefreshCw, Loader2, TrendingUp, Rocket, Crown, Tag, Search, Newspaper, Radar } from 'lucide-react';
 import { SiX, SiTelegram } from '@icons-pack/react-simple-icons';
 import type { DiscoveryChannel, DiscoveryChannelId, DiscoveryChannelIcon } from '../types';
 import { Button } from './ui/button';
 import { DiscoveryChannelMenu } from './DiscoveryChannelMenu';
 import { ContextSidebarBody } from './ContextSidebarBody';
+import { FollowingRadarModal } from './FollowingRadarModal';
 
 const discoveryChannelIconMap: Record<DiscoveryChannelIcon, React.ComponentType<{ className?: string }>> = {
   trending: TrendingUp,
@@ -46,6 +47,7 @@ export const DiscoverySidebar: React.FC<DiscoverySidebarProps> = ({
   language,
 }) => {
   const t = useT('discovery');
+  const [radarOpen, setRadarOpen] = useState(false);
 
   const formatLastRefresh = (timestamp: string | null | undefined) => {
     if (!timestamp) return '';
@@ -140,6 +142,18 @@ export const DiscoverySidebar: React.FC<DiscoverySidebarProps> = ({
           </section>
         ))}
       </ContextSidebarBody>
+      <div className="px-3 pb-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-full justify-start gap-2"
+          onClick={() => setRadarOpen(true)}
+        >
+          <Radar className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t('followingRadar.button')}</span>
+        </Button>
+      </div>
       <div className="context-sidebar-foot">
         <div className="app-side-foot-status">
           <span className="app-status-dot" aria-hidden="true" />
@@ -158,6 +172,7 @@ export const DiscoverySidebar: React.FC<DiscoverySidebarProps> = ({
           {lastRefresh[selectedChannel] && <span>{formatLastRefresh(lastRefresh[selectedChannel])}</span>}
         </div>
       </div>
+      <FollowingRadarModal isOpen={radarOpen} onClose={() => setRadarOpen(false)} />
     </div>
   );
 };

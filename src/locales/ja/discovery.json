@@ -200,5 +200,23 @@
     "collapse": "折りたたむ",
     "summary_one": "{{count}} 件の変化",
     "summary_other": "{{count}} 件の変化"
+  },
+  "followingRadar": {
+    "button": "Following Radar",
+    "title": "Following Radar",
+    "description": "Repositories recently starred by people you follow on GitHub.",
+    "window-label": "Time window",
+    "window-30": "Last 30d",
+    "window-60": "Last 60d",
+    "window-90": "Last 90d",
+    "sort-label": "Sort by",
+    "sort-resonance": "Most resonance",
+    "sort-recent": "Most recent",
+    "followed-count": "{{count}} following",
+    "partial-scan": "Partial scan (budget limit)",
+    "refresh": "Refresh",
+    "loading": "Scanning followed users…",
+    "empty": "No repositories found in this window.",
+    "resonance-count": "{{count}} followed starred"
   }
 }

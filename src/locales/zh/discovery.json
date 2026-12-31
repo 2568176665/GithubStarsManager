@@ -200,5 +200,23 @@
     "collapse": "收起",
     "summary_one": "{{count}} 项变化",
     "summary_other": "{{count}} 项变化"
+  },
+  "followingRadar": {
+    "button": "关注雷达",
+    "title": "关注雷达",
+    "description": "发现你关注的 GitHub 开发者近期共同 Star 的项目。",
+    "window-label": "时间窗",
+    "window-30": "近 30 天",
+    "window-60": "近 60 天",
+    "window-90": "近 90 天",
+    "sort-label": "排序方式",
+    "sort-resonance": "共鸣人数最多",
+    "sort-recent": "最近 Star",
+    "followed-count": "关注 {{count}} 人",
+    "partial-scan": "增量扫描已达预算上限",
+    "refresh": "刷新",
+    "loading": "正在扫描关注者星标…",
+    "empty": "当前时间窗内暂无结果。",
+    "resonance-count": "{{count}} 位关注者已 Star"
   }
 }
