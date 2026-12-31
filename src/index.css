@@ -2758,6 +2758,10 @@ html, body, #root, .ui-shell { width: 100%; min-width: 100%; margin: 0; }
     padding: 1rem;
   }
 
+  .context-sidebar-section { padding-block: 0.5rem; }
+
+  .context-sidebar-section .app-side-section { padding-block: 0.375rem; }
+
   .app-category-icon-grid { grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr)); }
 
   .app-category-editor-footer { align-items: stretch; flex-direction: column; }
@@ -2978,11 +2982,11 @@ so theme presets, accent colors, light/dark mode and Docker builds stay aligned.
   --app-repository-card-min-width: 18rem;
   --app-repository-display-gap: 1rem;
   --app-repository-platform-gap: 0.5rem;
-  --app-segmented-height: 2rem;
+  --app-segmented-height: 2.25rem;
   --app-segmented-padding: 0.125rem;
   --app-segmented-gap: 0.125rem;
-  --app-segmented-item-width: 1.75rem;
-  --app-segmented-item-height: 1.5rem;
+  --app-segmented-item-width: 1.875rem;
+  --app-segmented-item-height: 1.875rem;
   --app-star-range-input-height: 2rem;
   --app-diagnostic-dialog-width: 3rem;
   --app-diagnostic-card-gap: 0.75rem;

@@ -627,8 +627,8 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
       )}
 
       {/* Controls Bar */}
-      <div className="ui-toolbar app-repository-controls flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 gap-3 sm:gap-0">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+      <div className="ui-toolbar app-repository-controls flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between p-3 sm:p-4 gap-2.5 sm:gap-x-4 sm:gap-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-x-4 sm:gap-y-2">
 
           {/* AI Analysis Select */}
           <DropdownMenu>
@@ -694,8 +694,8 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
 
           {/* Description Toggle - Radio Style - 移动端优化 */}
           {!isLoading && (
-            <div className="app-repository-display-row flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <span id="repository-display-content-label" className="text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground">
+            <div className="app-repository-display-row flex flex-row flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-3">
+              <span id="repository-display-content-label" className="whitespace-nowrap shrink-0 text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground">
                 {t('repositoryList.display')}
               </span>
               <RadioGroup aria-labelledby="repository-display-content-label" value={effectiveShowAISummary ? 'ai' : 'original'} onValueChange={(value) => {
@@ -704,14 +704,14 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
                 if (nextShowAISummary === effectiveShowAISummary) return;
                 if (nextShowAISummary && !hasAnalyzedRepos) return;
                 setShowAISummary(nextShowAISummary);
-              }} className="app-compact-radio-group flex items-center space-x-3 sm:space-x-4">
-                <label onClick={() => { if (hasAnalyzedRepos && !effectiveShowAISummary) setShowAISummary(true); }} className={`flex items-center space-x-1.5 sm:space-x-2 ${hasAnalyzedRepos ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`} title={hasAnalyzedRepos ? t('repositoryList.show-ai-generated-analysis-summary') : t('repositoryList.no-ai-analysis-content-available')}>
+              }} className="app-compact-radio-group flex items-center gap-3 sm:gap-4">
+                <label onClick={() => { if (hasAnalyzedRepos && !effectiveShowAISummary) setShowAISummary(true); }} className={`flex whitespace-nowrap shrink-0 items-center space-x-1.5 sm:space-x-2 ${hasAnalyzedRepos ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`} title={hasAnalyzedRepos ? t('repositoryList.show-ai-generated-analysis-summary') : t('repositoryList.no-ai-analysis-content-available')}>
                   <RadioGroupItem value="ai" id="display-content-ai" aria-labelledby="display-content-ai-label" disabled={!hasAnalyzedRepos} />
-                  <span id="display-content-ai-label" className="text-xs font-medium text-foreground dark:text-muted-foreground sm:text-sm">{t('repositoryList.ai-analysis-2')}</span>
+                  <span id="display-content-ai-label" className="whitespace-nowrap text-xs font-medium text-foreground dark:text-muted-foreground sm:text-sm">{t('repositoryList.ai-analysis-2')}</span>
                 </label>
-                <label onClick={() => { if (effectiveShowAISummary) setShowAISummary(false); }} className="flex cursor-pointer items-center space-x-1.5 sm:space-x-2" title={t('repositoryList.show-repository-original-description')}>
+                <label onClick={() => { if (effectiveShowAISummary) setShowAISummary(false); }} className="flex cursor-pointer whitespace-nowrap shrink-0 items-center space-x-1.5 sm:space-x-2" title={t('repositoryList.show-repository-original-description')}>
                   <RadioGroupItem value="original" id="display-content-original" aria-labelledby="display-content-original-label" />
-                  <span id="display-content-original-label" className="text-xs font-medium text-foreground dark:text-muted-foreground sm:text-sm">{t('repositoryList.original')}</span>
+                  <span id="display-content-original-label" className="whitespace-nowrap text-xs font-medium text-foreground dark:text-muted-foreground sm:text-sm">{t('repositoryList.original')}</span>
                 </label>
               </RadioGroup>
             </div>
@@ -720,7 +720,7 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
         </div>
 
         {/* Statistics and view mode: the layout switch remains at the toolbar's far right. */}
-        <div className={`ml-auto flex w-full flex-col items-end gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3 ${disableCardAnimations ? 'repository-list-syncing' : ''}`}>
+        <div className={`ml-auto flex w-full flex-row flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-3 ${disableCardAnimations ? 'repository-list-syncing' : ''}`}>
           <div className="app-context-row-copy text-xs text-muted-foreground dark:text-muted-foreground mt-0.5 sm:text-right tabular-nums">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <div>
@@ -752,57 +752,57 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
           </div>
 
           {!isLoading && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 shrink-0">
-                  <BarChart3 className="h-4 w-4" />
-                  <span className="hidden md:inline">{t('starAnalytics.tools-button')}</span>
-                  <ChevronDown className="h-3.5 w-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => setShowStarAnalytics(true)}>
-                  <BarChart3 className="mr-2 h-4 w-4" />
-                  {t('starAnalytics.title')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setShowStarGraph(true)}>
-                  <Network className="mr-2 h-4 w-4" />
-                  {t('starGraph.title')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setShowLocalRules(true)}>
-                  <Workflow className="mr-2 h-4 w-4" />
-                  {t('localRules.title')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+            <div className="flex items-center gap-2 shrink-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 shrink-0">
+                    <BarChart3 className="h-4 w-4" />
+                    <span className="hidden md:inline">{t('starAnalytics.tools-button')}</span>
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setShowStarAnalytics(true)}>
+                    <BarChart3 className="mr-2 h-4 w-4" />
+                    {t('starAnalytics.title')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setShowStarGraph(true)}>
+                    <Network className="mr-2 h-4 w-4" />
+                    {t('starGraph.title')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setShowLocalRules(true)}>
+                    <Workflow className="mr-2 h-4 w-4" />
+                    {t('localRules.title')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-          {!isLoading && (
-            <div className="app-segmented-control shrink-0" role="group" aria-label={t('repositoryList.repository-layout')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setRepositoryViewMode('grid')}
-                aria-pressed={repositoryViewMode === 'grid'}
-                aria-label={t('repositoryList.grid-view')}
-                className="app-segmented-control-item"
-                title={t('repositoryList.grid-view')}
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setRepositoryViewMode('list')}
-                aria-pressed={repositoryViewMode === 'list'}
-                aria-label={t('repositoryList.list-view')}
-                className="app-segmented-control-item"
-                title={t('repositoryList.list-view')}
-              >
-                <List className="w-4 h-4" />
-              </Button>
+              <div className="app-segmented-control shrink-0" role="group" aria-label={t('repositoryList.repository-layout')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setRepositoryViewMode('grid')}
+                  aria-pressed={repositoryViewMode === 'grid'}
+                  aria-label={t('repositoryList.grid-view')}
+                  className="app-segmented-control-item"
+                  title={t('repositoryList.grid-view')}
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setRepositoryViewMode('list')}
+                  aria-pressed={repositoryViewMode === 'list'}
+                  aria-label={t('repositoryList.list-view')}
+                  className="app-segmented-control-item"
+                  title={t('repositoryList.list-view')}
+                >
+                  <List className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           )}
         </div>

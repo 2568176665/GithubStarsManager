@@ -610,10 +610,11 @@ export const GistView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-sm text-muted-foreground dark:text-muted-foreground">
-          <span>{t('gistView.v1-gists', { v1: visibleGistResults.length })}</span>
-          {gistSearchFilters.query && <span>{t('gistView.search-applied')}</span>}
-        </div>
+        {gistSearchFilters.query && (
+          <div className="flex items-center justify-end text-sm text-muted-foreground dark:text-muted-foreground">
+            <span>{t('gistView.search-applied')}</span>
+          </div>
+        )}
 
         {visibleGistResults.length > 0 ? (
           <div className="app-flat-list app-gist-list">

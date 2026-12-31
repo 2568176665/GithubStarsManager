@@ -1,4 +1,5 @@
 import { MemoryRouter } from 'react-router-dom';
+import { TooltipProvider } from './components/ui/tooltip';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,6 +24,7 @@ const mocks = vi.hoisted(() => {
       sortOrder: 'desc',
     },
     repositories: [],
+    releases: [],
     githubToken: 'test-token',
     setSelectedCategory: vi.fn(),
     similarView: null,
@@ -187,6 +189,7 @@ vi.mock('./components/CategoryEditModal', () => ({
 }));
 vi.mock('./hooks/useDialog', () => ({
   useDialog: () => ({ toast: vi.fn(), confirm: vi.fn().mockResolvedValue(true) }),
+  useOptionalDialog: () => ({ toast: vi.fn(), confirm: vi.fn().mockResolvedValue(true) }),
 }));
 vi.mock('./features/repositories/hooks/useCategorySyncActions', () => ({
   useCategorySyncActions: () => ({ forceSyncToBackend: vi.fn().mockResolvedValue(undefined) }),
@@ -332,13 +335,21 @@ vi.mock('./components/ListsPushIndicator', () => ({ ListsPushIndicator: () => nu
 
 import App from './App';
 
+const renderAppUi = () => (
+  <MemoryRouter>
+    <TooltipProvider>
+      <App />
+    </TooltipProvider>
+  </MemoryRouter>
+);
+
 const switchView = async (
   rerender: (ui: React.ReactElement) => void,
   view: string,
 ) => {
   mocks.storeState.currentView = view;
   await act(async () => {
-    rerender(<MemoryRouter><App /></MemoryRouter>);
+    rerender(renderAppUi());
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
@@ -364,7 +375,7 @@ describe('App route-aware context sidebars', () => {
   });
 
   it('repositories 路由：唯一 repositories 侧栏，含分类管理与分类集合，不串台其他路由控件', async () => {
-    render(<MemoryRouter><App /></MemoryRouter>);
+    render(renderAppUi());
 
     const sidebar = await screen.findByLabelText('仓库分类');
     expect(sidebar.getAttribute('data-context-sidebar')).toBe('repositories');
@@ -378,21 +389,21 @@ describe('App route-aware context sidebars', () => {
   });
 
   it('gists 路由：唯一 gists 侧栏，含 All/Starred/Mine，不串台仓库分类与其他路由控件', async () => {
-    const { rerender } = render(<MemoryRouter><App /></MemoryRouter>);
+    const { rerender } = render(renderAppUi());
     await screen.findByLabelText('仓库分类');
     await switchView(rerender, 'gists');
 
     const sidebar = await screen.findByLabelText('Gist 上下文侧栏', {}, { timeout: 5000 });
     expect(sidebar.getAttribute('data-context-sidebar')).toBe('gists');
     expect(document.querySelectorAll('[data-context-sidebar]')).toHaveLength(1);
-    expect(within(sidebar).getByRole('button', { name: /^全部 gist/ })).toBeInTheDocument();
-    expect(within(sidebar).getByRole('button', { name: /^星标 gist/ })).toBeInTheDocument();
-    expect(within(sidebar).getByRole('button', { name: /^我的 gist/ })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('button', { name: /^全部 Gist/ })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('button', { name: /^星标 Gist/ })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('button', { name: /^我的 Gist/ })).toBeInTheDocument();
     expectNoForeignControls();
   });
 
   it('subscription 路由：唯一 discovery 侧栏，含发现频道，不串台仓库分类与其他路由控件', async () => {
-    const { rerender } = render(<MemoryRouter><App /></MemoryRouter>);
+    const { rerender } = render(renderAppUi());
     await screen.findByLabelText('仓库分类');
     await switchView(rerender, 'subscription');
 
@@ -404,7 +415,7 @@ describe('App route-aware context sidebars', () => {
   }, 25000);
 
   it('releases 路由：唯一 releases 侧栏，含发布筛选且不串台仓库分类', async () => {
-    const { rerender } = render(<MemoryRouter><App /></MemoryRouter>);
+    const { rerender } = render(renderAppUi());
     await screen.findByLabelText('仓库分类');
     await switchView(rerender, 'releases');
 
@@ -418,7 +429,7 @@ describe('App route-aware context sidebars', () => {
   });
 
   it('forks 路由：唯一 forks 侧栏，拥有者属于页面作用域且不串台仓库分类', async () => {
-    const { rerender } = render(<MemoryRouter><App /></MemoryRouter>);
+    const { rerender } = render(renderAppUi());
     await screen.findByLabelText('仓库分类');
     await switchView(rerender, 'forks');
 
@@ -434,7 +445,7 @@ describe('App route-aware context sidebars', () => {
   });
 
   it('settings 路由：唯一 settings 侧栏，含设置标签且不串台仓库分类', async () => {
-    const { rerender } = render(<MemoryRouter><App /></MemoryRouter>);
+    const { rerender } = render(renderAppUi());
     await screen.findByLabelText('仓库分类');
     await switchView(rerender, 'settings');
 
@@ -447,7 +458,7 @@ describe('App route-aware context sidebars', () => {
   });
 
   it('连续切换路由时上一路由的侧栏被卸载，不残留重复 data-context-sidebar', async () => {
-    const { rerender } = render(<MemoryRouter><App /></MemoryRouter>);
+    const { rerender } = render(renderAppUi());
     await screen.findByLabelText('仓库分类');
     expect(document.querySelectorAll('[data-context-sidebar]')).toHaveLength(1);
 
