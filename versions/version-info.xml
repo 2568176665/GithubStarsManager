@@ -736,4 +736,20 @@
     </changelog>
     <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
   </version>
+  <version>
+    <number>0.9.7</number>
+    <releaseDate>2026-12-31</releaseDate>
+    <changelog>
+      <item>fix(gists,discovery): 保留未填模板占位符、SVG 沙箱跟随系统深浅主题，并优化语义搜索禁用平台筛选的 Tooltip 与空态提示。</item>
+      <item>perf(vector): 并发拉取 README 管线并默认提升 embedConcurrency 至 3。</item>
+      <item>fix(logging,releases): 移植 Release 紧凑化工具、忽略无害 ResizeObserver 与 compare 404 错误并收敛控制台日志输出。</item>
+      <item>feat(releases,forks): 升级风险识别、周期简报、Webhook 校验与多分支巡检分类模块，并在界面接入 Release 周期简报抽屉、规则与缓存紧凑化维护弹窗以及资产行内联 SHA-256 校验和标签。</item>
+      <item>feat(settings): 移植并接入工作区快照 v2.0（导出/预览/原子恢复）与 GitHub Secret Gist 多模块云同步（创建绑定、口令 AES-GCM 加密、推送/拉取预览与解绑）。</item>
+      <item>feat(gists): 接入 SVG 沙箱预览切换、模板变量填充、单条与批量 Markdown/JSON 导出、筛选重置事件监听及本地文件夹树管理。</item>
+      <item>feat(forks,notifications,discovery): 接入 Fork 工作流状态归一化、领先 Fork 探索弹窗、Header 通知收件箱抽屉（Watch Inbox）及发现页关注雷达弹窗（Following Radar），并补齐对应 GitHub API 方法。</item>
+      <item>feat(repositories): 接入星标分析与清理（Overview/Hygiene）、星标关系图谱（SVG 力导向交互）及本地自动规则（增删启停、干跑预览、一键应用与撤销），按需挂载并同步补齐 10 种语言包。</item>
+      <item>chore: 保持 Repository 投影与 Worker 侧 REPOSITORY_FIELDS 不变（采纳状态未接 D1）；移除项目内 .agents/skills 与 skills-lock.json。</item>
+    </changelog>
+    <downloadUrl>https://github.com/2568176665/GithubStarsManager</downloadUrl>
+  </version>
 </versions>
