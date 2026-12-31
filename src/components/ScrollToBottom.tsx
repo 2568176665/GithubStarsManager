@@ -89,12 +89,12 @@ export const ScrollToBottom: React.FC<ScrollToBottomProps> = ({
         flex items-center justify-center
         w-12 h-12
         bg-card dark:bg-accent/60
-        text-muted-foreground dark:text-muted-foreground
+        text-muted-foreground
         rounded-full
-        shadow-lg hover:shadow-xl
-        border border-border dark:border-border
-        transform transition-[opacity,transform,background-color] duration-300 ease-out
-        hover:scale-110 hover:bg-accent dark:hover:bg-card/[0.1]
+        shadow-elevated
+        border border-border
+        transform transition-[opacity,transform,background-color] duration-200 ease-out
+        hover:bg-accent dark:hover:bg-card/[0.1]
         focus:outline-none focus:ring-2 focus:ring-ring/60 focus:ring-offset-2
         dark:focus:ring-offset-gray-900
         ${isVisible && !readmeModalOpen

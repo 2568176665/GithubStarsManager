@@ -31,7 +31,7 @@ describe('Composer', () => {
     const shell = container.querySelector('[data-slot="composer-shell"]');
 
     expect(textarea).toHaveClass('focus-visible:outline-none', 'focus-visible:ring-0');
-    expect(shell).toHaveClass('focus-within:border-foreground/20', 'focus-within:ring-2', 'focus-within:ring-foreground/10');
+    expect(shell).toHaveClass('focus-within:border-ring', 'focus-within:ring-2', 'focus-within:ring-(--ui-focus-ring)');
   });
 
   it('leaves comfortable space below the composer', () => {

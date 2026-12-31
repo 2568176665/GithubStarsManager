@@ -389,7 +389,7 @@ const RepositoryChatSheet: React.FC<RepositoryChatSheetProps> = ({
           {showHistory ? (
             <>
               <button type="button" className="absolute inset-0 z-10 bg-black/20 md:hidden" onClick={() => setShowHistory(false)} aria-label={t('repositoryChatSheet.close-history')} />
-              <aside className="absolute inset-y-0 left-0 z-20 w-64 shrink-0 border-r border-border bg-card p-3 shadow-xl md:static md:z-auto md:shadow-none">
+              <aside className="absolute inset-y-0 left-0 z-20 w-64 shrink-0 border-r border-border bg-card p-3 shadow-elevated md:static md:z-auto md:shadow-none">
                 <RepositoryChatHistoryPanel
                   sessions={sessions}
                   activeSessionId={activeSession?.id}
@@ -408,7 +408,7 @@ const RepositoryChatSheet: React.FC<RepositoryChatSheetProps> = ({
           <div className="relative min-h-0 min-w-0 flex-1">
             <div ref={messageRegionRef} onScroll={handleRegionScroll} className="h-full overflow-y-auto px-4 sm:px-6">
               {error ? (
-                <div className="mx-auto mt-16 max-w-md rounded-2xl border border-destructive/30 bg-destructive/5 px-5 py-4 text-center text-sm text-destructive">
+                <div className="mx-auto mt-16 max-w-md rounded-xl border border-destructive/30 bg-destructive/5 px-5 py-4 text-center text-sm text-destructive">
                   <p>{error}</p>
                   <Button
                     type="button"
@@ -425,12 +425,12 @@ const RepositoryChatSheet: React.FC<RepositoryChatSheetProps> = ({
                 </div>
               ) : isLoading ? (
                 <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pt-8" role="status" aria-label={t('repositoryChatSheet.restoring-conversation')}>
-                  <div className="ml-auto h-12 w-2/3 animate-pulse rounded-3xl bg-muted" />
-                  <div className="h-28 w-full animate-pulse rounded-2xl bg-muted/60" />
-                  <div className="h-20 w-4/5 animate-pulse rounded-2xl bg-muted/40" />
+                  <div className="ml-auto h-12 w-2/3 animate-pulse rounded-xl bg-muted" />
+                  <div className="h-28 w-full animate-pulse rounded-lg bg-muted/60" />
+                  <div className="h-20 w-4/5 animate-pulse rounded-lg bg-muted/40" />
                 </div>
               ) : !canChat ? (
-                <div className="mx-auto mt-20 flex max-w-md flex-col items-center gap-4 rounded-3xl border border-dashed border-border px-6 py-8 text-center">
+                <div className="mx-auto mt-20 flex max-w-md flex-col items-center gap-4 rounded-xl border border-dashed border-border px-6 py-8 text-center">
                   <MessageSquareText className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
                   <div className="space-y-1">
                     <p className="text-sm font-medium">{t('repositoryChatSheet.repository-chat-is-not-ready')}</p>

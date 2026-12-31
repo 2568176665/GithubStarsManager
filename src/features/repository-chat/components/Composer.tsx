@@ -66,7 +66,7 @@ export const Composer: React.FC<{
       ) : null}
       <div
         data-slot="composer-shell"
-        className="rounded-[24px] border border-border bg-background/90 p-2 shadow-[0_8px_30px_rgb(0_0_0/0.08)] backdrop-blur transition-[border-color,box-shadow] focus-within:border-foreground/20 focus-within:ring-2 focus-within:ring-foreground/10"
+        className="rounded-xl border border-border bg-card p-2 shadow-subtle transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-(--ui-focus-ring)"
       >
         <label className="sr-only" htmlFor="repository-chat-draft">{t('repositoryChatSheet.question')}</label>
         <textarea
