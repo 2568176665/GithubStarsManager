@@ -9,6 +9,7 @@ import { useDiscoveryRepoActions } from '../features/discovery/hooks/useDiscover
 import { useTranslatedDescription } from '../hooks/useTranslatedDescription';
 import { avatarSrc } from '../services/avatarUrl';
 import { isArchivedRepository } from '../utils/repositoryHealth';
+import { formatNumber, getLanguageColor } from '../utils/repositoryDisplay';
 import { ReadmeModal } from './ReadmeModal';
 import { WeeklyIssueModal } from './WeeklyIssueModal';
 import { XTweetModal } from './XTweetModal';
@@ -56,24 +57,6 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
   const [tweetModalOpen, setTweetModalOpen] = useState(false);
   // Telegram 频道："查看消息原文"弹窗
   const [telegramModalOpen, setTelegramModalOpen] = useState(false);
-
-  const formatNumber = (num: number) => {
-    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
-    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
-    return num.toString();
-  };
-
-  const languageColors = useMemo(() => ({
-    JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
-    Java: '#b07219', 'C++': '#f34b7d', C: '#555555', 'C#': '#239120',
-    Go: '#00ADD8', Rust: '#dea584', PHP: '#4F5D95', Ruby: '#701516',
-    Swift: '#fa7343', Kotlin: '#A97BFF', Dart: '#00B4AB',
-    Shell: '#89e051', HTML: '#e34c26', CSS: '#1572B6',
-  }), []);
-
-  const getLanguageColor = (lang: string | null) => {
-    return languageColors[lang as keyof typeof languageColors] || '#6b7280';
-  };
 
   const rankBadgeClass = useMemo(() => {
     return 'bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground';

@@ -463,7 +463,7 @@ describe('MarkdownRenderer', () => {
         expect(downloadButton).toBeInTheDocument();
 
         fireEvent.click(downloadButton);
-        await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(selectedSrc));
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(selectedSrc, { signal: expect.any(AbortSignal) }));
       } finally {
         anchorClick.mockRestore();
         vi.unstubAllGlobals();

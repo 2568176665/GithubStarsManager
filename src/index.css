@@ -263,9 +263,9 @@ html:has(body[data-scroll-locked]) { overflow: hidden !important; }
 
   /* Typography stacks (theme presets may swap families). Inter leads the
   latin stack for the premium SaaS voice; CJK falls through to the OS face. */
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 
   /* Elevation recipes consumed by the Tailwind boxShadow tokens. */
   --shadow-color: 0 0% 0%;

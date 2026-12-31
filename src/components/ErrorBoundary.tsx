@@ -1,3 +1,4 @@
+import { AlertTriangle } from 'lucide-react';
 import { Button } from './ui/button';
 import React, { Component, ReactNode } from 'react';
 import { PROJECT_ISSUES_URL } from '../constants/project';
@@ -144,7 +145,9 @@ export class ErrorBoundary extends Component<Props, State> {
         <div role="alert" className={containerClass}>
           <div className="max-w-lg w-full bg-card dark:bg-card rounded-lg border border-border shadow-lg p-6">
             <div className="text-center">
-              <div className="text-5xl mb-4" aria-hidden="true">😵</div>
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive" aria-hidden="true">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
               <h1 className="text-xl font-bold text-foreground dark:text-foreground mb-2">
                 {strings.title}
               </h1>

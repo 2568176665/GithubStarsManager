@@ -1,4 +1,6 @@
 import { useT } from "../i18n/useT";
+import { getIntlLocale } from '../i18n/format';
+import { logger } from '../services/logger';
 import React, { useState, useCallback, useRef } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Database, Key, Link, Loader2, Moon, Sun } from 'lucide-react';
 import { Github } from './ui/brand-icons';
@@ -176,7 +178,7 @@ export const LoginScreen: React.FC = () => {
       setGitHubToken(result.githubToken);
       setUser(result.user);
       void syncBackendData().catch((err) => {
-        console.warn('Initial sync after auth token login failed:', err);
+        logger.warn('login', 'Initial sync after auth token login failed', { error: err instanceof Error ? err.message : String(err) });
       });
     } catch (err) {
       setBackendApiSecret(previousApiSecret);
@@ -210,9 +212,9 @@ export const LoginScreen: React.FC = () => {
         setError(t('loginScreen.signed-in-but-failed-to-save-github-token-to-bac'));
       }
 
-      console.log('Successfully authenticated user:', user);
+      logger.info('login', 'Successfully authenticated user', { login: user.login });
     } catch (error) {
-      console.error('Authentication failed:', error);
+      logger.errorFromError('login', 'Authentication failed', error);
       setError(
         error instanceof Error
           ? error.message
@@ -385,14 +387,8 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <div className="relative flex min-h-screen bg-background p-4 text-foreground transition-colors duration-300 sm:p-6">
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[28rem] w-[46rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -bottom-48 -left-32 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -right-32 -bottom-48 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-      </div>
-
       <div className="fixed right-4 top-4 z-50 flex items-center gap-2">
-        <div className="flex items-center overflow-hidden rounded-md border border-border bg-card/80 shadow-sm backdrop-blur-sm">
+        <div className="flex items-center overflow-hidden rounded-md border border-border bg-card shadow-sm">
           <Select value={language} onValueChange={(value) => setLanguage(value as AppLanguage)}>
             <SelectTrigger aria-label={t('loginScreen.interface-language')} className="h-9 w-[150px] rounded-none border-0 bg-transparent shadow-none focus:ring-0 focus:ring-offset-0">
               <SelectValue />
@@ -409,7 +405,7 @@ export const LoginScreen: React.FC = () => {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button type="button" variant="ghost" size="icon" className="border border-border bg-card/80 shadow-sm backdrop-blur-sm" onClick={() => setThemeMode(theme === 'light' ? 'dark' : 'light')} aria-label={t('loginScreen.toggle-theme')}>
+            <Button type="button" variant="ghost" size="icon" className="border border-border bg-card shadow-sm" onClick={() => setThemeMode(theme === 'light' ? 'dark' : 'light')} aria-label={t('loginScreen.toggle-theme')}>
               {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </Button>
           </TooltipTrigger>
@@ -427,7 +423,7 @@ export const LoginScreen: React.FC = () => {
           <p className="text-sm text-muted-foreground">{t('loginScreen.ai-powered-repository-management')}</p>
         </div>
 
-        <Card className="relative overflow-hidden border-border bg-card p-0 shadow-lg shadow-black/5">
+        <Card className="relative overflow-hidden border-border bg-card p-0 shadow-sm">
           <div className={cn('relative grid', showsTokenPermissions && 'lg:grid-cols-2')}>
             <div className="relative flex flex-col justify-center overflow-hidden px-6 py-12 sm:px-8">
               <LoginCardPattern />
@@ -466,7 +462,7 @@ export const LoginScreen: React.FC = () => {
                     <div className="h-2 w-2 rounded-full bg-success" />
                     <span className="text-sm font-medium">{t('loginScreen.cachedrepocount-repositories-cached', { cachedRepoCount: cachedRepoCount })}</span>
                   </div>
-                  {cachedLastSync && <p className="mt-1 text-xs text-success">{t('loginScreen.last-sync')} {new Date(cachedLastSync).toLocaleString()}</p>}
+                  {cachedLastSync && <p className="mt-1 text-xs text-success">{t('loginScreen.last-sync')} {new Date(cachedLastSync).toLocaleString(getIntlLocale(language))}</p>}
                 </div>
               )}
 

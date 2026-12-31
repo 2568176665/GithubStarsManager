@@ -20,15 +20,13 @@ import { formatUnreadBadgeCount } from '../features/notifications/application/wa
 
 const MENU_META: Record<HeaderMenuId, {
   icon: React.ComponentType<{ className?: string }>;
-  labelZh: string;
-  labelEn: string;
 }> = {
-  repositories: { icon: Search, labelZh: '仓库', labelEn: 'Repositories' },
-  gists: { icon: FileCode2, labelZh: 'Gist', labelEn: 'Gist' },
-  releases: { icon: Calendar, labelZh: '发布', labelEn: 'Releases' },
-  forks: { icon: GitFork, labelZh: '复刻', labelEn: 'Forks' },
-  subscription: { icon: Compass, labelZh: '发现', labelEn: 'Discover' },
-  settings: { icon: Settings, labelZh: '设置', labelEn: 'Settings' },
+  repositories: { icon: Search },
+  gists: { icon: FileCode2 },
+  releases: { icon: Calendar },
+  forks: { icon: GitFork },
+  subscription: { icon: Compass },
+  settings: { icon: Settings },
 };
 
 export const Header: React.FC = () => {

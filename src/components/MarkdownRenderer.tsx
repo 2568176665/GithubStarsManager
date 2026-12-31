@@ -15,7 +15,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkAlert from 'remark-github-blockquote-alert';
 import remarkGemoji from 'remark-gemoji';
-import { Copy, Check, Download } from 'lucide-react';
+import { Copy, Check, Download, Loader2 } from 'lucide-react';
 import hljs from 'highlight.js';
 import MermaidBlock from './MermaidBlock';
 import { githubMarkdownSchema } from '../utils/sanitizeSchema';
@@ -549,7 +549,17 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
     try {
       // Download what is actually on screen: a `<picture>` may have selected a
       // `<source>` while `imageUrl` is only the fallback.
-      const response = await fetch(selectedImageUrl);
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+      let response: Response;
+      try {
+        response = await fetch(selectedImageUrl, { signal: controller.signal });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
       const blob = await response.blob();
       objectUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -828,7 +838,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                 className="h-8 w-8 p-0 bg-overlay-foreground/10 hover:bg-overlay-foreground/20 text-overlay-foreground/80 hover:text-overlay-foreground rounded-lg transition-colors backdrop-blur-sm"
                 title={t('markdownRenderer.download-image')}
               >
-                <Download className={`w-4 h-4 ${isDownloading ? 'animate-bounce' : ''}`} />
+                {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Download className="w-4 h-4" aria-hidden="true" />}
               </Button>
               <Button
                 type="button"

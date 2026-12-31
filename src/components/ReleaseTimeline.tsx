@@ -1522,7 +1522,7 @@ export const ReleaseTimeline: React.FC = () => {
                 >
                   <span className="flex items-center space-x-2">
                     {hasUnread && (
-                      <span className="w-1.5 h-1.5 bg-primary rounded-full flex-shrink-0 animate-pulse"></span>
+                      <span className="w-1.5 h-1.5 bg-primary rounded-full flex-shrink-0"></span>
                     )}
                     <span className="flex items-center justify-center w-6 h-6 bg-primary/20 rounded flex-shrink-0">
                       <LayoutGrid className="w-3.5 h-3.5 text-primary" />

@@ -1,4 +1,5 @@
 import { isAppLanguage, type AppLanguage } from '../i18n/languages';
+import { translateBackendErrorCode } from './userFacingError';
 
 const ERROR_MESSAGES: Record<string, { zh: string; en: string }> = {
   // Auth
@@ -85,9 +86,12 @@ function getCurrentLanguage(): AppLanguage {
 
 export function translateBackendError(code: string | undefined, fallback: string): string {
   if (!code) return fallback;
+  const lang = getCurrentLanguage();
+  // Prefer the 10-language i18next `errors` namespace when available.
+  const localized = translateBackendErrorCode(code, lang);
+  if (localized && localized !== `backend.${code}`) return localized;
   const entry = ERROR_MESSAGES[code];
   if (!entry) return fallback;
-  const lang = getCurrentLanguage();
   return lang === 'zh' ? entry.zh : entry.en;
 }
 

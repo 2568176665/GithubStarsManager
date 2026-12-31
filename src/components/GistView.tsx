@@ -6,6 +6,7 @@ import { useT } from '../i18n/useT';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
@@ -263,18 +264,25 @@ export const GistView: React.FC = () => {
             <p className="app-side-eyebrow">{t('gistView.library-label')}</p>
             <div className="flex items-center gap-1">
               <h2 className="app-side-title">{t('gistView.sidebar-title')}</h2>
-              <div className="group relative">
-                <HelpCircle className="h-3.5 w-3.5 cursor-help text-muted-foreground dark:text-muted-foreground/70" />
-                <div className="gist-access-help-popover absolute left-0 top-full mt-2 w-72 max-w-xs whitespace-normal rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground shadow-lg opacity-0 invisible transition-[opacity,visibility] duration-150 break-words group-hover:visible group-hover:opacity-100 dark:border-border dark:bg-card dark:text-muted-foreground">
-                  <p className="mb-1 font-medium text-foreground dark:text-foreground">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={t('gistView.gist-access-requires-the-gist-scope')}
+                    className="inline-flex items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-focus-ring)"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="start" className="max-w-xs whitespace-normal break-words border border-border bg-card p-3 text-xs text-muted-foreground shadow-dialog">
+                  <p className="mb-1 font-medium text-foreground">
                     {t('gistView.gist-access-requires-the-gist-scope')}
                   </p>
                   <p className="leading-relaxed">
                     {t('gistView.if-your-private-gists-are-missing-or-you-cannot')}
                   </p>
-                  <div className="absolute bottom-full left-3 -mb-px h-2 w-2 rotate-45 border-l border-t border-border bg-card dark:border-border dark:bg-card"></div>
-                </div>
-              </div>
+                </TooltipContent>
+              </Tooltip>
             </div>
           </div>
         </div>

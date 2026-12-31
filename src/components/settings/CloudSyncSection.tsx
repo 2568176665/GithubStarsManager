@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useT } from '../../i18n/useT';
+import { getIntlLocale } from '../../i18n/format';
 import { useAppStore } from '../../store/useAppStore';
 import { useOptionalDialog } from '../../hooks/useDialog';
 import { Button } from '../ui/button';
@@ -41,6 +42,7 @@ interface PendingSnapshotRestore {
 
 export const CloudSyncSection: React.FC = () => {
   const t = useT('settings');
+  const language = useAppStore((state) => state.language);
   const dialog = useOptionalDialog();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingSnapshot, setPendingSnapshot] = useState<PendingSnapshotRestore | null>(null);
@@ -251,7 +253,7 @@ export const CloudSyncSection: React.FC = () => {
               </div>
               {gistSync.config.lastSyncedAt && (
                 <div>
-                  {t('gistSync.last-synced')}: {new Date(gistSync.config.lastSyncedAt).toLocaleString()}
+                  {t('gistSync.last-synced')}: {new Date(gistSync.config.lastSyncedAt).toLocaleString(getIntlLocale(language))}
                 </div>
               )}
             </div>

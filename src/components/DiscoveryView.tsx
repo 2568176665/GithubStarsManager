@@ -946,27 +946,25 @@ export const DiscoveryView: React.FC = React.memo(() => {
               </span>
             ) : undefined}
             actions={selectedDiscoveryChannel !== 'code-search' ? (
-              <div className="relative group/refresh shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => refreshChannel(selectedDiscoveryChannel, 1, false)}
-                  disabled={currentIsLoading || isAnalyzing}
-                  className="ui-icon-button"
-                  title={t('discoveryView.refresh')}
-                  aria-label={t('discoveryView.refresh')}
-                >
-                  <RefreshCw className={`w-4 h-4 ${currentIsLoading ? 'animate-spin' : ''}`} />
-                </Button>
-                {selectedDiscoveryChannel === 'hot-release' && (
-                  <div className="absolute top-full mt-2 right-0 z-50 opacity-0 group-hover/refresh:opacity-100 translate-y-1 group-hover/refresh:translate-y-0 transition-[opacity,translate] duration-200 pointer-events-none">
-                    <div className="bg-popover text-popover-foreground border border-border text-xs rounded-lg px-3 py-2 whitespace-nowrap shadow-lg">
-                      {t('discoveryView.each-refresh-shows-different-content')}
-                    </div>
-                    <div className="absolute -top-1 right-3 w-2 h-2 bg-popover border-t border-l border-border rotate-45" />
-                  </div>
-                )}
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => refreshChannel(selectedDiscoveryChannel, 1, false)}
+                    disabled={currentIsLoading || isAnalyzing}
+                    className="ui-icon-button shrink-0"
+                    aria-label={t('discoveryView.refresh')}
+                  >
+                    <RefreshCw className={`w-4 h-4 ${currentIsLoading ? 'animate-spin' : ''}`} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="end">
+                  {selectedDiscoveryChannel === 'hot-release'
+                    ? t('discoveryView.each-refresh-shows-different-content')
+                    : t('discoveryView.refresh')}
+                </TooltipContent>
+              </Tooltip>
             ) : undefined}
           />
           {/* 顶部工具栏 - 随滚动显示/隐藏 */}
@@ -1236,11 +1234,8 @@ export const DiscoveryView: React.FC = React.memo(() => {
 
             {currentIsLoading && allRepos.length === 0 && (
               <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-background dark:from-accent/40 dark:to-transparent flex items-center justify-center">
-                    <Loader2 className="w-7 h-7 animate-spin text-primary" />
-                  </div>
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-status-green rounded-full animate-ping opacity-75" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted">
+                  <Loader2 className="w-7 h-7 animate-spin text-primary" />
                 </div>
                 <div className="text-center space-y-1.5">
                   <p className="text-foreground dark:text-muted-foreground font-medium text-sm">
@@ -1268,7 +1263,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                         {currentChannelIconNode}
                       </div>
                     ) : (
-                      <div className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${currentChannelStyle.gradient} flex items-center justify-center shadow-md ${currentChannelStyle.shadow}`}>
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
                         {currentChannelStyle.largeIcon}
                       </div>
                     )}
@@ -1299,7 +1294,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                         {currentChannelIconNode}
                       </div>
                     ) : (
-                      <div className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${currentChannelStyle.gradient} flex items-center justify-center shadow-md ${currentChannelStyle.shadow}`}>
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
                         {currentChannelStyle.largeIcon}
                       </div>
                     )}
@@ -1332,7 +1327,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                         {currentChannelIconNode}
                       </div>
                     ) : (
-                      <div className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${currentChannelStyle.gradient} flex items-center justify-center shadow-md ${currentChannelStyle.shadow}`}>
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
                         {currentChannelStyle.largeIcon}
                       </div>
                     )}
@@ -1365,7 +1360,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                         {currentChannelIconNode}
                       </div>
                     ) : (
-                      <div className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${currentChannelStyle.gradient} flex items-center justify-center shadow-md ${currentChannelStyle.shadow}`}>
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
                         {currentChannelStyle.largeIcon}
                       </div>
                     )}
@@ -1396,7 +1391,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                         {currentChannelIconNode}
                       </div>
                     ) : (
-                      <div className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${currentChannelStyle.gradient} flex items-center justify-center shadow-md ${currentChannelStyle.shadow}`}>
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
                         {currentChannelStyle.largeIcon}
                       </div>
                     )}

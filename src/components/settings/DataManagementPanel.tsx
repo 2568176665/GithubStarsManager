@@ -1,5 +1,7 @@
 
 import { TranslateFn } from '../../i18n/useT';
+import { getIntlLocale } from '../../i18n/format';
+import { useDialog } from '../../hooks/useDialog';
 import type { AppLanguage } from '../../i18n/languages';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
@@ -279,6 +281,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
     setBackendApiSecret: state.setBackendApiSecret,
   })));
 
+  const { toast } = useDialog();
   const [confirmation, setConfirmation] = useState<DeleteConfirmation>({
     type: null,
     isOpen: false,
@@ -286,9 +289,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
   });
   const [isDeleting, setIsDeleting] = useState(false);
   const [operationLogs, setOperationLogs] = useState<OperationLog[]>([]);
-  const [showSuccessMessage, setShowSuccessMessage] = useState<string | null>(null);
   const [, setSearchHistoryVersion] = useState(0);
-  const [showErrorMessage, setShowErrorMessage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [importPreview, setImportPreview] = useState<{
@@ -315,22 +316,20 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
     const newLog: OperationLog = {
       id: Date.now().toString(),
       operation,
-      timestamp: new Date().toLocaleString(),
+      timestamp: new Date().toLocaleString(getIntlLocale(language)),
       success,
       details,
     };
     setOperationLogs((prev) => [newLog, ...prev].slice(0, 50));
-  }, []);
+  }, [language]);
 
   const showSuccess = useCallback((message: string) => {
-    setShowSuccessMessage(message);
-    setTimeout(() => setShowSuccessMessage(null), 3000);
-  }, []);
+    toast(message, 'success', { duration: 3000 });
+  }, [toast]);
 
   const showError = useCallback((message: string) => {
-    setShowErrorMessage(message);
-    setTimeout(() => setShowErrorMessage(null), 5000);
-  }, []);
+    toast(message, 'error', { duration: 5000 });
+  }, [toast]);
 
   const clearAllStorage = async () => {
     // App-owned localStorage keys and prefixes
@@ -1649,22 +1648,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
 
   return (
     <div className="space-y-8">
-      {/* Success Message */}
-      {showSuccessMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center space-x-2 px-4 py-3 bg-popover text-popover-foreground border border-border rounded-lg shadow-lg animate-in slide-in-from-top-2">
-          <CheckCircle className="w-5 h-5" />
-          <span>{showSuccessMessage}</span>
-        </div>
-      )}
-
-      {/* Error Message */}
-      {showErrorMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center space-x-2 px-4 py-3 bg-destructive/10 dark:bg-destructive/20 text-destructive dark:text-destructive rounded-lg shadow-lg animate-in slide-in-from-top-2">
-          <XCircle className="w-5 h-5" />
-          <span>{showErrorMessage}</span>
-        </div>
-      )}
-
       {/* Data Statistics */}
       <section>
         <h3 className="text-lg font-semibold text-foreground dark:text-foreground mb-4 flex items-center">
@@ -2087,7 +2070,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
             <div className="space-y-4">
               <div className="text-sm text-muted-foreground dark:text-muted-foreground">
                 <p><strong>{t('dataManagementPanel.file')}</strong> {importPreview.fileName}</p>
-                <p><strong>{t('dataManagementPanel.export-date')}</strong> {new Date(importPreview.data.exportDate).toLocaleString()}</p>
+                <p><strong>{t('dataManagementPanel.export-date')}</strong> {new Date(importPreview.data.exportDate).toLocaleString(getIntlLocale(language))}</p>
                 <p><strong>{t('dataManagementPanel.version')}</strong> {importPreview.data.appVersion}</p>
               </div>
 

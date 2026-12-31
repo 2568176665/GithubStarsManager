@@ -24,6 +24,7 @@ import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { NO_LICENSE_SENTINEL, normalizeLicense } from '../utils/licenseFilter';
 import { isArchivedRepository } from '../utils/repositoryHealth';
+import { getLanguageColor } from '../utils/repositoryDisplay';
 import { isRepoCustomized } from '../utils/repoUtils';
 import { useRepositoryCardActions } from '../features/repositories/hooks/useRepositoryCardActions';
 import { useDialog } from '../hooks/useDialog';
@@ -681,33 +682,6 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
     return num.toString();
   };
 
-  // 缓存语言颜色映射
-  const languageColors = useMemo(() => ({
-    JavaScript: '#f1e05a',
-    TypeScript: '#3178c6',
-    Python: '#3572A5',
-    Java: '#b07219',
-    'C++': '#f34b7d',
-    C: '#555555',
-    'C#': '#239120',
-    Go: '#00ADD8',
-    Rust: '#dea584',
-    PHP: '#4F5D95',
-    Ruby: '#701516',
-    Swift: '#fa7343',
-    Kotlin: '#A97BFF',
-    Dart: '#00B4AB',
-    Shell: '#89e051',
-    HTML: '#e34c26',
-    CSS: '#1572B6',
-    Vue: '#4FC08D',
-    React: '#61DAFB',
-  }), []);
-
-  const getLanguageColor = useCallback((language: string | null) => {
-    return languageColors[language as keyof typeof languageColors] || '#6b7280';
-  }, [languageColors]);
-
   // 展示平台：优先 release 资产/仓库元数据的确定性识别，无信号时回退 ai_platforms
   const displayPlatforms = useRepositoryPlatforms(repository);
 
@@ -1328,15 +1302,20 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
             <div className="flex items-center space-x-1 text-xs text-destructive dark:text-destructive" title={t('repositoryCard.ai-analysis-failed-click-ai-button-to-retry')}>
               <Bot className="w-3 h-3" />
               <span>{t('repositoryCard.failed')}</span>
-              <div className="group relative">
-                <HelpCircle className="w-3 h-3 text-destructive/70 dark:text-destructive/70 cursor-help" />
-                <div className="absolute left-0 top-full z-[9999] mt-2 w-72 max-w-xs rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-[opacity,visibility] whitespace-normal break-words shadow-lg">
-                  <p className="text-muted-foreground dark:text-muted-foreground leading-relaxed">
-                    {repository.analysis_error || (t('repositoryCard.ai-analysis-failed-please-check-ai-configuration'))}
-                  </p>
-                  <div className="absolute top-[-4px] left-3 h-2 w-2 rotate-45 transform border-l border-t border-border bg-popover"></div>
-                </div>
-              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={t('repositoryCard.ai-analysis-failed-please-check-ai-configuration')}
+                    className="inline-flex items-center rounded-sm text-destructive/70 transition-colors hover:text-destructive focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-focus-ring)"
+                  >
+                    <HelpCircle className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="start" className="max-w-xs whitespace-normal break-words border border-border bg-popover p-3 text-xs leading-relaxed text-popover-foreground shadow-dialog">
+                  {repository.analysis_error || t('repositoryCard.ai-analysis-failed-please-check-ai-configuration')}
+                </TooltipContent>
+              </Tooltip>
             </div>
           ) : displayContent.isAnalyzed ? (
             <div

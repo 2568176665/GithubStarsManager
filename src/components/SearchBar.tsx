@@ -866,7 +866,7 @@ export const SearchBar: React.FC = () => {
           <div className="flex items-center space-x-2">
             {isRealTimeSearch ? (
               <div className="flex items-center space-x-2 text-primary dark:text-primary">
-                <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
                 <span>{t('searchBar.real-time-search-mode-matching-repository-names')}</span>
               </div>
             ) : searchFilters.query ? (
