@@ -180,6 +180,14 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                 size="icon"
                 onClick={handleAnalyze}
                 disabled={!githubToken || isAnalyzing}
+                aria-busy={isAnalyzing}
+                aria-label={
+                  isAnalyzed
+                    ? t('subscriptionRepoCard.re-analyze')
+                    : isFailed
+                    ? t('subscriptionRepoCard.re-analyze')
+                    : t('subscriptionRepoCard.ai-analyze')
+                }
                 className="app-row-action disabled:opacity-50 disabled:cursor-not-allowed"
                 title={
                   isAnalyzed 
@@ -202,6 +210,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
               <Button
                 size="icon"
                 onClick={handleOpenInZRead}
+                aria-label={t('subscriptionRepoCard.open-in-zread')}
                 className="app-row-action !hidden sm:!inline-flex"
                 title={t('subscriptionRepoCard.open-in-zread')}
               >
@@ -214,6 +223,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                   <Button
                     size="icon"
                     onClick={handleOpenTelegramMessage}
+                    aria-label={t('subscriptionRepoCard.view-original-channel-message')}
                     className="app-row-action"
                     title={t('subscriptionRepoCard.view-original-channel-message')}
                   >
@@ -223,6 +233,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                   <Button
                     size="icon"
                     onClick={handleOpenTweet}
+                    aria-label={t('subscriptionRepoCard.view-original-post')}
                     className="app-row-action"
                     title={t('subscriptionRepoCard.view-original-post')}
                   >
@@ -232,6 +243,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                   <Button
                     size="icon"
                     onClick={handleOpenIssue}
+                    aria-label={t('subscriptionRepoCard.view-original-post')}
                     className="app-row-action"
                     title={t('subscriptionRepoCard.view-original-post')}
                   >
@@ -246,6 +258,7 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(event) => event.stopPropagation()}
+                aria-label={t('subscriptionRepoCard.open-on-github')}
                 className="app-row-action !hidden sm:!inline-flex"
                 title={t('subscriptionRepoCard.open-on-github')}
               >
@@ -257,6 +270,12 @@ export const SubscriptionRepoCard: React.FC<SubscriptionRepoCardProps> = ({ repo
                 size="icon"
                 onClick={handleStar}
                 disabled={!githubToken || isStarring || isArchived}
+                aria-busy={isStarring}
+                aria-label={
+                  isArchived
+                    ? t('subscriptionRepoCard.archived-star-disabled-hint')
+                    : (isStarred ? t('subscriptionRepoCard.unstar') : t('subscriptionRepoCard.add-star'))
+                }
                 className={`app-row-action disabled:opacity-50 disabled:cursor-not-allowed ${
                   isStarred
                     ? 'text-primary'

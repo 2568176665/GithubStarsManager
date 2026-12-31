@@ -173,12 +173,14 @@ export const LocalRulesModal: React.FC<LocalRulesModalProps> = ({ isOpen, onClos
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('localRules.rule-name-placeholder')}
+                aria-label={t('localRules.rule-name-placeholder')}
                 className="h-8 text-xs"
               />
               <Input
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder={t('localRules.condition-value-placeholder')}
+                aria-label={t('localRules.condition-value-placeholder')}
                 className="h-8 text-xs"
               />
             </div>
@@ -223,6 +225,7 @@ export const LocalRulesModal: React.FC<LocalRulesModalProps> = ({ isOpen, onClos
                 value={addTag}
                 onChange={(e) => setAddTag(e.target.value)}
                 placeholder={t('localRules.add-tags-placeholder')}
+                aria-label={t('localRules.add-tags-placeholder')}
                 className="h-8 text-xs"
               />
             </div>

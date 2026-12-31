@@ -807,6 +807,8 @@ Repository information:
                   size="icon"
                   onClick={() => handleTest(config)}
                   disabled={testingId === config.id}
+                  aria-busy={testingId === config.id}
+                  aria-label={t('aIConfigPanel.test-connection')}
                   className="h-9 w-9 rounded-lg bg-muted p-0 text-foreground dark:bg-accent dark:text-foreground hover:bg-accent dark:hover:bg-card/[0.12] border border-transparent dark:border-border transition-colors disabled:opacity-50"
                   title={t('aIConfigPanel.test-connection')}
                 >
@@ -820,6 +822,7 @@ Repository information:
                   variant="ghost"
                   size="icon"
                   onClick={(event) => handleEdit(config, event.currentTarget)}
+                  aria-label={t('aIConfigPanel.edit')}
                   className="h-9 w-9 rounded-lg bg-muted p-0 text-foreground dark:bg-accent dark:text-foreground hover:bg-accent dark:hover:bg-card/[0.12] border border-transparent dark:border-border transition-colors"
                   title={t('aIConfigPanel.edit')}
                 >
@@ -844,6 +847,7 @@ Repository information:
                     }
                   }}
                   className="h-9 w-9 rounded-lg bg-muted p-0 text-foreground dark:bg-accent dark:text-foreground hover:bg-accent dark:hover:bg-card/[0.12] border border-transparent dark:border-border transition-colors"
+                  aria-label={t('aIConfigPanel.delete')}
                   title={t('aIConfigPanel.delete')}
                 >
                   <Trash2 className="w-4 h-4" />

@@ -143,7 +143,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div role="alert" className={containerClass}>
-          <div className="max-w-lg w-full bg-card dark:bg-card rounded-lg border border-border shadow-lg p-6">
+          <div className="max-w-lg w-full bg-card dark:bg-card rounded-lg border border-border p-6">
             <div className="text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive" aria-hidden="true">
                 <AlertTriangle className="h-6 w-6" />

@@ -1915,7 +1915,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
           </h3>
           <div className="bg-card dark:bg-card rounded-lg border border-border dark:border-border overflow-hidden">
             <div className="max-h-64 overflow-y-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm tabular-nums">
                 <thead className="bg-background dark:bg-muted/40 sticky top-0">
                   <tr>
                     <th className="px-4 py-2 text-left text-muted-foreground dark:text-muted-foreground">

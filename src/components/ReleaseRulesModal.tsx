@@ -207,11 +207,12 @@ export const ReleaseRulesModal: React.FC<ReleaseRulesModalProps> = ({ isOpen, on
 
           {/* Webhook URL validation utility */}
           <div className="space-y-2 border-t border-border pt-3">
-            <label className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+            <label htmlFor="release-rules-webhook-url" className="flex items-center gap-1.5 text-xs font-medium text-foreground">
               <Webhook className="h-3.5 w-3.5 text-muted-foreground" />
               {t('releaseRules.webhook-check-title')}
             </label>
             <Input
+              id="release-rules-webhook-url"
               value={webhookUrl}
               onChange={(e) => setWebhookUrl(e.target.value)}
               placeholder="https://example.com/webhook"

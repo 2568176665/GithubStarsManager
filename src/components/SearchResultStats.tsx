@@ -47,7 +47,7 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
   };
 
   return (
-    <div className="bg-gradient-to-r from-accent/70 to-background dark:from-accent/30 dark:to-background rounded-lg border border-border p-4 mb-4">
+    <div className="bg-muted/40 dark:bg-muted/20 rounded-lg border border-border p-4 mb-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center space-x-2">
           {isRealTimeSearch ? (
@@ -69,14 +69,14 @@ export const SearchResultStats: React.FC<SearchResultStatsProps> = ({
         </div>
         
         {searchTime && (
-          <div className="flex items-center space-x-1 text-xs text-muted-foreground dark:text-muted-foreground">
+          <div className="flex items-center space-x-1 text-xs text-muted-foreground dark:text-muted-foreground tabular-nums">
             <Clock className="w-3 h-3" />
             <span>{searchTime.toFixed(0)}ms</span>
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm tabular-nums">
         <div className="text-center">
           <div className="text-lg font-semibold text-foreground dark:text-foreground">
             {foundRepos}

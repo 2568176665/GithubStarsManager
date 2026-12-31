@@ -25,7 +25,7 @@
     "not_found": "The requested resource could not be found.",
     "plugin": "The plugin encountered an error. Please try again or check the plugin status.",
     "storage": "Local storage operation failed. Check available storage space and try again.",
-    "unknown": "Something went wrong. Please try again."
+    "unknown": "The request could not be completed due to an unexpected error. Your local data is unaffected; check your connection or try again."
   },
   "inlineError": {
     "retry": "Retry"

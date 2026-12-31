@@ -121,7 +121,7 @@
     "gist-update-failed": "Gist 更新失败：{{message}}{{permissionNote}}",
     "gist-create-failed": "Gist 创建失败：{{message}}{{permissionNote}}",
     "gist-permission-note": "（请确认 token 已勾选 gist 权限，并在设置中重新输入 token 登录）",
-    "unknown-error": "未知错误",
+    "unknown-error": "未获取到具体错误原因，请检查网络或 GitHub Token 的 gist 权限",
     "failed-to-load-gist-details": "获取 Gist 详情失败：{{message}}",
     "failed-to-load-gist-details-empty": "获取 Gist 详情失败",
     "failed-to-delete-gist": "删除 Gist 失败：{{message}}{{permissionNote}}",

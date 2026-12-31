@@ -1260,7 +1260,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 {selectedDiscoveryChannel === 'search' ? (
                   <>
                     {isDesktopSafeMode ? (
-                      <div className="w-16 h-16 rounded-2xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground dark:text-muted-foreground border border-border dark:border-border">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground dark:bg-card">
                         {currentChannelIconNode}
                       </div>
                     ) : (
@@ -1291,7 +1291,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 ) : selectedDiscoveryChannel === 'x-tweet' ? (
                   <>
                     {isDesktopSafeMode ? (
-                      <div className="w-16 h-16 rounded-2xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground dark:text-muted-foreground border border-border dark:border-border">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground dark:bg-card">
                         {currentChannelIconNode}
                       </div>
                     ) : (
@@ -1324,7 +1324,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 ) : selectedDiscoveryChannel === 'telegram' ? (
                   <>
                     {isDesktopSafeMode ? (
-                      <div className="w-16 h-16 rounded-2xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground dark:text-muted-foreground border border-border dark:border-border">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground dark:bg-card">
                         {currentChannelIconNode}
                       </div>
                     ) : (
@@ -1357,7 +1357,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 ) : selectedDiscoveryChannel === 'weekly' ? (
                   <>
                     {isDesktopSafeMode ? (
-                      <div className="w-16 h-16 rounded-2xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground dark:text-muted-foreground border border-border dark:border-border">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground dark:bg-card">
                         {currentChannelIconNode}
                       </div>
                     ) : (
@@ -1388,7 +1388,7 @@ export const DiscoveryView: React.FC = React.memo(() => {
                 ) : (
                   <>
                     {isDesktopSafeMode ? (
-                      <div className="w-16 h-16 rounded-2xl bg-muted dark:bg-card flex items-center justify-center text-muted-foreground dark:text-muted-foreground border border-border dark:border-border">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground dark:bg-card">
                         {currentChannelIconNode}
                       </div>
                     ) : (

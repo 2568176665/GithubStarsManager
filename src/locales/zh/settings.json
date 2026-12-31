@@ -44,7 +44,7 @@
     "mcp-server-disabled": "MCP 服务已关闭",
     "mcp-server-enabled-local": "MCP 服务已开启（本地）",
     "backend-or-desktop-client-required-for-mcp": "需要后端或客户端才能使用 MCP",
-    "operation-failed": "操作失败",
+    "operation-failed": "MCP 操作未完成，请检查本地服务状态或查看诊断日志",
     "enable-mcp-before-resetting-the-token": "请先开启 MCP 服务再重置 Token",
     "reset-mcp-token": "重置 MCP Token",
     "the-old-token-will-stop-working-immediately-upda": "重置后旧 Token 立即失效，需要更新 Agent 配置。是否继续？",

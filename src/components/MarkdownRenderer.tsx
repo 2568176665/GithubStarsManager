@@ -15,7 +15,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkAlert from 'remark-github-blockquote-alert';
 import remarkGemoji from 'remark-gemoji';
-import { Copy, Check, Download, Loader2 } from 'lucide-react';
+import { Copy, Check, Download, ExternalLink, Image, ImageOff, Link2, Loader2, X } from 'lucide-react';
 import hljs from 'highlight.js';
 import MermaidBlock from './MermaidBlock';
 import { githubMarkdownSchema } from '../utils/sanitizeSchema';
@@ -677,9 +677,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
   if (hasError) {
     return (
       <span className="my-2 px-3 py-2 bg-muted dark:bg-muted/40 rounded border border-border dark:border-border flex items-center gap-2 text-xs">
-        <svg className="w-4 h-4 text-muted-foreground dark:text-muted-foreground flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
+        <ImageOff className="w-4 h-4 text-muted-foreground dark:text-muted-foreground flex-shrink-0" aria-hidden="true" />
         <span className="text-muted-foreground dark:text-muted-foreground">
           {t('markdownRenderer.image-failed')}
         </span>
@@ -725,9 +723,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
         <span className="my-4 flex flex-col items-center group/img">
           {isLoading && (
             <span className="w-full max-w-md h-16 bg-muted dark:bg-card rounded-lg flex items-center justify-center animate-pulse gap-2">
-              <svg className="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+              <Image className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
               <span className="text-xs text-muted-foreground dark:text-muted-foreground/70">{t('markdownRenderer.loading')}</span>
             </span>
           )}
@@ -778,9 +774,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                 window.open(parentLinkHref, '_blank', 'noopener,noreferrer');
               }}
             >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-              </svg>
+              <Link2 className="w-3 h-3" aria-hidden="true" />
               <span className="truncate max-w-[200px]" title={parentLinkHref}>
                 {truncateUrl(parentLinkHref)}
               </span>
@@ -819,11 +813,10 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                     window.open(parentLinkHref, '_blank', 'noopener,noreferrer');
                   }}
                   className="h-8 w-8 p-0 bg-overlay-foreground/10 hover:bg-overlay-foreground/20 text-overlay-foreground/80 hover:text-overlay-foreground rounded-lg transition-colors backdrop-blur-sm"
+                  aria-label={t('markdownRenderer.open-link')}
                   title={t('markdownRenderer.open-link')}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
                 </Button>
               )}
               <Button
@@ -835,6 +828,8 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                   handleDownload(e);
                 }}
                 disabled={isDownloading}
+                aria-busy={isDownloading}
+                aria-label={t('markdownRenderer.download-image')}
                 className="h-8 w-8 p-0 bg-overlay-foreground/10 hover:bg-overlay-foreground/20 text-overlay-foreground/80 hover:text-overlay-foreground rounded-lg transition-colors backdrop-blur-sm"
                 title={t('markdownRenderer.download-image')}
               >
@@ -848,12 +843,13 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                   e.stopPropagation();
                   setZoomScale(prev => Math.min(5, prev + 0.5));
                 }}
+                aria-label={t('markdownRenderer.zoom-in')}
                 className="h-8 w-8 p-0 bg-overlay-foreground/10 hover:bg-overlay-foreground/20 text-overlay-foreground/80 hover:text-overlay-foreground rounded-lg transition-colors backdrop-blur-sm text-sm font-bold"
                 title={t('markdownRenderer.zoom-in')}
               >
                 +
               </Button>
-              <span className="text-overlay-foreground/60 text-xs min-w-[3rem] text-center">
+              <span className="text-overlay-foreground/60 text-xs min-w-[3rem] text-center tabular-nums">
                 {Math.round(zoomScale * 100)}%
               </span>
               <Button
@@ -864,6 +860,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                   e.stopPropagation();
                   setZoomScale(prev => Math.max(0.5, prev - 0.5));
                 }}
+                aria-label={t('markdownRenderer.zoom-out')}
                 className="h-8 w-8 p-0 bg-overlay-foreground/10 hover:bg-overlay-foreground/20 text-overlay-foreground/80 hover:text-overlay-foreground rounded-lg transition-colors backdrop-blur-sm text-sm font-bold"
                 title={t('markdownRenderer.zoom-out')}
               >
@@ -878,6 +875,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                   setZoomScale(1);
                   setZoomPos({ x: 0, y: 0 });
                 }}
+                aria-label={t('markdownRenderer.reset')}
                 className="h-8 w-8 p-0 bg-overlay-foreground/10 hover:bg-overlay-foreground/20 text-overlay-foreground/80 hover:text-overlay-foreground rounded-lg transition-colors backdrop-blur-sm text-xs"
                 title={t('markdownRenderer.reset')}
               >
@@ -892,11 +890,10 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
                   e.stopPropagation();
                   closeZoom();
                 }}
+                aria-label={t('markdownRenderer.close-esc')}
                 title={t('markdownRenderer.close-esc')}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X className="w-4 h-4" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -1155,7 +1152,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = memo(({
         const domProps = stripAstNode(outerProps);
         return (
           <div className="markdown-table-scroll">
-            <table {...domProps} />
+            <table {...domProps} className={domProps.className ? `${domProps.className} tabular-nums` : 'tabular-nums'} />
           </div>
         );
       },
