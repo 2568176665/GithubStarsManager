@@ -86,9 +86,6 @@ export const Header: React.FC = () => {
               <h1 className="app-brand-title truncate">
                 GitHub Stars Manager
               </h1>
-              <p className="app-brand-subtitle truncate">
-                AI-powered repository management
-              </p>
             </div>
             <div className="min-w-0 sm:hidden">
               <h1 className="app-brand-title truncate">

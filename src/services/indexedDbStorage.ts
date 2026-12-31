@@ -1,4 +1,5 @@
 import type { StateStorage } from 'zustand/middleware';
+import { logger } from './logger';
 
 export const DB_NAME = 'github-stars-manager-db';
 const STORE_NAME = 'app_state';
@@ -485,7 +486,7 @@ export const indexedDBStorage: StateStorage = {
       if (legacyValue !== null) {
         await idbSet(name, legacyValue);
         safeLocalStorageRemove(name);
-        console.info('[storage] migrated state from localStorage to IndexedDB');
+        logger.info('storage', 'Migrated state from localStorage to IndexedDB');
       }
       return legacyValue;
     } catch (error) {

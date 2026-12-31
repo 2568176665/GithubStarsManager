@@ -194,7 +194,7 @@ migrate: (persistedState) => {
   const state = persistedState as PersistedAppState | undefined;
 
   if (state && !state.releaseSourceSettings) {
-console.log('Migrating from old version: initializing releaseSourceSettings');
+logger.info('store.migrate', 'Initializing releaseSourceSettings');
 state.releaseSourceSettings = defaultReleaseSourceSettings;
   } else if (state) {
 state.releaseSourceSettings = normalizeReleaseSourceSettings(state.releaseSourceSettings);
@@ -202,19 +202,19 @@ state.releaseSourceSettings = normalizeReleaseSourceSettings(state.releaseSource
 
   // 从旧版本升级时，确保 categoryOrder 字段存在
   if (state && !Array.isArray(state.categoryOrder)) {
-console.log('Migrating from old version: initializing categoryOrder');
+logger.info('store.migrate', 'Initializing categoryOrder');
 state.categoryOrder = [];
   }
 
   // 从旧版本升级时，确保 collapsedSidebarCategoryCount 字段存在
   if (state && typeof state.collapsedSidebarCategoryCount !== 'number') {
-console.log('Migrating from old version: initializing collapsedSidebarCategoryCount');
+logger.info('store.migrate', 'Initializing collapsedSidebarCategoryCount');
 state.collapsedSidebarCategoryCount = 20;
   }
 
   // 从旧版本升级时，确保 defaultCategoryOverrides 字段存在
   if (state && typeof state.defaultCategoryOverrides !== 'object') {
-console.log('Migrating from old version: initializing defaultCategoryOverrides');
+logger.info('store.migrate', 'Initializing defaultCategoryOverrides');
 state.defaultCategoryOverrides = {};
   }
 
@@ -241,7 +241,7 @@ state.repositories = state.repositories.map((repo: Repository) => {
   return repo;
 });
 if (migratedCount > 0) {
-  console.log(`Migrated ${migratedCount} repositories: converted '__EMPTY__' to empty string`);
+  logger.info('store.migrate', 'Converted __EMPTY__ sentinel to empty string', { migratedCount });
 }
   }
 
@@ -270,7 +270,7 @@ enabled: persistedChannel.enabled !== false,
   // 迁移订阅频道（版本 4→5：daily-dev → most-dev，新增 trending，补全 nameEn）
   const defaultChannelsMap = new Map(defaultSubscriptionChannels.map(ch => [ch.id, ch]));
   if (state && !Array.isArray(state.subscriptionChannels)) {
-console.log('Migrating: initializing subscription channels');
+logger.info('store.migrate', 'Initializing subscription channels');
 state.subscriptionChannels = defaultSubscriptionChannels;
   } else if (state && Array.isArray(state.subscriptionChannels)) {
 state.subscriptionChannels = state.subscriptionChannels.map((ch: unknown) => {
@@ -293,7 +293,7 @@ return chRecord as unknown as SubscriptionChannel;
 // 确保 trending 频道存在（如果缺失则添加）
 const hasTrending = state.subscriptionChannels.some((ch: SubscriptionChannel) => ch.id === 'trending');
 if (!hasTrending) {
-console.log('Migrating: adding trending channel');
+logger.info('store.migrate', 'Adding trending channel');
 state.subscriptionChannels.push({
   id: 'trending',
   name: '热门趋势',
@@ -309,7 +309,7 @@ state.discoveryPlatform = 'All';
   }
   // 版本 6→7：新增 includeKeysInBackup（默认 false，安全优先）
   if (state && typeof state.includeKeysInBackup !== 'boolean') {
-console.log('Migrating: initializing includeKeysInBackup to false (security first)');
+logger.info('store.migrate', 'Initializing includeKeysInBackup to false');
 state.includeKeysInBackup = false;
   }
   if (state && !state.discoveryLanguage) {

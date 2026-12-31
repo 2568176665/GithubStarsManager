@@ -14,6 +14,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useSearchShortcuts } from '../hooks/useSearchShortcuts';
 import { useSearchActions } from '../features/repositories/hooks/useSearchActions';
 import { useDialog } from '../hooks/useDialog';
+import { logger } from '../services/logger';
 import { isRepoCustomized } from '../utils/repoUtils';
 import { applyRepoFilters, performBasicTextSearch as basicTextSearch, sortRepositories } from '../utils/repoSearch';
 import { buildActiveReleaseSourceIndex, isRepositoryTrackedInIndex } from '../utils/releaseSources';
@@ -370,7 +371,7 @@ export const SearchBar: React.FC = () => {
     }
     
     const endTime = performance.now();
-    console.log(`Real-time search completed in ${(endTime - startTime).toFixed(2)}ms`);
+    logger.debug('search', `Real-time search completed in ${(endTime - startTime).toFixed(2)}ms`);
   };
 
   const performBasicFilter = () => {
@@ -408,7 +409,7 @@ export const SearchBar: React.FC = () => {
         }
       );
       if (withoutLock.length > 0) {
-        console.log('分类锁定筛选导致结果为空，自动清除该筛选条件');
+        logger.debug('search', 'Category lock filter produced empty results; clearing filter');
         setSearchFilters({ isCategoryLocked: undefined });
         return sortRepositories(
           withoutLock,

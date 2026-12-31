@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Check, ChevronRight, CircleDashed, Search, X } from 'lucide-react';
+import { Check, ChevronRight, CircleDashed, Loader2, Search, X } from 'lucide-react';
 import { useT } from '../../../i18n/useT';
 import type { RepositoryChatToolEvent, RepositoryChatTurnMetrics } from '../../../types/repositoryChat';
 
@@ -64,14 +64,11 @@ export const AgentActivity: React.FC<{
     <details className="group/activity mb-3 text-xs" aria-label={t('repositoryChatSheet.agent-execution-summary')}>
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg py-1 text-muted-foreground transition-colors hover:text-foreground">
         {isRunning ? (
-          <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-            <span className="absolute h-2 w-2 animate-ping rounded-full bg-primary/50" />
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          </span>
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
         ) : failed ? (
           <X className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
         ) : (
-          <Check className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+          <Check className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
         )}
         <span className="min-w-0 flex-1 truncate">
           {isRunning

@@ -220,7 +220,7 @@ export const ReleaseRulesModal: React.FC<ReleaseRulesModalProps> = ({ isOpen, on
             {webhookValidation && (
               <p
                 className={`text-xs ${
-                  webhookValidation.url ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
+                  webhookValidation.url ? 'text-destructive' : 'text-success'
                 }`}
               >
                 {webhookValidation.url

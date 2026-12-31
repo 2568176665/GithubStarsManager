@@ -227,7 +227,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 ) : null}
-                <Button type="button" variant="ghost" size="icon" className={`h-7 w-7 ${selectedFeedback === 'up' ? 'text-emerald-500' : 'text-muted-foreground'}`} onClick={() => onFeedback(message.id, 'up')} aria-label={t('repositoryChatSheet.helpful')}>
+                <Button type="button" variant="ghost" size="icon" className={`h-7 w-7 ${selectedFeedback === 'up' ? 'text-success' : 'text-muted-foreground'}`} onClick={() => onFeedback(message.id, 'up')} aria-label={t('repositoryChatSheet.helpful')}>
                   {selectedFeedback === 'up' ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />}
                 </Button>
                 <Button type="button" variant="ghost" size="icon" className={`h-7 w-7 ${selectedFeedback === 'down' ? 'text-destructive' : 'text-muted-foreground'}`} onClick={() => onFeedback(message.id, 'down')} aria-label={t('repositoryChatSheet.not-helpful')}>

@@ -9,6 +9,7 @@ import { CrossEncoderReranker } from '../../../services/crossEncoderReranker';
 import { runVectorSearchPipeline } from '../../../services/vectorSearchPipeline';
 import { createGitHubApiService, createGitHubListsApiService } from '../../../services/githubApiFactory';
 import { forceSyncToBackend } from '../../../services/autoSync';
+import { logger } from '../../../services/logger';
 import { useDialog } from '../../../hooks/useDialog';
 import type { GitHubList } from '../../../services/githubListsApi';
 import type { VectorQueryResult } from '../../../services/vectorSearchService';
@@ -322,7 +323,7 @@ export const useSearchActions = (): SearchActions => {
             }
           },
         });
-        console.log('✅ AI selection search completed, results:', aiResults.length);
+        logger.debug('search', 'AI selection search completed', { count: aiResults.length });
         filtered = aiResults;
         aiOrdered = true;
       } catch (error) {
@@ -335,7 +336,7 @@ export const useSearchActions = (): SearchActions => {
         filtered = performBasicTextSearch(repositories, query);
       }
     } else {
-      console.log('⚠️ No AI config found, using basic text search');
+      logger.debug('search', 'No AI config found, using basic text search');
       // Basic text search if no AI config
       filtered = performBasicTextSearch(repositories, query);
     }
@@ -456,7 +457,7 @@ export const useSearchActions = (): SearchActions => {
     } catch (error) {
       // 取消不是失败：静默结束当前搜索（不产出结果），不当作可恢复的 AI 失败
       if (isAbortError(error)) {
-        console.log('🚫 AI search cancelled');
+        logger.debug('search', 'AI search cancelled');
         return;
       }
       console.error('💥 Search failed:', error);

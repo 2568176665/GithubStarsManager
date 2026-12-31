@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { UpdateService } from '../services/updateService';
+import { logger } from '../services/logger';
 import { useAppStore } from '../store/useAppStore';
 
 // 用于应用启动时自动检查更新的 Hook
@@ -26,7 +27,7 @@ export const useAutoUpdateCheck = () => {
           // 该版本已被用户"不再提示"；最新版再次变化（出更新版本）后正常提示
           if (result.latestVersion.number === updatePromptDismissedVersion) return;
 
-          console.log('New version available:', result.latestVersion.number);
+          logger.info('update', 'New version available', { version: result.latestVersion.number });
 
           // 设置全局更新通知
           setUpdateNotification({

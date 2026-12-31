@@ -36,7 +36,7 @@ const AssetUpdatedTime = ({ updatedAt, language }: { updatedAt?: string; languag
   const time = new Date(updatedAt).getTime();
   if (Number.isNaN(time)) return null;
   return (
-    <span title={new Date(time).toLocaleString()}>
+    <span title={new Date(time).toLocaleString(getIntlLocale(language))}>
       {formatDistanceToNow(new Date(time), {
         addSuffix: true,
         locale: getDateFnsLocale(language),
@@ -89,7 +89,7 @@ const AssetCompatibilityBadge: React.FC<{
     return (
       <Badge
         variant="outline"
-        className="h-5 shrink-0 border-amber-500/40 bg-amber-500/10 px-1.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+        className="h-5 shrink-0 border-warning/40 bg-warning/10 px-1.5 text-[10px] font-medium text-warning"
         title={platform === 'macos'
           ? t('releaseCard.asset-emulated-tip-macos')
           : t('releaseCard.asset-emulated-tip-windows')}

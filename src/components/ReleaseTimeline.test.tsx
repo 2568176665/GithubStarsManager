@@ -50,6 +50,10 @@ vi.mock('../hooks/useDialog', () => ({
     toast: toastMock,
     confirm: confirmMock,
   }),
+  useOptionalDialog: () => ({
+    toast: toastMock,
+    confirm: confirmMock,
+  }),
 }));
 
 vi.mock('../hooks/useDeviceTarget', () => ({

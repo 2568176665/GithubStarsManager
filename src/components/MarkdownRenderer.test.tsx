@@ -446,7 +446,7 @@ describe('MarkdownRenderer', () => {
       fireEvent.load(img);
 
       fireEvent.click(img);
-      const overlay = document.querySelector('[class*="z-[99999]"]');
+      const overlay = document.querySelector('[class*="z-(--app-z-popover)"]');
       expect(overlay).not.toBeNull();
       // The zoom preview must show what the user is looking at, not the fallback.
       expect(overlay?.querySelector('img')).toHaveAttribute('src', selectedSrc);
@@ -489,7 +489,7 @@ describe('MarkdownRenderer', () => {
       fireEvent.load(img);
 
       fireEvent.click(img);
-      const overlay = document.querySelector('[class*="z-[99999]"]');
+      const overlay = document.querySelector('[class*="z-(--app-z-popover)"]');
       expect(overlay?.querySelector('img')).toHaveAttribute(
         'src',
         'https://github.com/user/repo/raw/HEAD/docs/images/hero.svg'

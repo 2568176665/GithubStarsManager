@@ -163,9 +163,29 @@ function checkApplicationFile(full, relPath) {
   }
 }
 
+const INVALID_TW_VAR_OPACITY_RE = /-\(--[a-zA-Z0-9-]+\/\d+\)/g;
+
+function checkTailwindVarSyntax(full, relPath) {
+  if (isTestFile(relPath)) return;
+  let src;
+  try {
+    src = fs.readFileSync(full, 'utf8');
+  } catch (err) {
+    console.error(`check-boundaries: cannot read ${relPath}: ${err.message}`);
+    violations++;
+    return;
+  }
+  INVALID_TW_VAR_OPACITY_RE.lastIndex = 0;
+  let m;
+  while ((m = INVALID_TW_VAR_OPACITY_RE.exec(src)) !== null) {
+    console.error(`✖ ${relPath}: Invalid Tailwind v4 variable opacity syntax '${m[0]}' (silently dropped at build time).`);
+    violations++;
+  }
+}
 const files = walk(path.join(ROOT, 'src'));
 for (const full of files) {
   const relPath = rel(full);
+  checkTailwindVarSyntax(full, relPath);
   if (relPath.startsWith('src/components/')) checkComponentFile(full, relPath);
   else if (/^src\/features\/[^/]+\/application\//.test(relPath)) checkApplicationFile(full, relPath);
 }

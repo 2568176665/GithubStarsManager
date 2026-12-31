@@ -17,6 +17,8 @@ const CORS_HEADERS: Record<string, string> = {
 };
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: CORS_HEADERS });
+const apiError = (code: string, error: string, status: number, includeSuccess = false) =>
+  json(includeSuccess ? { success: false, error, code } : { error, code }, status);
 const NO_STORE_HEADERS: Record<string, string> = {
   ...CORS_HEADERS,
   'Cache-Control': 'no-store, no-cache, must-revalidate',
@@ -181,7 +183,7 @@ function parseRpcPort(value: unknown): number | null {
 }
 
 function rpcValidationError(code: string, error: string, includeSuccess: boolean): Response {
-  return json(includeSuccess ? { success: false, error, code } : { error, code }, 400);
+  return apiError(code, error, 400, includeSuccess);
 }
 
 async function readState(env: Env, key: string, fallback: unknown): Promise<unknown> {
@@ -371,14 +373,14 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   const unauthorized = authorizeApiRequest(request, env, url);
   if (unauthorized) return unauthorized;
   if (url.pathname === '/api/session' && request.method === 'GET') {
-    if (!env.GITHUB_TOKEN) return json({ error: 'GITHUB_TOKEN is not configured' }, 503);
+    if (!env.GITHUB_TOKEN) return apiError('GITHUB_TOKEN_NOT_CONFIGURED', 'GITHUB_TOKEN is not configured', 503);
     const response = await fetch('https://api.github.com/user', {
       headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'github-stars-manager-worker' },
     });
     return new Response(response.body, { status: response.status, headers: CORS_HEADERS });
   }
   if (url.pathname.startsWith('/api/proxy/github/') && request.method === 'POST') {
-    if (!env.GITHUB_TOKEN) return json({ error: 'GITHUB_TOKEN is not configured' }, 503);
+    if (!env.GITHUB_TOKEN) return apiError('GITHUB_TOKEN_NOT_CONFIGURED', 'GITHUB_TOKEN is not configured', 503);
     const endpoint = url.pathname.replace('/api/proxy/github', '') + url.search;
     const payload = await request.json() as { method?: string; headers?: Record<string, string>; body?: unknown };
     const requestBody = payload.body == null
@@ -496,7 +498,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   if (path === 'configs/ai' && request.method === 'GET') return noStoreJson(await getAIConfigs(env));
   if (path === 'configs/ai/bulk' && request.method === 'PUT') {
     const body = await request.json() as { configs?: AIConfig[] };
-    if (!Array.isArray(body.configs)) return json({ error: 'configs array required' }, 400);
+    if (!Array.isArray(body.configs)) return apiError('INVALID_REQUEST', 'configs array required', 400);
     await saveAIConfigs(env, body.configs);
     return json({ synced: body.configs.length, skipped: 0, errors: [] });
   }
@@ -517,7 +519,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   }
   if (path === 'repositories' && request.method === 'PUT') {
     const body = await request.json() as { repositories?: unknown; removedIds?: unknown; isFullSync?: unknown };
-    if (!Array.isArray(body.repositories)) return json({ error: 'repositories array required' }, 400);
+    if (!Array.isArray(body.repositories)) return apiError('REPOSITORIES_ARRAY_REQUIRED', 'repositories array required', 400);
     const records = body.repositories
       .map(asRecord)
       .filter((record): record is Record<string, unknown> => record !== null && repositoryRowId(record) !== null);
@@ -575,7 +577,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
   if (path === 'discovery-analyses' && request.method === 'PUT') {
     const body = await request.json() as { analyses?: Record<string, unknown> };
     if (!body.analyses || typeof body.analyses !== 'object' || Array.isArray(body.analyses)) {
-      return json({ error: 'analyses object required' }, 400);
+      return apiError('INVALID_REQUEST', 'analyses object required', 400);
     }
     await writeState(env, path, body.analyses);
     return json({ success: true, count: Object.keys(body.analyses).length });
@@ -655,7 +657,7 @@ async function handleApi(request: Request, env: Env, ctx: ExecutionContext): Pro
     await writeState(env, path, withoutDeprecatedSettings(await request.json()));
     return json({ success: true });
   }
-  return json({ error: 'Not Found' }, 404);
+  return apiError('NOT_FOUND', 'Not Found', 404);
 }
 
 export default {
@@ -678,7 +680,7 @@ export default {
       }
       return env.ASSETS.fetch(request);
     } catch (error) {
-      return json({ success: false, error: error instanceof Error ? error.message : String(error) }, 500);
+      return apiError('INTERNAL_SERVER_ERROR', error instanceof Error ? error.message : String(error), 500, true);
     }
   },
 };

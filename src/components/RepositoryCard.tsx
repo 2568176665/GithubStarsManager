@@ -824,15 +824,15 @@ const RepositoryCardComponent: React.FC<RepositoryCardProps> = ({
   // 使用 useMemo 缓存AI分析按钮提示文本
   const aiButtonTitle = useMemo(() => {
     if (repository.analysis_failed) {
-      const analyzeTime = new Date(repository.analyzed_at!).toLocaleString();
+      const analyzeTime = new Date(repository.analyzed_at!).toLocaleString(getIntlLocale(language));
       return t('repositoryCard.analysis-failed-on-analyzetime-click-to-retry', { analyzeTime: analyzeTime });
     } else if (repository.analyzed_at) {
-      const analyzeTime = new Date(repository.analyzed_at).toLocaleString();
+      const analyzeTime = new Date(repository.analyzed_at).toLocaleString(getIntlLocale(language));
       return t('repositoryCard.analyzed-on-analyzetime-click-to-re-analyze', { analyzeTime: analyzeTime });
     } else {
       return t('repositoryCard.analyze-with-ai');
     }
-  }, [repository.analysis_failed, repository.analyzed_at, t]);
+  }, [language, repository.analysis_failed, repository.analyzed_at, t]);
 
   const dragStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const isDraggingRef = useRef(false);

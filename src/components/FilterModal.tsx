@@ -44,7 +44,7 @@ const KeywordChips: React.FC<{
             className={cn(
               'flex items-center gap-1 rounded-md border bg-muted px-2 py-1',
               conflicting
-                ? 'border-amber-500/70 dark:border-amber-500/70'
+                ? 'border-warning/70'
                 : 'border-border'
             )}
           >
@@ -56,7 +56,7 @@ const KeywordChips: React.FC<{
             </Badge>
             {conflicting && conflictTitle && (
               <>
-                <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-500" aria-hidden="true" />
+                <AlertTriangle className="h-3 w-3 text-warning" aria-hidden="true" />
                 <span className="sr-only">{conflictTitle}</span>
               </>
             )}
@@ -493,7 +493,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           </TabsList>
 
           {!canSave && (
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-amber-600 dark:text-amber-500">
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-warning">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {tModal('save-no-rules-hint')}
             </p>

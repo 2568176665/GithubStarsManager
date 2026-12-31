@@ -792,7 +792,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; baseUrl?: string }> 
       {isZoomed && createPortal(
         <div
           ref={zoomOverlayRef}
-          className="fixed inset-0 z-[99999] bg-overlay/90 backdrop-blur-sm flex items-center justify-center cursor-default select-none"
+          className="fixed inset-0 z-(--app-z-popover) bg-overlay/90 backdrop-blur-sm flex items-center justify-center cursor-default select-none"
           onClick={() => {
             if (!isDragging) {
               closeZoom();

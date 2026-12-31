@@ -45,9 +45,9 @@ export const TrendingHistoryPanel: React.FC<TrendingHistoryPanelProps> = ({ peri
   if (bucketSize < 2 || highlights.length === 0) return null;
 
   const iconFor = (kind: 'new-entry' | 'rising' | 'falling') => {
-    if (kind === 'rising') return <ArrowUpRight className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />;
-    if (kind === 'falling') return <ArrowDownRight className="h-3.5 w-3.5 text-rose-500" aria-hidden="true" />;
-    return <Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />;
+    if (kind === 'rising') return <ArrowUpRight className="h-3.5 w-3.5 text-success" aria-hidden="true" />;
+    if (kind === 'falling') return <ArrowDownRight className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />;
+    return <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />;
   };
 
   const labelFor = (kind: 'new-entry' | 'rising' | 'falling') => (

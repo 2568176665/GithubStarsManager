@@ -41,7 +41,7 @@ export const IncludeKeysToggle: FC<IncludeKeysToggleProps> = ({ t }) => {
         刻意不用 role="status"：裸 aria-live="polite" 的播报行为一致，且不会被误当成"未就绪"状态节点。 */}
       <div aria-live="polite">
         {includeKeysInBackup && (
-          <p id={warningId} className="mt-3 flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-500">
+          <p id={warningId} className="mt-3 flex items-start gap-1.5 text-sm text-warning">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t('includeKeysToggle.warning-backup-file-contains-plaintext-keys')}</span>
           </p>

@@ -162,7 +162,7 @@ export const CloudSyncSection: React.FC = () => {
         </div>
 
         {gistSync.isOwnerMismatch && (
-          <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
+          <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
               {t('gistSync.owner-mismatch', {

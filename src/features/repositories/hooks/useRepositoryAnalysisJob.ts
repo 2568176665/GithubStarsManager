@@ -9,6 +9,7 @@ import { AIAnalysisOptimizer, type AnalysisResult } from '../../../services/aiAn
 import { AIService } from '../../../services/aiService';
 import { createGitHubApiService } from '../../../services/githubApiFactory';
 import { forceSyncToBackend } from '../../../services/autoSync';
+import { logger } from '../../../services/logger';
 import { buildCategoryHints, resolveCategoryAssignment } from '../../../utils/categoryUtils';
 import { applyAnalysisFailure, applyAnalysisSuccess } from '../application/repositoryPatches';
 
@@ -120,7 +121,7 @@ export const useRepositoryAnalysisJob = ({
     optimizer.pause();
     isPausedRef.current = true;
     setIsPaused(true);
-    console.log('Analysis paused');
+    logger.debug('aiAnalysis', 'Analysis paused');
   }, []);
 
   const resume = useCallback(() => {
@@ -129,7 +130,7 @@ export const useRepositoryAnalysisJob = ({
     optimizer.resume();
     isPausedRef.current = false;
     setIsPaused(false);
-    console.log('Analysis resumed');
+    logger.debug('aiAnalysis', 'Analysis resumed');
   }, []);
 
   const requestStop = useCallback(async () => {
@@ -148,7 +149,7 @@ export const useRepositoryAnalysisJob = ({
     if (mountedRef.current) {
       setIsPaused(false);
     }
-    console.log('Stop requested by user');
+    logger.debug('aiAnalysis', 'Stop requested by user');
     return true;
   }, [confirm, t]);
 
@@ -266,13 +267,13 @@ export const useRepositoryAnalysisJob = ({
           if (!mountedRef.current || optimizerRef.current !== optimizer) return;
           setAnalysisProgress({ current, total });
           setProgress({ current, total });
-          console.log(`AI Analysis Progress: ${current}/${total}, Concurrency: ${currentConcurrency}`);
+          logger.debug('aiAnalysis', 'AI analysis progress', { current, total, concurrency: currentConcurrency });
         },
         onResult,
       );
 
       const stats = optimizer.getStats();
-      console.log('AI Analysis Stats:', stats);
+      logger.info('aiAnalysis', 'AI analysis stats', { stats });
       if (syncOnComplete) {
         await forceSyncToBackend();
       }

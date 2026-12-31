@@ -1,4 +1,5 @@
 import { discoveryChannelName } from '../i18n/discoveryNames';
+import { getIntlLocale } from '../i18n/format';
 import { useT } from "../i18n/useT";
 import type { AppLanguage } from '../i18n/languages';
 import React, { useState } from 'react';
@@ -59,7 +60,7 @@ export const DiscoverySidebar: React.FC<DiscoverySidebarProps> = ({
     if (diffMin < 60) return t('app:discoverySidebar.minutes-ago', { count: diffMin });
     const diffHours = Math.floor(diffMin / 60);
     if (diffHours < 24) return t('app:discoverySidebar.hours-ago', { count: diffHours });
-    return date.toLocaleDateString();
+    return date.toLocaleDateString(getIntlLocale(language));
   };
 
   const enabledChannels = (channels || []).filter(ch => ch.enabled);

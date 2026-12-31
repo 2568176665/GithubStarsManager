@@ -2,8 +2,6 @@ import { useT } from "../i18n/useT";
 import React, { useState, useRef } from 'react';
 import { X, Star, FolderOpen, Bot, Bell, BellOff, CheckSquare, Square, Loader2, Lock, Unlock, RotateCcw } from 'lucide-react';
 import { Repository } from '../types';
-import { useAppStore } from '../store/useAppStore';
-import { useShallow } from 'zustand/react/shallow';
 import { Button } from './ui/button';
 import { isArchivedRepository } from '../utils/repositoryHealth';
 
@@ -35,9 +33,6 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
   onClose,
   isVisible = true
 }) => {
-  const { language } = useAppStore(useShallow((state) => ({
-    language: state.language,
-  })));
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirm, setShowConfirm] = useState<string | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -118,19 +113,19 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
       // 显示弱气泡提示
       if (e) {
         const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        const actionLabels: Record<string, { zh: string; en: string }> = {
-          unstar: { zh: '取消 Star', en: 'Unstar' },
-          categorize: { zh: '批量分类', en: 'Categorize' },
-          'ai-summary': { zh: 'AI 总结', en: 'AI Summary' },
-          subscribe: { zh: '订阅版本发布', en: 'Subscribe Releases' },
-          unsubscribe: { zh: '取消订阅发布', en: 'Unsubscribe Releases' },
-          'lock-category': { zh: '批量锁定分类', en: 'Lock Categories' },
-          'unlock-category': { zh: '批量解锁分类', en: 'Unlock Categories' },
-          'restore': { zh: '批量还原', en: 'Bulk Restore' },
+        const actionLabelKeys: Record<string, string> = {
+          unstar: 'bulkActionToolbar.unstar-selected-repositories',
+          categorize: 'bulkActionToolbar.categorize-selected-repositories',
+          'ai-summary': 'bulkActionToolbar.generate-ai-summaries',
+          subscribe: 'bulkActionToolbar.subscribe-to-releases',
+          unsubscribe: 'bulkActionToolbar.unsubscribe-from-releases',
+          'lock-category': 'bulkActionToolbar.lock-categories',
+          'unlock-category': 'bulkActionToolbar.unlock-categories',
+          'restore': 'bulkActionToolbar.bulk-restore',
         };
-        const label = actionLabels[action];
-        const label_text = language === 'zh' ? label?.zh : label?.en;
-        const message = t('bulkActionToolbar.click-again-to-confirm-v1', { v1: label_text || '' });
+        const labelKey = actionLabelKeys[action];
+        const labelText = labelKey ? t(labelKey) : '';
+        const message = t('bulkActionToolbar.click-again-to-confirm-v1', { v1: labelText });
         setTooltip({
           action,
           message,
