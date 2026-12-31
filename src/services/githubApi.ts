@@ -18,6 +18,9 @@ import {
   ForkRepo,
   ForkSyncCheckResult,
   WorkflowDefinition,
+  GitHubNotificationThread,
+  GitHubFollowingUser,
+  GitHubStarredWithTimestamp,
 } from '../types';
 import {
   classifyCompareResponse,
@@ -3427,5 +3430,172 @@ export class GitHubApiService {
         operationTag: 'workflow',
       }
     );
+  }
+
+  async getRepositoryForks(
+    owner: string,
+    repo: string,
+    options: { sort?: 'newest' | 'oldest' | 'stargazers' | 'watchers'; perPage?: number; page?: number; signal?: AbortSignal } = {},
+  ): Promise<Repository[]> {
+    const sort = options.sort ?? 'newest';
+    const perPage = Math.min(Math.max(options.perPage ?? 20, 1), 100);
+    const page = Math.max(1, options.page ?? 1);
+    const { data } = await this.makeRequestWithHeaders<Repository[] | null>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/forks?sort=${sort}&per_page=${perPage}&page=${page}`,
+      { method: 'GET', operationTag: 'ahead-forks' },
+      options.signal,
+    );
+    return (Array.isArray(data) ? data : []).map((item) => ({
+      ...item,
+      license: toLicenseSpdxId(item.license),
+    }));
+  }
+
+  async compareBranches(
+    owner: string,
+    repo: string,
+    base: string,
+    head: string,
+    signal?: AbortSignal,
+  ): Promise<{
+    ahead_by?: number;
+    behind_by?: number;
+    total_commits?: number;
+    html_url?: string;
+    commits?: Array<{
+      sha: string;
+      html_url?: string;
+      commit?: {
+        message?: string;
+        author?: { name?: string; date?: string };
+      };
+    }>;
+  }> {
+    const encodedBase = encodeURIComponent(base);
+    const encodedHead = head.includes(':')
+      ? head.split(':').map(encodeURIComponent).join(':')
+      : encodeURIComponent(head);
+    const { data } = await this.makeRequestWithHeaders<{
+      ahead_by?: number;
+      behind_by?: number;
+      total_commits?: number;
+      html_url?: string;
+      commits?: Array<{
+        sha: string;
+        html_url?: string;
+        commit?: {
+          message?: string;
+          author?: { name?: string; date?: string };
+        };
+      }>;
+    }>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/compare/${encodedBase}...${encodedHead}`,
+      { method: 'GET', operationTag: 'ahead-forks' },
+      signal,
+    );
+    return data ?? {};
+  }
+
+  async getNotifications(
+    options: {
+      all?: boolean;
+      participating?: boolean;
+      perPage?: number;
+      page?: number;
+      signal?: AbortSignal;
+    } = {},
+  ): Promise<{ threads: GitHubNotificationThread[]; headers: GitHubResponseHeaders }> {
+    const params = new URLSearchParams();
+    params.set('all', options.all ? 'true' : 'false');
+    if (options.participating) params.set('participating', 'true');
+    params.set('per_page', String(Math.min(Math.max(options.perPage ?? 50, 1), 100)));
+    if (options.page && options.page > 1) params.set('page', String(options.page));
+    const { data, headers } = await this.makeRequestWithHeaders<GitHubNotificationThread[] | null>(
+      `/notifications?${params.toString()}`,
+      { method: 'GET', operationTag: 'notifications' },
+      options.signal,
+    );
+    return { threads: Array.isArray(data) ? data : [], headers };
+  }
+
+  async markNotificationThreadRead(threadId: string, signal?: AbortSignal): Promise<void> {
+    await this.makeRequestWithHeaders<null>(
+      `/notifications/threads/${encodeURIComponent(threadId)}`,
+      { method: 'PATCH', operationTag: 'notifications' },
+      signal,
+    );
+  }
+
+  async markNotificationThreadDone(threadId: string, signal?: AbortSignal): Promise<void> {
+    await this.makeRequestWithHeaders<null>(
+      `/notifications/threads/${encodeURIComponent(threadId)}`,
+      { method: 'DELETE', operationTag: 'notifications' },
+      signal,
+    );
+  }
+
+  async getUserFollowing(
+    options: { perPage?: number; maxPages?: number; signal?: AbortSignal } = {},
+  ): Promise<GitHubFollowingUser[]> {
+    const perPage = Math.min(Math.max(options.perPage ?? 100, 1), 100);
+    const maxPages = Math.min(Math.max(options.maxPages ?? 5, 1), 10);
+    const seen = new Set<string>();
+    const results: GitHubFollowingUser[] = [];
+    for (let page = 1; page <= maxPages; page++) {
+      const { data } = await this.makeRequestWithHeaders<GitHubFollowingUser[] | null>(
+        `/user/following?per_page=${perPage}&page=${page}`,
+        { method: 'GET', operationTag: 'following-radar' },
+        options.signal,
+      );
+      const list = Array.isArray(data) ? data : [];
+      for (const user of list) {
+        if (!user?.login) continue;
+        const key = user.login.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        results.push({
+          id: user.id,
+          login: user.login,
+          avatar_url: user.avatar_url || '',
+          html_url: user.html_url || `https://github.com/${encodeURIComponent(user.login)}`,
+        });
+      }
+      if (list.length < perPage) break;
+    }
+    return results;
+  }
+
+  async getUserStarredWithTimestamps(
+    username: string,
+    options: { page?: number; perPage?: number; signal?: AbortSignal } = {},
+  ): Promise<{ items: GitHubStarredWithTimestamp[]; headers: GitHubResponseHeaders }> {
+    const page = Math.max(1, options.page ?? 1);
+    const perPage = Math.min(Math.max(options.perPage ?? 30, 1), 100);
+    const { data, headers } = await this.makeRequestWithHeaders<
+      Array<{ starred_at?: string; repo?: Repository }> | null
+    >(
+      `/users/${encodeURIComponent(username)}/starred?sort=created&direction=desc&per_page=${perPage}&page=${page}`,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/vnd.github.star+json' },
+        operationTag: 'following-radar',
+      },
+      options.signal,
+    );
+    const rawList = Array.isArray(data) ? data : [];
+    const items: GitHubStarredWithTimestamp[] = [];
+    for (const entry of rawList) {
+      if (entry && entry.repo && typeof entry.starred_at === 'string') {
+        items.push({
+          starred_at: entry.starred_at,
+          repo: {
+            ...entry.repo,
+            license: toLicenseSpdxId(entry.repo.license),
+            starred_at: entry.starred_at,
+          },
+        });
+      }
+    }
+    return { items, headers };
   }
 }

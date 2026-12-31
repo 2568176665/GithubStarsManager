@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import ForkCard from './ForkCard';
+import { AheadForkExplorerModal } from './AheadForkExplorerModal';
+import type { ForkRepo } from '../types';
 import { useForkTimelineActions } from '../features/forks/hooks/useForkTimelineActions';
 import { useT } from '../i18n/useT';
 import { Modal } from './Modal';
@@ -66,6 +68,7 @@ export const ForkTimeline: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(20);
   const [forkSyncFilter, setForkSyncFilter] = useState<'all' | 'update' | 'current' | 'unchecked'>('all');
+  const [exploreForkTarget, setExploreForkTarget] = useState<ForkRepo | null>(null);
   const searchQuery = forkSearchQuery;
   const isForkUnread = (forkId: number) => !readForks.has(forkId);
   const handleForkOwnerSelection = (ownerLogin: string) => {
@@ -417,6 +420,7 @@ export const ForkTimeline: React.FC = () => {
                 onSyncUpstream={() => handleSyncUpstream(fork)}
                 onMarkAsRead={() => markForkAsRead(fork.id)}
                 onRunWorkflow={(workflowPath, workflowName) => handleRunWorkflow(fork.id, workflowPath, workflowName)}
+                onExploreAheadForks={(target) => setExploreForkTarget(target)}
                 workflows={workflows}
                 workflowError={workflowErrorsMap[fork.id]}
                 onRetryWorkflows={() => void loadWorkflows(fork.id)}
@@ -552,6 +556,11 @@ export const ForkTimeline: React.FC = () => {
           </div>
         </div>
       </Modal>
+      <AheadForkExplorerModal
+        isOpen={exploreForkTarget !== null}
+        onClose={() => setExploreForkTarget(null)}
+        targetFork={exploreForkTarget}
+      />
     </>
   );
 };

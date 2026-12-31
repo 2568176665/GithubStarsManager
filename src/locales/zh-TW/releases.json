@@ -353,5 +353,25 @@
     "webhook-check-title": "Webhook 位址驗證",
     "webhook-valid": "Webhook 位址格式有效。",
     "webhook-invalid": "Webhook 位址無效（{{code}}）。"
+  },
+  "aheadForks": {
+    "explore-button": "領先 Fork",
+    "title": "領先 Fork 探索",
+    "description": "探索領先於 {{repo}} 的活躍社群 Fork。",
+    "select-fork-hint": "選擇一個 Fork 以探索同源活躍分支。",
+    "sort-label": "排序方式",
+    "sort-ahead": "領先提交最多",
+    "sort-pushed": "最近推送",
+    "sort-stars": "Star 最多",
+    "hide-empty": "隱藏空殼",
+    "only-relay": "僅看接力",
+    "refresh": "重新整理",
+    "loading": "正在比對 Fork…",
+    "empty": "未發現符合條件的領先 Fork。",
+    "relay-badge": "社群接力",
+    "copy-remote": "複製 remote",
+    "remote-copied": "已複製 git remote 指令",
+    "copy-failed": "複製指令失敗",
+    "compare": "對比"
   }
 }

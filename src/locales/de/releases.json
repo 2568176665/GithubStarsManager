@@ -353,5 +353,25 @@
     "webhook-check-title": "Webhook URL check",
     "webhook-valid": "Webhook URL format is valid.",
     "webhook-invalid": "Invalid webhook URL ({{code}})."
+  },
+  "aheadForks": {
+    "explore-button": "Ahead Forks",
+    "title": "Ahead Fork Explorer",
+    "description": "Discover active forks ahead of {{repo}}.",
+    "select-fork-hint": "Select a fork to explore upstream siblings.",
+    "sort-label": "Sort forks by",
+    "sort-ahead": "Most ahead",
+    "sort-pushed": "Recently pushed",
+    "sort-stars": "Most stars",
+    "hide-empty": "Hide empty",
+    "only-relay": "Relay only",
+    "refresh": "Refresh",
+    "loading": "Comparing forks…",
+    "empty": "No matching ahead forks found.",
+    "relay-badge": "Community Relay",
+    "copy-remote": "Copy remote",
+    "remote-copied": "git remote command copied",
+    "copy-failed": "Failed to copy command",
+    "compare": "Compare"
   }
 }

@@ -6,10 +6,11 @@ import { getDateFnsLocale } from '../i18n/format';
 import { useT } from '../i18n/useT';
 import type { AppLanguage } from '../i18n/languages';
 import React, { memo } from 'react';
-import { ExternalLink, GitFork, RefreshCw, ChevronDown, ChevronUp, FolderOpen, Folder, Play, Loader2, RotateCcw, TriangleAlert } from 'lucide-react';
+import { ExternalLink, GitFork, RefreshCw, ChevronDown, ChevronUp, FolderOpen, Folder, Play, Loader2, RotateCcw, TriangleAlert, Compass } from 'lucide-react';
 import { ForkRepo, WorkflowDefinition } from '../types';
 import { formatDistanceToNow } from 'date-fns';
 import { Button } from './ui/button';
+import { normalizeWorkflowState } from '../features/forks/application/forkWorkflowStatus';
 
 interface ForkCardProps {
   fork: ForkRepo;
@@ -19,6 +20,7 @@ interface ForkCardProps {
   onSyncUpstream: () => void;
   onMarkAsRead: () => void;
   onRunWorkflow: (workflowPath: string, workflowName: string) => void;
+  onExploreAheadForks?: (fork: ForkRepo) => void;
   workflows: WorkflowDefinition[];
   workflowError?: string;
   onRetryWorkflows?: () => void;
@@ -37,6 +39,7 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
   onSyncUpstream,
   onMarkAsRead,
   onRunWorkflow,
+  onExploreAheadForks,
   workflows,
   workflowError,
   onRetryWorkflows,
@@ -173,6 +176,24 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                 )}
               </Button>
 
+              {/* Ahead Forks Explorer */}
+              {onExploreAheadForks && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onExploreAheadForks(fork);
+                  }}
+                  className="app-row-action px-2"
+                  title={t('aheadForks.explore-button')}
+                  aria-label={t('aheadForks.explore-button')}
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                </Button>
+              )}
+
               {/* View on GitHub link */}
               <a
                 href={fork.html_url}
@@ -257,7 +278,12 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                 </div>
 
                 <div className="bg-accent/50 rounded border border-border dark:border-border max-h-72 overflow-y-auto">
-                  {workflows.map((workflow) => (
+                  {workflows.map((workflow) => {
+                    const normalizedState = normalizeWorkflowState(workflow.state);
+                    const disabledTitle = normalizedState.canRun
+                      ? t('forkCard.run-workflow')
+                      : `${t('forkCard.workflow-disabled')} (${normalizedState.reason ?? workflow.state})`;
+                    return (
                     <div
                       key={workflow.id}
                       className="flex items-center justify-between px-4 py-3 hover:bg-muted dark:hover:bg-accent transition-colors border-b border-border/60 dark:border-border last:border-b-0"
@@ -265,9 +291,9 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                     >
                       <div className="flex items-center space-x-2 min-w-0 flex-1">
                         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                          workflow.state === 'active' ? 'bg-success' :
-                          workflow.state === 'disabled' ? 'bg-muted-foreground/40' :
-                          'bg-warning'
+                          normalizedState.isActive ? 'bg-success' :
+                          normalizedState.reason === 'disabled_inactivity' ? 'bg-warning' :
+                          'bg-muted-foreground/40'
                         }`} />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm truncate text-foreground dark:text-muted-foreground">
@@ -275,6 +301,7 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                           </p>
                           <p className="text-xs text-muted-foreground dark:text-muted-foreground/70 truncate">
                             {workflow.path}
+                            {!normalizedState.isActive && normalizedState.reason ? ` · ${normalizedState.reason}` : ''}
                           </p>
                         </div>
                       </div>
@@ -284,17 +311,14 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                           onRunWorkflow(workflow.path, workflow.name);
                           onMarkAsRead();
                         }}
-                        disabled={workflow.state === 'disabled' || isRunningWorkflow}
+                        disabled={!normalizedState.canRun || isRunningWorkflow}
                         variant="secondary"
                         className="ml-2 h-8 w-8 shrink-0 p-0"
-                        aria-label={workflow.state === 'disabled'
-                          ? (t('forkCard.workflow-disabled'))
-                          : t('app:forkCard.run-workflow-named', { name: workflow.name })
+                        aria-label={normalizedState.canRun
+                          ? t('app:forkCard.run-workflow-named', { name: workflow.name })
+                          : disabledTitle
                         }
-                        title={workflow.state === 'disabled'
-                          ? (t('forkCard.workflow-disabled'))
-                          : (t('forkCard.run-workflow'))
-                        }
+                        title={disabledTitle}
                       >
                         {isRunningWorkflow ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -303,7 +327,8 @@ const ForkCard: React.FC<ForkCardProps> = memo(({
                         )}
                       </Button>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
