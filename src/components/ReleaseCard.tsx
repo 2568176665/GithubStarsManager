@@ -17,6 +17,7 @@ import {
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import type { InstallablePlatform } from '../types/installableAsset';
+import { extractInlineSha256FromBody } from '../features/releases/application/releaseChecksumParser';
 
 interface DownloadLink {
   name: string;
@@ -516,6 +517,19 @@ const ReleaseCard: React.FC<ReleaseCardProps> = memo(({
                             {t('releaseCard.asset-updated')}
                           </span>
                         )}
+                        {(() => {
+                          const sha = link.isSourceCode
+                            ? null
+                            : extractInlineSha256FromBody(release.body, link.name);
+                          return sha ? (
+                            <span
+                              title={`SHA-256: ${sha}`}
+                              className="hidden sm:inline-flex items-center rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                            >
+                              sha256:{sha.slice(0, 8)}
+                            </span>
+                          ) : null;
+                        })()}
                         <AssetUpdatedTime updatedAt={link.updatedAt} language={language} />
                         {link.size > 0 && (
                           <span>{formatFileSize(link.size)}</span>

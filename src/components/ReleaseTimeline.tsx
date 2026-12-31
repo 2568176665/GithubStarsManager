@@ -26,6 +26,8 @@ import {
   Trash2,
   SlidersHorizontal,
   CheckCircle2,
+  FileText,
+  Filter,
 } from 'lucide-react';
 import { AssetFilter, Release, ReleaseSourceId, Repository } from '../types';
 import { useReleaseTimelineActions } from '../features/releases/hooks/useReleaseTimelineActions';
@@ -36,6 +38,8 @@ import { PRESET_FILTERS } from '../constants/presetFilters';
 import ReleaseCard from './ReleaseCard';
 import { ReleaseSourceSettingsModal } from './ReleaseSourceSettingsModal';
 import { ReleaseSourceUnsubscribeModal } from './ReleaseSourceUnsubscribeModal';
+import { ReleasePeriodicDigestDrawer } from './ReleasePeriodicDigestDrawer';
+import { ReleaseRulesModal } from './ReleaseRulesModal';
 import { WorkspacePageHeader } from './WorkspacePageHeader';
 import { ContextSidebarBody } from './ContextSidebarBody';
 import {
@@ -159,6 +163,8 @@ export const ReleaseTimeline: React.FC = () => {
   const [expandedReleaseNotes, setExpandedReleaseNotes] = useState<Set<number>>(new Set());
   const [fullContentReleases, setFullContentReleases] = useState<Set<number>>(new Set());
   const [isReleaseSourceSettingsOpen, setIsReleaseSourceSettingsOpen] = useState(false);
+  const [isPeriodicDigestOpen, setIsPeriodicDigestOpen] = useState(false);
+  const [isReleaseRulesOpen, setIsReleaseRulesOpen] = useState(false);
   const [unsubscribeTarget, setUnsubscribeTarget] = useState<ResolvedReleaseSourceRepository | null>(null);
   const [releaseSourceRepoFilter, setReleaseSourceRepoFilter] = useState<string | null>(null);
   const [releaseSourcesExpanded, setReleaseSourcesExpanded] = useState(true);
@@ -883,6 +889,26 @@ export const ReleaseTimeline: React.FC = () => {
           aria-label={t('releaseTimeline.include-pre-release')}
         />
       </label>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setIsPeriodicDigestOpen(true)}
+        className="flex items-center gap-1.5"
+      >
+        <FileText className="h-4 w-4" />
+        <span>{t('periodicDigest.button')}</span>
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setIsReleaseRulesOpen(true)}
+        className="flex items-center gap-1.5"
+      >
+        <Filter className="h-4 w-4" />
+        <span>{t('releaseRules.button')}</span>
+      </Button>
       {activeReleaseRepoCount > 0 && (
         <Button
           onClick={handleRefresh}
@@ -1198,6 +1224,14 @@ export const ReleaseTimeline: React.FC = () => {
       <ReleaseSourceSettingsModal
         isOpen={isReleaseSourceSettingsOpen}
         onClose={() => setIsReleaseSourceSettingsOpen(false)}
+      />
+      <ReleasePeriodicDigestDrawer
+        isOpen={isPeriodicDigestOpen}
+        onClose={() => setIsPeriodicDigestOpen(false)}
+      />
+      <ReleaseRulesModal
+        isOpen={isReleaseRulesOpen}
+        onClose={() => setIsReleaseRulesOpen(false)}
       />
       <ReleaseSourceUnsubscribeModal
         isOpen={unsubscribeTarget !== null}
