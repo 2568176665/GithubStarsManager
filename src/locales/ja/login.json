@@ -12,7 +12,7 @@
     "setup-failed-please-try-again": "構成に失敗しました。後でもう一度試してください",
     "interface-language": "インターフェース言語",
     "toggle-theme": "テーマを切り替える",
-    "ai-powered-repository-management": "AIを活用した倉庫管理ツール",
+    "ai-powered-repository-management": "GitHub のスター済みリポジトリを整理し、リリースを追跡",
     "connect-with-github": "GitHub に接続する",
     "connect-to-your-backend": "既存のバックエンドに接続する",
     "set-up-github-access-token": "GitHub アクセス トークンを構成する",

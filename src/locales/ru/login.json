@@ -12,7 +12,7 @@
     "setup-failed-please-try-again": "Не удалось выполнить настройку. Повторите попытку позже.",
     "interface-language": "язык интерфейса",
     "toggle-theme": "переключить тему",
-    "ai-powered-repository-management": "Инструменты управления складом на основе искусственного интеллекта",
+    "ai-powered-repository-management": "Упорядочивайте избранные репозитории GitHub и отслеживайте релизы",
     "connect-with-github": "Подключиться к GitHub",
     "connect-to-your-backend": "Подключиться к существующему бэкэнду",
     "set-up-github-access-token": "Настройка токена доступа GitHub",

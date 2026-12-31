@@ -32,7 +32,7 @@
   },
   "backend": {
     "UNAUTHORIZED": "未認証です。API シークレットを確認してください",
-    "AUTH_NOT_CONFIGURED": "バックエンドが API シークレットを自動生成しました。サーバーで docker compose exec backend cat /app/data/.api-secret を実行するか data/.api-secret を読み取り、クライアントに入力してください。取得できない場合は API_SECRET 環境変数を設定してください",
+    "AUTH_NOT_CONFIGURED": "Cloudflare Worker に API_SECRET が設定されていません。npx wrangler secret put API_SECRET で設定し、同じシークレットをクライアントに入力してください。",
     "GITHUB_TOKEN_NOT_CONFIGURED": "GitHub トークンが設定されていません",
     "GITHUB_TOKEN_DECRYPT_FAILED": "GitHub トークンの復号に失敗しました",
     "GITHUB_PROXY_FAILED": "GitHub プロキシリクエストに失敗しました",

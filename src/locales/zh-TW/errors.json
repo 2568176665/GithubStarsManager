@@ -32,7 +32,7 @@
   },
   "backend": {
     "UNAUTHORIZED": "未授權，請檢查 API Secret",
-    "AUTH_NOT_CONFIGURED": "後端已自動產生 API Secret（安全強化）：請在伺服器執行 docker compose exec backend cat /app/data/.api-secret（或直接讀取資料卷中的 data/.api-secret 檔案）取得並填入用戶端 API Secret；若無法取得，請在伺服器明確設定 API_SECRET 環境變數",
+    "AUTH_NOT_CONFIGURED": "Cloudflare Worker 尚未設定 API_SECRET。請使用 npx wrangler secret put API_SECRET 設定，並在用戶端填入相同的金鑰。",
     "GITHUB_TOKEN_NOT_CONFIGURED": "尚未設定 GitHub Token",
     "GITHUB_TOKEN_DECRYPT_FAILED": "GitHub Token 解密失敗",
     "GITHUB_PROXY_FAILED": "GitHub 代理請求失敗",

@@ -32,7 +32,7 @@
   },
   "backend": {
     "UNAUTHORIZED": "Nicht autorisiert, bitte API-Secret prüfen",
-    "AUTH_NOT_CONFIGURED": "Das Backend hat automatisch ein API-Secret erzeugt: Lies es auf dem Server per docker compose exec backend cat /app/data/.api-secret (oder data/.api-secret) aus und trage es im Client ein; andernfalls setze API_SECRET",
+    "AUTH_NOT_CONFIGURED": "API_SECRET ist auf dem Cloudflare Worker nicht konfiguriert. Setze es per npx wrangler secret put API_SECRET und gib denselben Schlüssel im Client ein.",
     "GITHUB_TOKEN_NOT_CONFIGURED": "GitHub-Token nicht konfiguriert",
     "GITHUB_TOKEN_DECRYPT_FAILED": "Entschlüsselung des GitHub-Tokens fehlgeschlagen",
     "GITHUB_PROXY_FAILED": "GitHub-Proxy-Anfrage fehlgeschlagen",

@@ -12,7 +12,7 @@
     "setup-failed-please-try-again": "구성에 실패했습니다. 나중에 다시 시도해 주세요.",
     "interface-language": "인터페이스 언어",
     "toggle-theme": "테마 전환",
-    "ai-powered-repository-management": "AI 기반 창고 관리 도구",
+    "ai-powered-repository-management": "GitHub 스타 저장소 정리 및 릴리스 추적",
     "connect-with-github": "GitHub에 연결",
     "connect-to-your-backend": "기존 백엔드에 연결",
     "set-up-github-access-token": "GitHub 액세스 토큰 구성",
