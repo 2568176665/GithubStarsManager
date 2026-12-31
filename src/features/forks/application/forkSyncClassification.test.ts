@@ -7,6 +7,7 @@ import {
   createFailedForkResult,
   createSyncedForkResult,
   enrichForkSyncResult,
+  getForkEffectiveSidebarBucket,
   getForkSidebarBucket,
   hasLocalCommitsAhead,
   isParentArchivedFork,
@@ -332,5 +333,104 @@ describe('forkSyncClassification', () => {
     expect(result.diffPreview!.files[0].isWorkflow).toBe(true);
     expect(result.diffPreview!.files[1].filename).toBe('src/deleted.ts');
     expect(result.diffPreview!.files[1].status).toBe('removed');
+  });
+
+  it('partitions (fork, branch) candidates across default and tracked non-default branches', () => {
+    const fork = {
+      ...makeFork(20, { default_branch: 'main' }),
+      trackedBranches: ['dev', 'release/2.x'],
+    };
+    const mainBehind = classifyCompareResponse(
+      { status: 'behind', behind_by: 2, ahead_by: 0 },
+      { parentFullName: 'upstream/repo-20' },
+    );
+    const devBehind = classifyCompareResponse(
+      { status: 'behind', behind_by: 4, ahead_by: 0 },
+      { parentFullName: 'upstream/repo-20' },
+    );
+    const releaseDiverged = classifyCompareResponse(
+      { status: 'diverged', behind_by: 1, ahead_by: 3 },
+      { parentFullName: 'upstream/repo-20' },
+    );
+
+    const partition = partitionForksForSafeBatchSync(
+      [fork],
+      { 20: mainBehind },
+      {},
+      { 20: { dev: devBehind, 'release/2.x': releaseDiverged } },
+    );
+
+    expect(partition.candidates).toHaveLength(2);
+    expect(partition.candidates.map((c) => c.branch)).toEqual(['main', 'dev']);
+    expect(partition.candidates[0].isDefaultBranch).toBe(true);
+    expect(partition.candidates[1].isDefaultBranch).toBe(false);
+    expect(partition.excludedCount).toBe(1);
+  });
+});
+
+describe('getForkEffectiveSidebarBucket', () => {
+  it('elevates a fork to update or diverged when default branch is identical but a pinned branch needs sync', () => {
+    const forkUpdate = { ...makeFork(101), trackedBranches: ['dev'] };
+    const forkDiverged = { ...makeFork(102), trackedBranches: ['dev', 'release/1.x'] };
+    const identical = classifyCompareResponse(
+      { status: 'identical', behind_by: 0, ahead_by: 0 },
+      { parentFullName: 'upstream/repo' },
+    );
+    const behind = classifyCompareResponse(
+      { status: 'behind', behind_by: 3, ahead_by: 0 },
+      { parentFullName: 'upstream/repo' },
+    );
+    const diverged = classifyCompareResponse(
+      { status: 'diverged', behind_by: 2, ahead_by: 1 },
+      { parentFullName: 'upstream/repo' },
+    );
+
+    expect(
+      getForkEffectiveSidebarBucket(forkUpdate, { 101: identical }, { 101: { dev: behind } }),
+    ).toBe('update');
+
+    // Priority: diverged > update
+    expect(
+      getForkEffectiveSidebarBucket(
+        forkDiverged,
+        { 102: identical },
+        { 102: { dev: behind, 'release/1.x': diverged } },
+      ),
+    ).toBe('diverged');
+  });
+
+  it('respects urgency priority diverged > update > failed > detached > unchecked > current and partitions mutually exclusively', () => {
+    const forks = [
+      { ...makeFork(1), trackedBranches: ['dev'] },
+      { ...makeFork(2), trackedBranches: ['dev'] },
+      { ...makeFork(3), trackedBranches: ['dev'] },
+      { ...makeFork(4), trackedBranches: [] as string[] },
+    ];
+    const identical = classifyCompareResponse(
+      { status: 'identical', behind_by: 0, ahead_by: 0 },
+      { parentFullName: 'upstream/repo' },
+    );
+    const errorRes = createFailedForkResult('network', {
+      parentFullName: 'upstream/repo',
+    });
+    const behind = classifyCompareResponse(
+      { status: 'behind', behind_by: 1, ahead_by: 0 },
+      { parentFullName: 'upstream/repo' },
+    );
+
+    const forkSyncMap = {
+      1: identical,
+      2: identical,
+      3: identical,
+    };
+    const branchSyncMap = {
+      1: { dev: errorRes },
+      2: { dev: behind },
+      3: {},
+    };
+
+    const buckets = forks.map((f) => getForkEffectiveSidebarBucket(f, forkSyncMap, branchSyncMap));
+    expect(buckets).toEqual(['failed', 'update', 'unchecked', 'unchecked']);
+    expect(buckets).toHaveLength(forks.length);
   });
 });
