@@ -2,13 +2,17 @@ import { useT } from "../i18n/useT";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { Bot, ChevronDown, LayoutGrid, List, Pause, Play, SearchX, X } from 'lucide-react';
+import { BarChart3, Bot, ChevronDown, LayoutGrid, List, Network, Pause, Play, SearchX, Workflow, X } from 'lucide-react';
 import { RepositoryCard } from './RepositoryCard';
 import { SimilarViewBanner } from './SimilarViewBanner';
 import { GlobalChatHistorySheet } from './GlobalChatHistorySheet';
 import { BulkActionToolbar } from './BulkActionToolbar';
 import { BulkCategorizeModal } from './BulkCategorizeModal';
 import { BulkRestoreModal, RestoreConfig } from './BulkRestoreModal';
+import { StarAnalyticsDrawer } from './StarAnalyticsDrawer';
+import { RepositoryGraphModal } from './RepositoryGraphModal';
+import { LocalRulesModal } from './LocalRulesModal';
+import { OPEN_STAR_HYGIENE_DRAWER_EVENT } from '../features/command-palette/application/gistFilterReset';
 import { ErrorBoundary } from './ErrorBoundary';
 
 import { Repository } from '../types';
@@ -111,6 +115,15 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
   const [showBulkToolbar, setShowBulkToolbar] = useState(false);
   const [showCategorizeModal, setShowCategorizeModal] = useState(false);
   const [showRestoreModal, setShowRestoreModal] = useState(false);
+  const [showStarAnalytics, setShowStarAnalytics] = useState(false);
+  const [showStarGraph, setShowStarGraph] = useState(false);
+  const [showLocalRules, setShowLocalRules] = useState(false);
+
+  useEffect(() => {
+    const onOpenAnalytics = () => setShowStarAnalytics(true);
+    window.addEventListener(OPEN_STAR_HYGIENE_DRAWER_EVENT, onOpenAnalytics);
+    return () => window.removeEventListener(OPEN_STAR_HYGIENE_DRAWER_EVENT, onOpenAnalytics);
+  }, []);
   const [isExitingSelection, setIsExitingSelection] = useState(false);
   const selectionExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [activeChatRepository, setActiveChatRepository] = useState<Repository | null>(null);
@@ -574,6 +587,25 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
           </Button>
         )}
         </div>
+        {showStarAnalytics && (
+          <StarAnalyticsDrawer
+            isOpen={showStarAnalytics}
+            onClose={() => setShowStarAnalytics(false)}
+          />
+        )}
+        {showStarGraph && (
+          <RepositoryGraphModal
+            isOpen={showStarGraph}
+            onClose={() => setShowStarGraph(false)}
+          />
+        )}
+        {showLocalRules && (
+          <LocalRulesModal
+            isOpen={showLocalRules}
+            onClose={() => setShowLocalRules(false)}
+          />
+        )}
+
         {chatPortal}
         {globalHistorySheet}
       </>
@@ -720,6 +752,32 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
           </div>
 
           {!isLoading && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 shrink-0">
+                  <BarChart3 className="h-4 w-4" />
+                  <span className="hidden md:inline">{t('starAnalytics.tools-button')}</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setShowStarAnalytics(true)}>
+                  <BarChart3 className="mr-2 h-4 w-4" />
+                  {t('starAnalytics.title')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setShowStarGraph(true)}>
+                  <Network className="mr-2 h-4 w-4" />
+                  {t('starGraph.title')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setShowLocalRules(true)}>
+                  <Workflow className="mr-2 h-4 w-4" />
+                  {t('localRules.title')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
+          {!isLoading && (
             <div className="app-segmented-control shrink-0" role="group" aria-label={t('repositoryList.repository-layout')}>
               <Button
                 type="button"
@@ -816,6 +874,25 @@ export const RepositoryList: React.FC<RepositoryListProps> = ({
         repositories={selectedRepositories}
         onRestore={handleBulkRestore}
       />
+
+      {showStarAnalytics && (
+        <StarAnalyticsDrawer
+          isOpen={showStarAnalytics}
+          onClose={() => setShowStarAnalytics(false)}
+        />
+      )}
+      {showStarGraph && (
+        <RepositoryGraphModal
+          isOpen={showStarGraph}
+          onClose={() => setShowStarGraph(false)}
+        />
+      )}
+      {showLocalRules && (
+        <LocalRulesModal
+          isOpen={showLocalRules}
+          onClose={() => setShowLocalRules(false)}
+        />
+      )}
 
       {chatPortal}
       {globalHistorySheet}

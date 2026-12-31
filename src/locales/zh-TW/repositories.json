@@ -330,5 +330,56 @@
   },
   "bulkActionToolbar": {
     "all-selected-archived-unstar-disabled": "所選倉庫均已封存，無法取消 Star（GitHub 限制）"
+  },
+  "starAnalytics": {
+    "tools-button": "洞察",
+    "title": "星標分析與清理",
+    "description": "檢視語言、主題、分類覆蓋率，並識別已封存或長期未更新的儲存庫。",
+    "tab-overview": "總覽",
+    "tab-hygiene": "待清理 ({{count}})",
+    "total-active": "有效星標",
+    "ai-coverage": "AI 覆蓋率",
+    "categorized": "已分類",
+    "stale-archived": "封存/沉寂",
+    "languages": "語言分佈",
+    "categories": "分類分佈",
+    "topics": "主題分佈",
+    "licenses": "授權條款分佈",
+    "monthly-growth": "近 12 個月新增趨勢",
+    "hygiene-empty": "暫未發現封存或沉寂儲存庫。",
+    "months-since-push": "距上次推送 {{count}} 個月",
+    "reason-archived": "已封存",
+    "reason-stale": "長期未更新",
+    "has-local-assets": "含本機筆記/AI"
+  },
+  "starGraph": {
+    "title": "星標關聯圖譜",
+    "description": "視覺化探索儲存庫、分類、語言與主題之間的關聯。",
+    "edge-category": "分類連線",
+    "edge-language": "語言連線",
+    "edge-topic": "主題連線",
+    "orphans-only": "僅看孤島",
+    "nodes-count": "{{count}} 節點",
+    "edges-count": "{{count}} 連線",
+    "empty": "目前篩選下暫無圖譜節點。",
+    "degree": "{{count}} 條關聯"
+  },
+  "localRules": {
+    "title": "本機自動規則",
+    "description": "依規則自動歸類與貼標籤，支援乾跑預覽與一鍵復原。",
+    "rule-name-placeholder": "規則名稱",
+    "condition-value-placeholder": "比對值（如 TypeScript）",
+    "assign-category": "指定分類",
+    "no-category": "不修改分類",
+    "add-tags-placeholder": "新增標籤（逗號分隔）",
+    "add-rule": "新增規則",
+    "empty": "暫無本機規則。",
+    "delete-rule": "刪除規則",
+    "dry-run-summary": "預覽：命中 {{matched}} 個，將修改 {{changed}} 個",
+    "undo": "復原上次套用",
+    "apply": "套用規則",
+    "no-changes": "沒有需要修改的儲存庫。",
+    "applied": "已將規則套用至 {{count}} 個儲存庫。",
+    "undone": "已復原上次規則變更。"
   }
 }

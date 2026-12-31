@@ -330,5 +330,56 @@
   },
   "bulkActionToolbar": {
     "all-selected-archived-unstar-disabled": "선택한 저장소가 모두 보관되어 Star를 취소할 수 없습니다 (GitHub 제한)"
+  },
+  "starAnalytics": {
+    "tools-button": "Insights",
+    "title": "Star Analytics & Hygiene",
+    "description": "Review language, topic, category coverage and stale or archived repositories.",
+    "tab-overview": "Overview",
+    "tab-hygiene": "Hygiene ({{count}})",
+    "total-active": "Active stars",
+    "ai-coverage": "AI coverage",
+    "categorized": "Categorized",
+    "stale-archived": "Archived / stale",
+    "languages": "Languages",
+    "categories": "Categories",
+    "topics": "Topics",
+    "licenses": "Licenses",
+    "monthly-growth": "Monthly growth (12m)",
+    "hygiene-empty": "No archived or stale repositories found.",
+    "months-since-push": "{{count}} months since last push",
+    "reason-archived": "Archived",
+    "reason-stale": "Stale",
+    "has-local-assets": "Has notes/AI"
+  },
+  "starGraph": {
+    "title": "Star Knowledge Graph",
+    "description": "Explore connections between repositories, categories, languages, and topics.",
+    "edge-category": "Category",
+    "edge-language": "Language",
+    "edge-topic": "Topic",
+    "orphans-only": "Orphans only",
+    "nodes-count": "{{count}} nodes",
+    "edges-count": "{{count}} edges",
+    "empty": "No graph nodes match the current filters.",
+    "degree": "{{count}} connections"
+  },
+  "localRules": {
+    "title": "Local Auto Rules",
+    "description": "Automatically categorize or tag repositories with dry-run preview and one-click undo.",
+    "rule-name-placeholder": "Rule name",
+    "condition-value-placeholder": "Match value (e.g. TypeScript)",
+    "assign-category": "Assign category",
+    "no-category": "No category change",
+    "add-tags-placeholder": "Add tags (comma-separated)",
+    "add-rule": "Add Rule",
+    "empty": "No local rules yet.",
+    "delete-rule": "Delete rule",
+    "dry-run-summary": "Preview: {{matched}} matched, {{changed}} will change",
+    "undo": "Undo last run",
+    "apply": "Apply Rules",
+    "no-changes": "No repositories require changes.",
+    "applied": "Applied rules to {{count}} repositories.",
+    "undone": "Reverted last rule run."
   }
 }

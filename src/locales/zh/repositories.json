@@ -330,5 +330,56 @@
   },
   "bulkActionToolbar": {
     "all-selected-archived-unstar-disabled": "所选仓库均已归档，无法取消 Star（GitHub 限制）"
+  },
+  "starAnalytics": {
+    "tools-button": "洞察",
+    "title": "星标分析与清理",
+    "description": "查看语言、主题、分类覆盖率，并识别已归档或长期未更新的仓库。",
+    "tab-overview": "总览",
+    "tab-hygiene": "待清理 ({{count}})",
+    "total-active": "有效星标",
+    "ai-coverage": "AI 覆盖率",
+    "categorized": "已分类",
+    "stale-archived": "归档/沉寂",
+    "languages": "语言分布",
+    "categories": "分类分布",
+    "topics": "主题分布",
+    "licenses": "许可证分布",
+    "monthly-growth": "近 12 个月新增趋势",
+    "hygiene-empty": "暂未发现归档或沉寂仓库。",
+    "months-since-push": "距上次推送 {{count}} 个月",
+    "reason-archived": "已归档",
+    "reason-stale": "长期未更新",
+    "has-local-assets": "含本地笔记/AI"
+  },
+  "starGraph": {
+    "title": "星标关系图谱",
+    "description": "可视化探索仓库、分类、语言与主题之间的关联。",
+    "edge-category": "分类连线",
+    "edge-language": "语言连线",
+    "edge-topic": "主题连线",
+    "orphans-only": "仅看孤岛",
+    "nodes-count": "{{count}} 节点",
+    "edges-count": "{{count}} 连线",
+    "empty": "当前筛选下暂无图谱节点。",
+    "degree": "{{count}} 条关联"
+  },
+  "localRules": {
+    "title": "本地自动规则",
+    "description": "基于规则自动归类与打标，支持干跑预览与一键撤销。",
+    "rule-name-placeholder": "规则名称",
+    "condition-value-placeholder": "匹配值（如 TypeScript）",
+    "assign-category": "指定分类",
+    "no-category": "不修改分类",
+    "add-tags-placeholder": "添加标签（逗号分隔）",
+    "add-rule": "添加规则",
+    "empty": "暂无本地规则。",
+    "delete-rule": "删除规则",
+    "dry-run-summary": "预览：命中 {{matched}} 个，将修改 {{changed}} 个",
+    "undo": "撤销上次应用",
+    "apply": "应用规则",
+    "no-changes": "没有需要修改的仓库。",
+    "applied": "已将规则应用至 {{count}} 个仓库。",
+    "undone": "已撤销上次规则变更。"
   }
 }
