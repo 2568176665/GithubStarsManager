@@ -1072,8 +1072,6 @@ existing shell classes into one quiet, native-feeling application chrome. */
 
 .route-workspace { gap: var(--app-route-stack-gap); }
 
-.linear-header { background: var(--app-header-surface); border-bottom-color: var(--app-header-border); box-shadow: var(--app-header-shadow); }
-
 .linear-header-inner { gap: var(--app-header-gap); }
 
 .app-brand-title { color: hsl(var(--foreground)); font-size: var(--app-brand-title-size); font-weight: var(--app-brand-title-weight); letter-spacing: var(--app-brand-title-tracking); line-height: var(--app-brand-title-line-height); }
@@ -1384,8 +1382,6 @@ final appearance. */
 
 .app-workspace-content > * { min-width: 0; }
 
-.context-sidebar, .linear-sidebar { border: 0; border-radius: 0; background: var(--app-sidebar-surface); box-shadow: none; }
-
 .context-sidebar { min-height: var(--app-sidebar-min-height); }
 
 .linear-sidebar { min-height: var(--app-sidebar-min-height); border-inline-end: var(--app-border-width) solid var(--app-sidebar-line); }
@@ -1489,8 +1485,6 @@ final appearance. */
 .app-release-option { min-height: var(--app-command-control-height); padding-inline: var(--app-release-option-padding-inline); border-color: var(--app-release-option-border); border-radius: var(--app-command-control-radius); background: var(--app-release-option-surface); color: hsl(var(--muted-foreground)); font-size: var(--app-release-option-font-size); }
 
 .app-release-search-row > [role='combobox'] { margin-inline-start: auto; }
-
-.app-release-asset-filters { padding-inline: var(--app-sidebar-section-padding-inline); }
 
 .app-release-asset-filters > div { gap: var(--app-sidebar-section-gap); }
 
@@ -1659,8 +1653,6 @@ dark mode, accent, radius and font tokens still come from the active preset. */
 .linear-header { background: var(--app-header-surface); border-bottom-color: var(--app-header-border); }
 
 .app-header-inner, .app-main { width: 100%; max-width: none; margin-inline: 0; }
-
-.app-main { padding: 0; }
 
 .route-workspace { min-height: calc(100dvh - var(--app-header-offset)); }
 
@@ -1908,8 +1900,6 @@ body, .ui-shell { background-color: var(--app-native-canvas-surface); }
 
 .workspace-content.app-workspace-content { background-color: transparent; background-image: var(--app-native-canvas-pattern); background-size: var(--app-native-canvas-pattern-size); }
 
-.app-side-eyebrow { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.08em; }
-
 .app-side-title { overflow: visible; max-width: none; color: hsl(var(--foreground)); font-size: 0.875rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; text-overflow: clip; white-space: normal; }
 
 .app-section-label { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.035em; }
@@ -1935,8 +1925,6 @@ body, .ui-shell { background-color: var(--app-native-canvas-surface); }
 .app-side-action-button svg { width: 0.75rem; height: 0.75rem; }
 
 .app-command-panel { margin-block-end: var(--app-native-toolbar-margin-block-end); gap: var(--app-native-toolbar-gap); }
-
-.app-command-row { gap: var(--app-native-toolbar-gap); }
 
 .app-command-input, .app-command-panel .ui-field { height: var(--app-native-search-height); min-height: var(--app-native-search-height); border-color: var(--app-native-control-border); border-radius: var(--app-native-control-radius); background: var(--app-native-control-surface); font-size: var(--app-native-control-font-size); }
 
@@ -2042,8 +2030,6 @@ body, .ui-shell { background-color: var(--app-native-canvas-surface); }
 
 .app-empty-visual { border: var(--app-border-width) solid var(--app-native-empty-marker-border); background: var(--app-native-empty-marker-surface); color: hsl(var(--muted-foreground)); }
 
-.app-empty-title { font-size: var(--app-native-empty-title-size); font-weight: 600; }
-
 .app-empty-description { color: hsl(var(--muted-foreground)); font-size: var(--app-native-empty-copy-size); }
 
 .app-empty-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 36rem); gap: 0.5rem; }
@@ -2073,8 +2059,6 @@ body, .ui-shell { background-color: var(--app-native-canvas-surface); }
 .app-dialog-overlay { background: var(--app-native-dialog-overlay); }
 
 .app-dialog-content { padding: var(--app-native-dialog-padding); border-color: var(--app-native-dialog-border); border-radius: var(--app-card-radius); background: var(--app-native-dialog-surface); box-shadow: var(--app-native-dialog-shadow); }
-
-.app-dialog-title { font-size: var(--app-native-dialog-title-size); font-weight: 600; }
 
 .app-dialog-content :is(input, textarea, [role='combobox']) { min-height: var(--app-native-dialog-control-height); border-color: var(--app-native-control-border); border-radius: var(--app-native-control-radius); background: var(--app-native-control-surface); font-size: var(--app-native-dialog-control-font-size); }
 
@@ -2283,8 +2267,6 @@ body, .ui-shell { background: var(--app-native-canvas-surface); }
 
 .app-segmented-control { height: var(--app-native-control-height); padding: 0.1875rem; border-color: var(--app-native-control-border); background: var(--app-native-control-surface); }
 
-.app-repository-grid { gap: 0.75rem; }
-
 .repository-card.ui-card { padding: 0.875rem; border-color: var(--app-native-card-border); border-radius: var(--app-card-radius); background: var(--app-native-card-surface); box-shadow: none; }
 
 .repository-card.ui-card:hover { border-color: var(--app-native-card-hover-border); background: var(--app-native-card-surface); box-shadow: none; transform: none; }
@@ -2415,8 +2397,6 @@ body, .ui-shell { background: var(--app-native-canvas-surface); }
 .app-dialog-content :is(input, textarea, [role='combobox']) { min-height: var(--app-native-dialog-control-height); border-color: var(--app-native-control-border); border-radius: var(--app-native-control-radius); background: var(--app-native-control-surface); font-size: var(--app-native-dialog-control-font-size); }
 
 .app-dialog-content :is(.ui-button, .ui-button-primary, button) { min-height: var(--app-native-control-height); align-items: center; justify-content: center; border-radius: var(--app-native-control-radius); font-size: var(--app-native-control-font-size); }
-
-.app-category-editor-dialog { max-width: 32rem; }
 
 .app-category-editor { display: flex; flex-direction: column; gap: 1rem; }
 

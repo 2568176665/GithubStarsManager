@@ -144,7 +144,7 @@ export function GitHubTokenPermissions({ heading = true }: { heading?: boolean }
             {rowsFor(tabMode).map(({ icon: Icon, featureKey, valueKey }) => (
               <li key={featureKey + valueKey} className="flex gap-2.5">
                 <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
-                <span className="w-[7.5rem] shrink-0 font-medium text-foreground">{t(featureKey)}</span>
+                <span className="w-[8.75rem] shrink-0 font-medium text-foreground">{t(featureKey)}</span>
                 <span>{renderWithHighlights(t(valueKey))}</span>
               </li>
             ))}
