@@ -1494,5 +1494,25 @@
   "passwordInput": {
     "show": "显示",
     "hide": "隐藏"
+  },
+  "watchInbox": {
+    "title": "通知收件箱",
+    "description": "按触发原因与仓库筛选你的 GitHub 通知。",
+    "filter-unread": "未读",
+    "filter-all": "全部",
+    "reason-label": "按原因筛选",
+    "reason-all": "全部原因",
+    "reason-mention": "提及",
+    "reason-review_requested": "请求评审",
+    "reason-assign": "指派给我",
+    "reason-security_alert": "安全告警",
+    "reason-subscribed": "已订阅",
+    "repo-label": "按仓库筛选",
+    "repo-all": "全部仓库",
+    "refresh": "刷新",
+    "loading": "正在加载通知…",
+    "empty": "当前筛选下暂无通知。",
+    "mark-read": "标为已读",
+    "mark-done": "标为完成"
   }
 }

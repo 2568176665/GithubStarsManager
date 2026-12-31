@@ -1494,5 +1494,25 @@
   "passwordInput": {
     "show": "Показать",
     "hide": "Скрыть"
+  },
+  "watchInbox": {
+    "title": "Notifications",
+    "description": "Filter GitHub notifications by reason and repository.",
+    "filter-unread": "Unread",
+    "filter-all": "All",
+    "reason-label": "Filter by reason",
+    "reason-all": "All reasons",
+    "reason-mention": "Mentions",
+    "reason-review_requested": "Review requested",
+    "reason-assign": "Assigned",
+    "reason-security_alert": "Security alerts",
+    "reason-subscribed": "Subscribed",
+    "repo-label": "Filter by repository",
+    "repo-all": "All repos",
+    "refresh": "Refresh",
+    "loading": "Loading notifications…",
+    "empty": "No notifications match the current filters.",
+    "mark-read": "Mark as read",
+    "mark-done": "Mark as done"
   }
 }

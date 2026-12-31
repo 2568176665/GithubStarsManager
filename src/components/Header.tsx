@@ -4,7 +4,7 @@
 
 import { useT } from '../i18n/useT';
 import React, { useState, useMemo } from 'react';
-import { Settings, Calendar, Search, Moon, Sun, LogOut, Compass, GitFork, FileCode2, Menu, X } from 'lucide-react';
+import { Settings, Calendar, Search, Moon, Sun, LogOut, Compass, GitFork, FileCode2, Menu, X, Bell } from 'lucide-react';
 import { Button } from './ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
@@ -14,6 +14,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { useDialog } from '../hooks/useDialog';
 import { avatarSrc } from '../services/avatarUrl';
 import { HeaderMenuId, AppState } from '../types';
+import { WatchInboxSheet } from './WatchInboxSheet';
+import { useWatchInbox } from '../features/notifications/hooks/useWatchInbox';
+import { formatUnreadBadgeCount } from '../features/notifications/application/watchInboxFilters';
 
 const MENU_META: Record<HeaderMenuId, {
   icon: React.ComponentType<{ className?: string }>;
@@ -55,6 +58,9 @@ export const Header: React.FC = () => {
   const { confirm } = useDialog();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const watchInbox = useWatchInbox(inboxOpen);
+  const unreadBadge = formatUnreadBadgeCount(watchInbox.unreadCount);
 
   const visibleMenus = useMemo(() =>
     [...headerMenuConfig]
@@ -157,6 +163,30 @@ export const Header: React.FC = () => {
 
           {/* User Actions */}
           <div className="app-header-actions flex items-center gap-2 sm:gap-3 hd-btns lg:hd-btns">
+            {/* Watch Inbox */}
+            {user && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="relative"
+                    onClick={() => setInboxOpen(true)}
+                    aria-label={t('watchInbox.title')}
+                  >
+                    <Bell className="h-5 w-5" />
+                    {unreadBadge && (
+                      <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium leading-4 text-primary-foreground tabular-nums">
+                        {unreadBadge}
+                      </span>
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t('watchInbox.title')}</TooltipContent>
+              </Tooltip>
+            )}
+
             {/* Theme Toggle */}
             <Tooltip>
               <TooltipTrigger asChild>
@@ -214,6 +244,17 @@ export const Header: React.FC = () => {
           </div>
         </div>
       </div>
+      <WatchInboxSheet
+        isOpen={inboxOpen}
+        onClose={() => setInboxOpen(false)}
+        threads={watchInbox.threads}
+        isLoading={watchInbox.isLoading}
+        error={watchInbox.error}
+        busyIds={watchInbox.busyIds}
+        onRefresh={() => void watchInbox.refresh(true)}
+        onMarkRead={(id) => void watchInbox.markAsRead(id)}
+        onMarkDone={(id) => void watchInbox.markAsDone(id)}
+      />
     </header>
   );
 };

@@ -1494,5 +1494,25 @@
   "passwordInput": {
     "show": "顯示",
     "hide": "隱藏"
+  },
+  "watchInbox": {
+    "title": "通知收件匣",
+    "description": "依觸發原因與儲存庫篩選你的 GitHub 通知。",
+    "filter-unread": "未讀",
+    "filter-all": "全部",
+    "reason-label": "依原因篩選",
+    "reason-all": "所有原因",
+    "reason-mention": "提及",
+    "reason-review_requested": "要求審查",
+    "reason-assign": "指派給我",
+    "reason-security_alert": "安全警告",
+    "reason-subscribed": "已訂閱",
+    "repo-label": "依儲存庫篩選",
+    "repo-all": "所有儲存庫",
+    "refresh": "重新整理",
+    "loading": "正在載入通知…",
+    "empty": "目前篩選條件下暫無通知。",
+    "mark-read": "標為已讀",
+    "mark-done": "標為完成"
   }
 }
