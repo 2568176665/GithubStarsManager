@@ -45,7 +45,7 @@ import {
   FileWarning,
   Download,
   Upload,
-  Sparkles,
+  Compass,
   Filter,
   Search,
   Eye,
@@ -1189,7 +1189,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
         descriptionEn: 'Release records not updated in over 90 days',
         count: oldReleases.length,
         icon: <Tag className="w-4 h-4" />,
-        color: 'text-muted-foreground dark:text-muted-foreground',
+        color: 'text-muted-foreground',
         bgColor: 'bg-muted dark:bg-muted/40'
       });
     }
@@ -1203,8 +1203,8 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
         description: '发现页缓存的仓库数据，可安全清理',
         descriptionEn: 'Cached repository data from discovery page, safe to clean',
         count: totalDiscoveryRepos,
-        icon: <Sparkles className="w-4 h-4" />,
-        color: 'text-muted-foreground dark:text-muted-foreground',
+        icon: <Compass className="w-4 h-4" />,
+        color: 'text-muted-foreground',
         bgColor: 'bg-muted dark:bg-muted/40'
       });
     }
@@ -1219,7 +1219,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
         descriptionEn: 'Repositories that have not been analyzed by AI',
         count: unanalyzedRepos,
         icon: <Bot className="w-4 h-4" />,
-        color: 'text-muted-foreground dark:text-muted-foreground',
+        color: 'text-muted-foreground',
         bgColor: 'bg-muted dark:bg-muted/40'
       });
     }
@@ -1240,7 +1240,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
         descriptionEn: 'Read markers for releases that no longer exist, safe to clean',
         count: staleReadReleases,
         icon: <Eye className="w-4 h-4" />,
-        color: 'text-muted-foreground dark:text-muted-foreground',
+        color: 'text-muted-foreground',
         bgColor: 'bg-muted dark:bg-muted/40'
       });
     }
@@ -1560,8 +1560,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.github-stars-repositories-with-ai-summaries-tags'),
       count: repositories.length,
       icon: <Github className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'releases',
@@ -1569,8 +1567,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.release-version-info-for-subscribed-repos-includ'),
       count: releases.length,
       icon: <Tag className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'aiConfigs',
@@ -1578,8 +1574,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.ai-analysis-service-configs-including-api-keys-m'),
       count: aiConfigs.length,
       icon: <Bot className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'webdavConfigs',
@@ -1587,8 +1581,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.webdav-server-addresses-and-credentials-cloud-ba'),
       count: webdavConfigs.length,
       icon: <Cloud className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'categorySettings',
@@ -1596,8 +1588,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.custom-categories-default-category-overrides-and'),
       count: customCategories.length + Object.keys(defaultCategoryOverrides).length + hiddenDefaultCategoryIds.length,
       icon: <FolderTree className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'assetFilters',
@@ -1605,17 +1595,13 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.release-asset-filtering-rule-presets-re-create-f'),
       count: assetFilters.length,
       icon: <Filter className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'discoveryData',
       label: t('dataManagementPanel.discovery-cache'),
       description: t('dataManagementPanel.cached-repos-from-discovery-channels-safe-to-cle'),
       count: totalDiscoveryReposCount,
-      icon: <Sparkles className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
+      icon: <Compass className="w-5 h-5" />,
     },
     {
       key: 'subscriptionData',
@@ -1623,8 +1609,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.cached-repos-from-subscription-feeds-safe-to-cle'),
       count: totalSubscriptionReposCount,
       icon: <Rss className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'releaseSubscriptions',
@@ -1632,8 +1616,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.subscribed-repo-list-source-settings-and-read-ma'),
       count: releaseSubscriptions.size + releaseSourceSettings.watchCustomReleaseRepos.length + releaseSourceSettings.customReleaseRepos.length,
       icon: <Eye className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
     {
       key: 'searchHistory',
@@ -1641,8 +1623,6 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       description: t('dataManagementPanel.search-bar-history-and-current-filter-settings-s'),
       count: searchHistoryCount,
       icon: <Search className="w-5 h-5" />,
-      color: 'text-muted-foreground dark:text-muted-foreground',
-      bgColor: 'bg-muted dark:bg-muted/40',
     },
   ];
 
@@ -1650,24 +1630,24 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
     <div className="space-y-8">
       {/* Data Statistics */}
       <section>
-        <h3 className="text-lg font-semibold text-foreground dark:text-foreground mb-4 flex items-center">
-          <Database className="w-5 h-5 mr-2 text-muted-foreground dark:text-muted-foreground" />
+        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+          <Database className="w-5 h-5 mr-2 text-muted-foreground" />
           {t('dataManagementPanel.data-overview')}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {dataStats.map((stat) => (
             <div
               key={stat.key}
-              className="bg-card dark:bg-card rounded-lg border border-border dark:border-border p-4"
+              className="bg-card rounded-lg border border-border p-4"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className={`p-2 rounded-lg ${stat.bgColor} ${stat.color}`}>
+                  <div className="p-2 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground">
                     {stat.icon}
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">{stat.label}</p>
-                    <p className="text-2xl font-bold text-foreground dark:text-foreground">
+                    <p className="text-sm text-muted-foreground">{stat.label}</p>
+                    <p className="text-2xl font-bold tabular-nums text-foreground">
                       {stat.count}
                     </p>
                   </div>
@@ -1680,8 +1660,8 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
 
       {/* Data Export/Import */}
       <section>
-        <h3 className="text-lg font-semibold text-foreground dark:text-foreground mb-4 flex items-center">
-          <HardDrive className="w-5 h-5 mr-2 text-muted-foreground dark:text-muted-foreground" />
+        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+          <HardDrive className="w-5 h-5 mr-2 text-muted-foreground" />
           {t('dataManagementPanel.data-export-import')}
         </h3>
 
@@ -1691,14 +1671,14 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Export */}
-          <div className="bg-card dark:bg-card rounded-lg border border-border dark:border-border p-4">
+          <div className="bg-card rounded-lg border border-border p-4">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="p-2 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground">
+              <div className="p-2 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground">
                 <Download className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-medium text-foreground dark:text-foreground">{t('dataManagementPanel.export-data-2')}</h4>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">{t('dataManagementPanel.export-data-to-json-file')}</p>
+                <h4 className="font-medium text-foreground">{t('dataManagementPanel.export-data-2')}</h4>
+                <p className="text-sm text-muted-foreground">{t('dataManagementPanel.export-data-to-json-file')}</p>
               </div>
             </div>
 
@@ -1746,14 +1726,14 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
           </div>
 
           {/* Import */}
-          <div className="bg-card dark:bg-card rounded-lg border border-border dark:border-border p-4">
+          <div className="bg-card rounded-lg border border-border p-4">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="p-2 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground dark:text-muted-foreground">
+              <div className="p-2 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground">
                 <Upload className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-medium text-foreground dark:text-foreground">{t('dataManagementPanel.import-data-2')}</h4>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">{t('dataManagementPanel.import-data-from-json-file')}</p>
+                <h4 className="font-medium text-foreground">{t('dataManagementPanel.import-data-2')}</h4>
+                <p className="text-sm text-muted-foreground">{t('dataManagementPanel.import-data-from-json-file')}</p>
               </div>
             </div>
             <div
@@ -1763,11 +1743,11 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
               onDrop={handleImportDrop}
               data-drag-over={isDragOver ? 'true' : undefined}
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-                isDragOver ? 'border-primary bg-primary/5' : 'border-border dark:border-border'
+                isDragOver ? 'border-primary bg-primary/5' : 'border-border'
               }`}
             >
               <Upload className="w-8 h-8 text-muted-foreground dark:text-muted-foreground/70 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 {t('dataManagementPanel.click-to-select-or-drag-file-here')}
               </p>
               <Input type="file" accept=".json" onChange={handleImportFile} className="peer sr-only" id="import-file-input" />
@@ -1788,12 +1768,12 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       {/* Data Cleanup Suggestions */}
       {cleanupSuggestions.length > 0 && (
         <section>
-          <h3 className="text-lg font-semibold text-foreground dark:text-foreground mb-4 flex items-center">
-            <RefreshCw className="w-5 h-5 mr-2 text-muted-foreground dark:text-muted-foreground " />
+          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+            <RefreshCw className="w-5 h-5 mr-2 text-muted-foreground " />
             {t('dataManagementPanel.data-cleanup-suggestions')}
           </h3>
-          <div className="bg-muted dark:bg-muted/40 border border-border dark:border-border rounded-lg p-4 mb-4">
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground ">
+          <div className="bg-muted dark:bg-muted/40 border border-border rounded-lg p-4 mb-4">
+            <p className="text-sm text-muted-foreground ">
               {t('dataManagementPanel.the-following-data-can-be-safely-cleaned-to-free')}
             </p>
           </div>
@@ -1801,28 +1781,28 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
             {cleanupSuggestions.map((suggestion) => (
               <div
                 key={suggestion.key}
-                className="bg-card dark:bg-card rounded-lg border border-border dark:border-border p-4 flex items-center justify-between hover:bg-background dark:hover:bg-accent transition-colors"
+                className="bg-card rounded-lg border border-border p-4 flex items-center justify-between hover:bg-background dark:hover:bg-accent transition-colors"
               >
                 <div className="flex items-center space-x-3">
                   <div className={`p-2 rounded-lg ${suggestion.bgColor} ${suggestion.color}`}>
                     {suggestion.icon}
                   </div>
                   <div>
-                    <p className="font-medium text-foreground dark:text-foreground">
+                    <p className="font-medium text-foreground">
                       {language === 'zh' ? suggestion.label : suggestion.labelEn}
                     </p>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {language === 'zh' ? suggestion.description : suggestion.descriptionEn}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+                  <span className="text-sm font-medium text-muted-foreground">
                     {suggestion.count} {t('dataManagementPanel.items')}
                   </span>
                   <Button
                     onClick={() => handleCleanup(suggestion.key)}
-                    className="px-3 py-1.5 text-sm font-medium text-muted-foreground dark:text-muted-foreground bg-muted dark:bg-muted/40 hover:bg-accent dark:hover:bg-accent rounded-lg transition-colors"
+                    className="px-3 py-1.5 text-sm font-medium text-muted-foreground bg-muted dark:bg-muted/40 hover:bg-accent dark:hover:bg-accent rounded-lg transition-colors"
                   >
                     {t('dataManagementPanel.clean')}
                   </Button>
@@ -1835,11 +1815,11 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
 
       {/* Selective Data Deletion */}
       <section>
-        <h3 className="text-lg font-semibold text-foreground dark:text-foreground mb-4 flex items-center">
-          <Trash2 className="w-5 h-5 mr-2 text-muted-foreground dark:text-muted-foreground " />
+        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+          <Trash2 className="w-5 h-5 mr-2 text-muted-foreground " />
           {t('dataManagementPanel.selective-data-deletion')}
         </h3>
-        <div className="bg-card dark:bg-card rounded-lg border border-border dark:border-border overflow-hidden">
+        <div className="bg-card rounded-lg border border-border overflow-hidden">
           <div className="divide-y divide-border/60 dark:divide-border">
             {dataStats.map((stat) => (
               <div
@@ -1847,15 +1827,15 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
                 className="flex items-center justify-between px-4 py-4 hover:bg-background dark:hover:bg-accent transition-colors"
               >
                 <div className="flex items-center space-x-3">
-                  <div className={`p-2 rounded-lg ${stat.bgColor} ${stat.color}`}>
+                  <div className="p-2 rounded-lg bg-muted dark:bg-muted/40 text-muted-foreground">
                     {stat.icon}
                   </div>
                   <div>
-                    <p className="font-medium text-foreground dark:text-foreground">{stat.label}</p>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground mt-0.5">
+                    <p className="font-medium text-foreground">{stat.label}</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">
                       {stat.description}
                     </p>
-                    <p className="text-xs text-muted-foreground dark:text-muted-foreground/70 mt-1">
+                    <p className="text-xs tabular-nums text-muted-foreground dark:text-muted-foreground/70 mt-1">
                       {stat.count} {t('dataManagementPanel.records')}
                     </p>
                   </div>
@@ -1864,7 +1844,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
                   variant="ghost"
                   onClick={() => openConfirmation(stat.key as DeleteOperation)}
                   disabled={stat.key !== 'discoveryData' && stat.count === 0}
-                  className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground hover:bg-accent dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground dark:hover:text-foreground hover:bg-accent dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Trash2 className="w-4 h-4" />
                   <span>{t('dataManagementPanel.delete')}</span>
@@ -1887,10 +1867,10 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
               <FileWarning className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-base font-semibold text-foreground dark:text-foreground">
+              <h4 className="text-base font-semibold text-foreground">
                 {t('dataManagementPanel.delete-all-data-2')}
               </h4>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground dark:text-muted-foreground">
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 {t('dataManagementPanel.this-will-permanently-delete-all-application-dat')}
               </p>
               <Button
@@ -1910,21 +1890,21 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
       {/* Operation Logs */}
       {operationLogs.length > 0 && (
         <section>
-          <h3 className="text-lg font-semibold text-foreground dark:text-foreground mb-4">
+          <h3 className="text-lg font-semibold text-foreground mb-4">
             {t('dataManagementPanel.operation-logs')}
           </h3>
-          <div className="bg-card dark:bg-card rounded-lg border border-border dark:border-border overflow-hidden">
+          <div className="bg-card rounded-lg border border-border overflow-hidden">
             <div className="max-h-64 overflow-y-auto">
               <table className="w-full text-sm tabular-nums">
                 <thead className="bg-background dark:bg-muted/40 sticky top-0">
                   <tr>
-                    <th className="px-4 py-2 text-left text-muted-foreground dark:text-muted-foreground">
+                    <th className="px-4 py-2 text-left text-muted-foreground">
                       {t('dataManagementPanel.time')}
                     </th>
-                    <th className="px-4 py-2 text-left text-muted-foreground dark:text-muted-foreground">
+                    <th className="px-4 py-2 text-left text-muted-foreground">
                       {t('dataManagementPanel.operation')}
                     </th>
-                    <th className="px-4 py-2 text-left text-muted-foreground dark:text-muted-foreground">
+                    <th className="px-4 py-2 text-left text-muted-foreground">
                       {t('dataManagementPanel.status')}
                     </th>
                   </tr>
@@ -1932,18 +1912,18 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
                 <tbody className="divide-y divide-border/60 dark:divide-border">
                   {operationLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-background dark:hover:bg-accent">
-                      <td className="px-4 py-2 text-muted-foreground dark:text-muted-foreground">
+                      <td className="px-4 py-2 text-muted-foreground">
                         {log.timestamp}
                       </td>
-                      <td className="px-4 py-2 text-foreground dark:text-foreground">{log.operation}</td>
+                      <td className="px-4 py-2 text-foreground">{log.operation}</td>
                       <td className="px-4 py-2">
                         {log.success ? (
-                          <span className="inline-flex items-center px-2 py-1 text-xs font-medium text-muted-foreground dark:text-muted-foreground bg-muted dark:bg-muted/40 rounded-full">
+                          <span className="inline-flex items-center px-2 py-1 text-xs font-medium text-muted-foreground bg-muted dark:bg-muted/40 rounded-full">
                             <CheckCircle className="w-3 h-3 mr-1" />
                             {t('dataManagementPanel.success')}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-1 text-xs font-medium text-muted-foreground dark:text-muted-foreground bg-destructive/10 dark:bg-destructive/20 rounded-full">
+                          <span className="inline-flex items-center px-2 py-1 text-xs font-medium text-muted-foreground bg-destructive/10 dark:bg-destructive/20 rounded-full">
                             <XCircle className="w-3 h-3 mr-1" />
                             {t('dataManagementPanel.failed')}
                           </span>
@@ -1988,7 +1968,7 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
                 <div className="space-y-2">
                   <label htmlFor="delete-all-github-username" className="block text-sm font-medium text-foreground dark:text-muted-foreground">
                     {t('dataManagementPanel.please-enter-your-github-username-to-confirm-thi')}
-                    <span className="ml-2 font-mono text-muted-foreground dark:text-muted-foreground">
+                    <span className="ml-2 font-mono text-muted-foreground">
                       {user.login}
                     </span>
                   </label>
@@ -2068,42 +2048,42 @@ export const DataManagementPanel: React.FC<DataManagementPanelProps> = ({ t }) =
             </DialogHeader>
 
             <div className="space-y-4">
-              <div className="text-sm text-muted-foreground dark:text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 <p><strong>{t('dataManagementPanel.file')}</strong> {importPreview.fileName}</p>
                 <p><strong>{t('dataManagementPanel.export-date')}</strong> {new Date(importPreview.data.exportDate).toLocaleString(getIntlLocale(language))}</p>
                 <p><strong>{t('dataManagementPanel.version')}</strong> {importPreview.data.appVersion}</p>
               </div>
 
-              <div className="border-t border-border dark:border-border pt-4">
+              <div className="border-t border-border pt-4">
                 <p className="text-sm font-medium text-foreground dark:text-muted-foreground mb-2">{t('dataManagementPanel.included-data')}</p>
                 <div className="space-y-1 text-sm">
                   {importPreview.data.data.repositories && (
-                    <p className="text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-muted-foreground">
                       • {t('dataManagementPanel.repositories')}: {importPreview.data.data.repositories.length} {t('dataManagementPanel.items')}
                     </p>
                   )}
                   {importPreview.data.data.releases && (
-                    <p className="text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-muted-foreground">
                       • {t('dataManagementPanel.releases')}: {importPreview.data.data.releases.length} {t('dataManagementPanel.items')}
                     </p>
                   )}
                   {importPreview.data.data.aiConfigs && (
-                    <p className="text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-muted-foreground">
                       • {t('dataManagementPanel.ai-configs')}: {importPreview.data.data.aiConfigs.length} {t('dataManagementPanel.items')}
                     </p>
                   )}
                   {importPreview.data.data.webdavConfigs && (
-                    <p className="text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-muted-foreground">
                       • {t('dataManagementPanel.webdav-configs')}: {importPreview.data.data.webdavConfigs.length} {t('dataManagementPanel.items')}
                     </p>
                   )}
                   {importPreview.data.data.customCategories && (
-                    <p className="text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-muted-foreground">
                       • {t('dataManagementPanel.categories')}: {importPreview.data.data.customCategories.length} {t('dataManagementPanel.items')}
                     </p>
                   )}
                   {importPreview.data.data.assetFilters && (
-                    <p className="text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-muted-foreground">
                       • {t('dataManagementPanel.asset-filters')}: {importPreview.data.data.assetFilters.length} {t('dataManagementPanel.items')}
                     </p>
                   )}

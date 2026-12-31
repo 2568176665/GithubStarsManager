@@ -10,6 +10,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import React, { useState } from 'react';
 import {
   Search,
+  Database,
+  Ruler,
   Eye,
   EyeOff,
   Loader2,
@@ -145,10 +147,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
           <Search className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-foreground dark:text-foreground">
+          <h2 className="text-lg font-semibold text-foreground">
             {t('vectorSearchSettings.vector-semantic-search')}
           </h2>
-          <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('vectorSearchSettings.semantic-search-powered-by-cloudflare-vectorize')}
           </p>
         </div>
@@ -157,10 +159,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
       {/* Toggle */}
       <div className="flex items-center justify-between p-4 bg-accent/50 dark:bg-card/50 rounded-lg">
         <div>
-          <div className="font-medium text-foreground dark:text-foreground">
+          <div className="font-medium text-foreground">
             {t('vectorSearchSettings.enable-vector-search')}
           </div>
-          <div className="text-sm text-muted-foreground dark:text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             {t('vectorSearchSettings.when-enabled-ai-search-will-use-vector-retrieval')}
           </div>
         </div>
@@ -173,7 +175,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Index actions: rebuild / incremental (independent of the numbered config steps below) */}
       <div className="border border-border rounded-lg p-4 space-y-4">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <Zap className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           {t('vectorSearchSettings.index-management')}
         </h3>
@@ -212,7 +214,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
         {isIndexing && phaseTotal > 0 && (
           <div className="space-y-2">
-            <div className="flex justify-between text-sm text-muted-foreground dark:text-muted-foreground">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>
                 {phase === 'readme' && t('vectorSearchSettings.fetching-readme')}
                 {phase === 'embedding' && t('vectorSearchSettings.generating-embeddings')}
@@ -244,14 +246,14 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Section 1: Embedding Model Config */}
       <div className="border border-border rounded-lg p-4 space-y-4">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">①</span>
           {t('vectorSearchSettings.embedding-model-configuration')}
         </h3>
 
         {/* API Type */}
         <div>
-          <h4 id="embedding-model-source-label" className="mb-1.5 block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+          <h4 id="embedding-model-source-label" className="mb-1.5 block text-sm font-medium text-muted-foreground">
             {t('vectorSearchSettings.model-source')}
           </h4>
           <div role="group" aria-labelledby="embedding-model-source-label" className="flex flex-wrap gap-2">
@@ -268,7 +270,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
                 className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
                   formApiType === apiType
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted dark:bg-card text-muted-foreground dark:text-muted-foreground hover:bg-accent dark:hover:bg-accent'
+                    : 'bg-muted dark:bg-card text-muted-foreground hover:bg-accent dark:hover:bg-accent'
                 }`}
               >
                 {t(embeddingApiTypeLabelKey(apiType))}
@@ -279,7 +281,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
         {/* Base URL */}
         <div>
-          <label htmlFor="embedding-api-url" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground mb-1.5">
+          <label htmlFor="embedding-api-url" className="block text-sm font-medium text-muted-foreground mb-1.5">
             {t('vectorSearchSettings.api-url')}
           </label>
           <Input
@@ -300,13 +302,13 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
                 ? 'http://localhost:11434'
                 : 'https://api.example.com/v1/embeddings'
             }
-            className="w-full px-3 py-2 text-sm border border-input rounded-md bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
+            className="w-full px-3 py-2 text-sm border border-input rounded-md bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
           />
         </div>
 
         {/* API Key */}
         <div>
-          <label htmlFor="embedding-api-key" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground mb-1.5">
+          <label htmlFor="embedding-api-key" className="block text-sm font-medium text-muted-foreground mb-1.5">
             {t('vectorSearchSettings.api-key')}
           </label>
           <div className="relative">
@@ -316,7 +318,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
               value={formApiKey}
               onChange={(e) => setFormApiKey(e.target.value)}
               placeholder={formApiType === 'ollama' ? t('vectorSearchSettings.optional') : 'sk-xxx'}
-              className="w-full px-3 py-2 pr-10 text-sm border border-input rounded-md bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
+              className="w-full px-3 py-2 pr-10 text-sm border border-input rounded-md bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
             />
             <Button
               type="button"
@@ -329,7 +331,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             </Button>
           </div>
           {formApiType === 'ollama' && (
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {t('vectorSearchSettings.ollama-local-models-can-leave-this-empty')}
             </p>
           )}
@@ -337,7 +339,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
         {/* Model Name */}
         <div>
-          <label htmlFor="embedding-model" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground mb-1.5">
+          <label htmlFor="embedding-model" className="block text-sm font-medium text-muted-foreground mb-1.5">
             {t('vectorSearchSettings.model-name')}
           </label>
           <Input
@@ -354,13 +356,13 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
                 ? 'nomic-embed-text'
                 : 'model-name'
             }
-            className="w-full px-3 py-2 text-sm border border-input rounded-md bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
+            className="w-full px-3 py-2 text-sm border border-input rounded-md bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
           />
         </div>
 
         {/* Dimensions */}
         <div>
-          <label htmlFor="embedding-dimensions" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground mb-1.5">
+          <label htmlFor="embedding-dimensions" className="block text-sm font-medium text-muted-foreground mb-1.5">
             {t('vectorSearchSettings.vector-dimensions')}
           </label>
           <div className="flex gap-2">
@@ -386,7 +388,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
                 dimensionsInputRef.current?.focus();
                 dimensionsInputRef.current?.select();
               }}
-              className="px-3 py-2 text-sm bg-muted dark:bg-card text-muted-foreground dark:text-muted-foreground rounded-md hover:bg-accent dark:hover:bg-accent"
+              className="px-3 py-2 text-sm bg-muted dark:bg-card text-muted-foreground rounded-md hover:bg-accent dark:hover:bg-accent"
             >
               {t('vectorSearchSettings.auto-detect')}
             </Button>
@@ -430,14 +432,14 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Section 2: Cloudflare Vectorize Connection */}
       <div className="border border-border rounded-lg p-4 space-y-4">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">②</span>
           {t('vectorSearchSettings.cloudflare-vectorize-connection')}
         </h3>
 
         {/* Worker URL */}
         <div>
-          <label htmlFor="vectorize-worker-url" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground mb-1.5">
+          <label htmlFor="vectorize-worker-url" className="block text-sm font-medium text-muted-foreground mb-1.5">
             {t('vectorSearchSettings.worker-url')}
           </label>
           <Input
@@ -446,13 +448,13 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             value={formWorkerUrl}
             onChange={(e) => setFormWorkerUrl(e.target.value)}
             placeholder="https://github-stars-vectorize.your-name.workers.dev"
-            className="w-full px-3 py-2 text-sm border border-input rounded-md bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
+            className="w-full px-3 py-2 text-sm border border-input rounded-md bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
           />
         </div>
 
         {/* Auth Token */}
         <div>
-          <label htmlFor="vectorize-auth-token" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground mb-1.5">
+          <label htmlFor="vectorize-auth-token" className="block text-sm font-medium text-muted-foreground mb-1.5">
             {t('vectorSearchSettings.auth-token')}
           </label>
           <div className="relative">
@@ -462,7 +464,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
               value={formAuthToken}
               onChange={(e) => setFormAuthToken(e.target.value)}
               placeholder={t('vectorSearchSettings.worker-authentication-token')}
-              className="w-full px-3 py-2 pr-10 text-sm border border-input rounded-md bg-card dark:bg-card text-foreground dark:text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
+              className="w-full px-3 py-2 pr-10 text-sm border border-input rounded-md bg-card text-foreground focus:ring-2 focus:ring-(--ui-focus-ring) focus:border-transparent"
             />
             <Button
               type="button"
@@ -503,7 +505,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Section 3: Status */}
       <div className="border border-border rounded-lg p-4 space-y-3">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">③</span>
           {t('vectorSearchSettings.status')}
         </h3>
@@ -515,7 +517,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             ) : (
               <XCircle className="w-4 h-4 text-muted-foreground" />
             )}
-            <span className="text-muted-foreground dark:text-muted-foreground">
+            <span className="text-muted-foreground">
               {vectorSearchStatus?.connected
                 ? t('vectorSearchSettings.worker-connected')
                 : t('vectorSearchSettings.worker-not-connected')}
@@ -525,7 +527,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
           {activeConfig && (
             <div className="flex items-center gap-2">
               <CheckCircle className="h-4 w-4 text-foreground" aria-hidden="true" />
-              <span className="text-muted-foreground dark:text-muted-foreground">
+              <span className="text-muted-foreground">
                 {t('vectorSearchSettings.embedding-model')}: {activeConfig.model}
               </span>
             </div>
@@ -533,8 +535,8 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
           {vectorSearchStatus?.vectorCount !== undefined && (
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">📊</span>
-              <span className="text-muted-foreground dark:text-muted-foreground">
+              <Database className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-muted-foreground">
                 {t('vectorSearchSettings.indexed-vectors')}: {vectorSearchStatus.vectorCount.toLocaleString()}
               </span>
             </div>
@@ -542,8 +544,8 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
           {vectorSearchStatus?.dimensions !== undefined && (
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">📐</span>
-              <span className="text-muted-foreground dark:text-muted-foreground">
+              <Ruler className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <span className="text-muted-foreground">
                 {t('vectorSearchSettings.vector-dimensions-2')}: {vectorSearchStatus.dimensions.toLocaleString()}
               </span>
             </div>
@@ -552,7 +554,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
           {vectorSearchStatus?.lastSyncAt && (
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground">🕐</span>
-              <span className="text-muted-foreground dark:text-muted-foreground">
+              <span className="text-muted-foreground">
                 {t('vectorSearchSettings.last-sync')}: {new Date(vectorSearchStatus.lastSyncAt).toLocaleString()}
               </span>
             </div>
@@ -562,14 +564,14 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Section 4: Index Content */}
       <div className="border border-border rounded-lg p-4 space-y-4">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">④</span>
           {t('vectorSearchSettings.index-content')}
         </h3>
 
         {/* 索引内容选择 */}
         <div className="space-y-2">
-          <h4 id="embedding-index-content-label" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+          <h4 id="embedding-index-content-label" className="block text-sm font-medium text-muted-foreground">
             {t('vectorSearchSettings.index-content')}
           </h4>
           <div role="group" aria-labelledby="embedding-index-content-label" className="grid grid-cols-2 gap-2">
@@ -583,10 +585,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
                   : 'border-border hover:border-input'
               }`}
             >
-              <span className="block font-medium text-foreground dark:text-foreground">
+              <span className="block font-medium text-foreground">
                 {t('vectorSearchSettings.description')}
               </span>
-              <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">
+              <span className="mt-1 block text-xs text-muted-foreground">
                 {t('vectorSearchSettings.fast-lower-precision')}
               </span>
             </Button>
@@ -600,10 +602,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
                   : 'border-border hover:border-input'
               }`}
             >
-              <span className="block font-medium text-foreground dark:text-foreground">
+              <span className="block font-medium text-foreground">
                 {t('vectorSearchSettings.readme-content')}
               </span>
-              <span className="mt-1 block text-xs text-muted-foreground dark:text-muted-foreground">
+              <span className="mt-1 block text-xs text-muted-foreground">
                 {t('vectorSearchSettings.high-precision-slower')}
               </span>
             </Button>
@@ -613,7 +615,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
         {/* README 字符数设置 */}
         {formIndexMode === 'readme' && (
           <div className="space-y-1">
-            <label htmlFor="readme-max-characters" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+            <label htmlFor="readme-max-characters" className="block text-sm font-medium text-muted-foreground">
               {t('vectorSearchSettings.readme-max-characters')}
             </label>
             <NumberInput
@@ -630,7 +632,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
               }}
               className="w-full text-sm"
             />
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('vectorSearchSettings.recommended-4000-8000-longer-higher-precision-bu')}
             </p>
           </div>
@@ -639,7 +641,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
         {/* 索引批次参数：限流环境下调小批次与并发 */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <label htmlFor="embedding-batch-size" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+            <label htmlFor="embedding-batch-size" className="block text-sm font-medium text-muted-foreground">
               {t('vectorSearchSettings.embedding-batch-size')}
             </label>
             <NumberInput
@@ -655,12 +657,12 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
               }}
               className="w-full text-sm"
             />
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('vectorSearchSettings.embedding-batch-size-hint')}
             </p>
           </div>
           <div className="space-y-1">
-            <label htmlFor="embedding-concurrency" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+            <label htmlFor="embedding-concurrency" className="block text-sm font-medium text-muted-foreground">
               {t('vectorSearchSettings.embedding-concurrency')}
             </label>
             <NumberInput
@@ -676,7 +678,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
               }}
               className="w-full text-sm"
             />
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('vectorSearchSettings.embedding-concurrency-hint')}
             </p>
           </div>
@@ -694,14 +696,14 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Section 5: Search Parameters */}
       <div className="border border-border rounded-lg p-4 space-y-4">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">⑤</span>
           {t('vectorSearchSettings.search-parameters')}
         </h3>
 
         {/* Similarity Threshold */}
         <div className="space-y-1">
-          <div className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+          <div className="block text-sm font-medium text-muted-foreground">
             {t('vectorSearchSettings.similarity-threshold')}
           </div>
           <SliderInput
@@ -714,14 +716,14 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             formatValue={(value) => value.toFixed(2)}
             showMarks={false}
           />
-          <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t('vectorSearchSettings.higher-stricter-fewer-but-more-precise-results-l')}
           </p>
         </div>
 
         {/* Top K */}
         <div className="space-y-1">
-          <label htmlFor="search-topk" className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+          <label htmlFor="search-topk" className="block text-sm font-medium text-muted-foreground">
             {t('vectorSearchSettings.results-count-top-k')}
           </label>
           <NumberInput
@@ -737,7 +739,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             }}
             className="w-full text-sm"
           />
-          <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t('vectorSearchSettings.max-results-from-vector-search-more-wider-recall')}
           </p>
         </div>
@@ -745,10 +747,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
         {/* HyDE Toggle */}
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+            <div className="text-sm font-medium text-muted-foreground">
               {t('vectorSearchSettings.hyde-query-preprocessing')}
             </div>
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('vectorSearchSettings.ai-generates-ideal-repo-description-before-searc')}
             </p>
           </div>
@@ -762,10 +764,10 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
         {/* Reranking Toggle */}
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+            <div className="text-sm font-medium text-muted-foreground">
               {t('vectorSearchSettings.llm-semantic-reranking')}
             </div>
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('vectorSearchSettings.llm-reranks-vector-results-by-semantic-relevance')}
             </p>
           </div>
@@ -788,11 +790,11 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
       {/* Section 6: Delete Index */}
       <div className="border border-border rounded-lg p-4 space-y-3">
-        <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+        <h3 className="font-medium text-foreground flex items-center gap-2">
           <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">⑥</span>
           {t('vectorSearchSettings.delete-index')}
         </h3>
-        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t('vectorSearchSettings.if-you-changed-the-embedding-model-different-dim')}
         </p>
         <div className="flex gap-2">
@@ -825,7 +827,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             {t('vectorSearchSettings.copy-create-command')}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('vectorSearchSettings.run-these-commands-in-the-cloudflare-worker-dire')}
         </p>
       </div>
@@ -833,7 +835,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
       {/* Section 7: Deploy Guide */}
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="flex items-center justify-between p-4">
-          <h3 className="font-medium text-foreground dark:text-foreground flex items-center gap-2">
+          <h3 className="font-medium text-foreground flex items-center gap-2">
             <span className="text-xs bg-accent dark:bg-muted px-2 py-0.5 rounded">⑦</span>
             {t('vectorSearchSettings.deploy-guide')}
           </h3>
@@ -851,7 +853,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
           </Button>
         </div>
 
-        <div id="vector-deploy-guide" hidden={!showDeployGuide} className="px-4 pb-4 text-sm text-muted-foreground dark:text-muted-foreground space-y-4">
+        <div id="vector-deploy-guide" hidden={!showDeployGuide} className="px-4 pb-4 text-sm text-muted-foreground space-y-4">
           <Tabs defaultValue="one-click" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-3">
               <TabsTrigger value="one-click" className="text-xs sm:text-sm">
@@ -904,7 +906,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
             <TabsContent value="manual" className="space-y-3">
               {/* 首次部署 */}
               <div className="p-3 bg-accent/50 dark:bg-card/50 rounded-md">
-                <p className="font-medium text-foreground dark:text-foreground mb-2">
+                <p className="font-medium text-foreground mb-2">
                   {t('vectorSearchSettings.initial-deployment')}
                 </p>
                 <ol className="list-decimal list-inside space-y-1.5">
@@ -932,7 +934,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
 
               {/* 更新部署 */}
               <div className="p-3 bg-accent/50 dark:bg-card/50 rounded-md">
-                <p className="font-medium text-foreground dark:text-foreground mb-2">
+                <p className="font-medium text-foreground mb-2">
                   {t('vectorSearchSettings.redeploy-after-code-changes')}
                 </p>
                 <ol className="list-decimal list-inside space-y-1.5">
@@ -963,7 +965,7 @@ export const VectorSearchSettings: React.FC<VectorSearchSettingsProps> = ({ t })
               </p>
             </div>
 
-            <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t('vectorSearchSettings.for-detailed-instructions-see')}{' '}
               <a
                 href="https://github.com/AmintaCCCP/GithubStarsManager/blob/main/cloudflare-worker/README.md"

@@ -8,7 +8,7 @@ import {
   EyeOff,
   Undo2,
   BellRing,
-  Sparkles,
+  ClipboardCheck,
   CheckCircle2,
   Layers3,
 } from 'lucide-react';
@@ -452,7 +452,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
                 }`}
               >
                 <span className="app-side-item-label">
-                  <Sparkles className="h-4 w-4" />
+                  <ClipboardCheck className="h-4 w-4" />
                   <span>{t('categorySidebar.needs-review')}</span>
                 </span>
                 <span className="app-side-count">{needsReviewCount}</span>
@@ -600,7 +600,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
                     className="app-side-item justify-between"
                   >
                     <span className="app-side-item-label">
-                      <Sparkles className="h-4 w-4" />
+                      <ClipboardCheck className="h-4 w-4" />
                       <span>{t('categorySidebar.needs-review')}</span>
                     </span>
                     <span className="app-side-count">{needsReviewCount}</span>

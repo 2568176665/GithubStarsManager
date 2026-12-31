@@ -1,6 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Star, TrendingUp } from 'lucide-react';
 import type { TrendingTimeRange } from '../../../types';
 import { useT } from '../../../i18n/useT';
 import { getDateFnsLocale } from '../../../i18n/format';
@@ -47,7 +47,7 @@ export const TrendingHistoryPanel: React.FC<TrendingHistoryPanelProps> = ({ peri
   const iconFor = (kind: 'new-entry' | 'rising' | 'falling') => {
     if (kind === 'rising') return <ArrowUpRight className="h-3.5 w-3.5 text-success" aria-hidden="true" />;
     if (kind === 'falling') return <ArrowDownRight className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />;
-    return <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />;
+    return <Star className="h-3.5 w-3.5 text-warning" aria-hidden="true" />;
   };
 
   const labelFor = (kind: 'new-entry' | 'rising' | 'falling') => (

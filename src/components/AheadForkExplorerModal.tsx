@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Copy, ExternalLink, GitFork, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { Copy, ExternalLink, GitFork, GitMerge, Loader2, RefreshCw } from 'lucide-react';
 import { useT } from '../i18n/useT';
 import { useOptionalDialog } from '../hooks/useDialog';
 import { safeWriteText } from '../utils/clipboardUtils';
@@ -140,7 +140,7 @@ export const AheadForkExplorerModal: React.FC<AheadForkExplorerModalProps> = ({
                         </Badge>
                         {item.relay.isRelay && (
                           <Badge variant="outline" className="gap-1">
-                            <Sparkles className="h-3 w-3" />
+                            <GitMerge className="h-3 w-3" />
                             {t('aheadForks.relay-badge')}
                           </Badge>
                         )}
