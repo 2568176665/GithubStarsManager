@@ -137,5 +137,25 @@
     "backdrop-light": "浅色",
     "backdrop-dark": "深色",
     "svg-frame-title": "{{filename}} SVG 安全预览"
+  },
+  "gistTemplate": {
+    "title": "模板变量（{{count}}）",
+    "copy-rendered": "复制渲染结果",
+    "copied-rendered": "已复制渲染后的模板"
+  },
+  "gistExport": {
+    "export-md": "导出 MD",
+    "export-json": "导出 JSON",
+    "exported": "已导出 Gist",
+    "missing-content-notice": "内容缺失或被截断，来源：{{url}}"
+  },
+  "gistFolders": {
+    "title": "文件夹",
+    "all": "全部文件夹",
+    "uncategorized": "未分类",
+    "assign-folder": "归属文件夹",
+    "new-folder-placeholder": "新建文件夹…",
+    "add-folder": "添加文件夹",
+    "delete-folder": "删除文件夹"
   }
 }

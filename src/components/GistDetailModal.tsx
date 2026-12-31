@@ -6,20 +6,33 @@ import { useT } from '../i18n/useT';
 import { Button } from './ui/button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import hljs from 'highlight.js';
-import { AlertCircle, Copy, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
+import { AlertCircle, Copy, Download, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { Modal } from './Modal';
+import { Input } from './ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { Gist, GistFile } from '../types';
 import { getGistTitle, inferGistCodeLanguage } from '../utils/gistUtils';
 import { safeWriteText } from '../utils/clipboardUtils';
 import { useAppStore } from '../store/useAppStore';
 import { useGistActions } from '../features/gists/hooks/useGistActions';
 import { useDialog } from '../hooks/useDialog';
+import { detectGistPreviewKind } from '../features/gists/application/gistPreview';
+import { SandboxedSvgPreview } from '../features/gists/components/SandboxedSvgPreview';
+import {
+  extractTemplateVariables,
+  renderTemplate,
+} from '../features/gists/application/gistTemplate';
+import { buildGistsExportPayload, type GistExportFormat } from '../features/gists/application/gistExport';
+import type { GistFolderFlatOption } from '../utils/gistFolderUtils';
 import 'highlight.js/styles/github.min.css';
 
 interface GistDetailModalProps {
   gist: Gist | null;
   isOpen: boolean;
   onClose: () => void;
+  folderOptions?: GistFolderFlatOption[];
+  selectedFolderId?: string | null;
+  onAssignFolder?: (gistId: string, folderId: string | null) => void;
 }
 
 interface HighlightedCodeProps {
@@ -126,12 +139,21 @@ const HighlightedCode: React.FC<HighlightedCodeProps> = ({ file, fetchRaw, onCon
   );
 };
 
-export const GistDetailModal: React.FC<GistDetailModalProps> = ({ gist, isOpen, onClose }) => {
+export const GistDetailModal: React.FC<GistDetailModalProps> = ({
+  gist,
+  isOpen,
+  onClose,
+  folderOptions,
+  selectedFolderId,
+  onAssignFolder,
+}) => {
   const updateGist = useAppStore(state => state.updateGist);
   const { fetchGistFileRaw } = useGistActions();
   const { toast } = useDialog();
   const [activeFilename, setActiveFilename] = useState<string>('');
   const [loadedContents, setLoadedContents] = useState<Record<string, string>>({});
+  const [viewMode, setViewMode] = useState<'source' | 'preview'>('source');
+  const [templateValues, setTemplateValues] = useState<Record<string, string>>({});
   const previousGistIdRef = useRef<Gist['id'] | null>(null);
   const t = useT('gists');
 
@@ -152,6 +174,51 @@ export const GistDetailModal: React.FC<GistDetailModalProps> = ({ gist, isOpen, 
   const activeCopyContent = effectiveActiveFile
     ? effectiveActiveFile.content ?? ''
     : '';
+  const previewKind = effectiveActiveFile
+    ? detectGistPreviewKind(effectiveActiveFile.filename, effectiveActiveFile.language)
+    : null;
+  const isSvgPreviewable = previewKind === 'svg' && !requiresLoadedContent && Boolean(activeCopyContent.trim());
+  const templateVars = useMemo(
+    () => (canCopyActiveFile ? extractTemplateVariables(activeCopyContent) : []),
+    [activeCopyContent, canCopyActiveFile],
+  );
+  const renderedTemplateContent = useMemo(
+    () => (templateVars.length > 0 ? renderTemplate(activeCopyContent, templateValues) : activeCopyContent),
+    [activeCopyContent, templateValues, templateVars.length],
+  );
+
+  const handleExportSingle = (format: GistExportFormat) => {
+    if (!gist) return;
+    const targetGist: Gist = {
+      ...gist,
+      files: Object.fromEntries(
+        files.map((file) => {
+          const cacheKey = `${gist.id}:${file.filename}:${file.raw_url ?? ''}`;
+          const loaded = Object.prototype.hasOwnProperty.call(loadedContents, cacheKey)
+            ? loadedContents[cacheKey]
+            : undefined;
+          return [
+            file.filename,
+            loaded !== undefined ? { ...file, content: loaded, truncated: false } : file,
+          ];
+        }),
+      ),
+    };
+    const payload = buildGistsExportPayload([targetGist], format, {
+      customTagsMap: {},
+      formatMissingNotice: (rawUrl) => t('gistExport.missing-content-notice', { url: rawUrl }),
+    });
+    const blob = new Blob([payload.content], { type: payload.mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = payload.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast(t('gistExport.exported'), 'success');
+  };
 
   // 截断文件按需拉取到的 raw 内容回写 store，避免每次重开弹窗都重新请求。
   const handleContentLoaded = (filename: string, content: string, rawUrl?: string) => {
@@ -188,6 +255,8 @@ export const GistDetailModal: React.FC<GistDetailModalProps> = ({ gist, isOpen, 
     });
     if (gistChanged) {
       setLoadedContents({});
+      setViewMode('source');
+      setTemplateValues({});
     }
   }, [gist?.id, files]);
 
@@ -210,6 +279,47 @@ export const GistDetailModal: React.FC<GistDetailModalProps> = ({ gist, isOpen, 
             <span>{gist.public ? t('gistDetailModal.public') : t('gistDetailModal.secret')}</span>
           </div>
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {folderOptions && folderOptions.length > 0 && onAssignFolder && (
+              <Select
+                value={selectedFolderId ?? '__none__'}
+                onValueChange={(value) =>
+                  onAssignFolder(gist.id, value === '__none__' ? null : value)
+                }
+              >
+                <SelectTrigger
+                  aria-label={t('gistFolders.assign-folder')}
+                  className="h-9 w-40 text-xs"
+                >
+                  <SelectValue placeholder={t('gistFolders.uncategorized')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">{t('gistFolders.uncategorized')}</SelectItem>
+                  {folderOptions.map((option) => (
+                    <SelectItem key={option.id} value={option.id}>
+                      {option.path}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleExportSingle('markdown')}
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              MD
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleExportSingle('json')}
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              JSON
+            </Button>
             <Button
               type="button"
               onClick={() => handleCopy(gist.html_url, t('gistDetailModal.link-copied'))}
@@ -264,22 +374,98 @@ export const GistDetailModal: React.FC<GistDetailModalProps> = ({ gist, isOpen, 
                   {activeFile.truncated ? ` · ${t('gistDetailModal.content-truncated')}` : ''}
                 </div>
               </div>
-              <Button
-                type="button"
-                disabled={!canCopyActiveFile}
-                onClick={() => handleCopy(activeCopyContent, t('gistDetailModal.file-copied'))}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted dark:border-border dark:bg-muted/40 dark:text-muted-foreground dark:hover:bg-accent"
-              >
-                <Copy className="h-4 w-4" />
-                {t('gistDetailModal.copy-file')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {isSvgPreviewable && (
+                  <div
+                    role="group"
+                    aria-label={t('gistPreview.view-mode-label')}
+                    className="inline-flex items-center rounded-lg border border-border bg-muted p-0.5"
+                  >
+                    <Button
+                      type="button"
+                      variant={viewMode === 'source' ? 'secondary' : 'ghost'}
+                      size="sm"
+                      aria-pressed={viewMode === 'source'}
+                      onClick={() => setViewMode('source')}
+                      className="h-7 px-2.5 text-xs"
+                    >
+                      {t('gistPreview.mode-source')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={viewMode === 'preview' ? 'secondary' : 'ghost'}
+                      size="sm"
+                      aria-pressed={viewMode === 'preview'}
+                      onClick={() => setViewMode('preview')}
+                      className="h-7 px-2.5 text-xs"
+                    >
+                      {t('gistPreview.mode-preview')}
+                    </Button>
+                  </div>
+                )}
+                <Button
+                  type="button"
+                  disabled={!canCopyActiveFile}
+                  onClick={() => handleCopy(activeCopyContent, t('gistDetailModal.file-copied'))}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted dark:border-border dark:bg-muted/40 dark:text-muted-foreground dark:hover:bg-accent"
+                >
+                  <Copy className="h-4 w-4" />
+                  {t('gistDetailModal.copy-file')}
+                </Button>
+              </div>
             </div>
-            <HighlightedCode
-              key={`${gist.id}:${activeFile.filename}:${activeFile.raw_url ?? ''}`}
-              file={effectiveActiveFile!}
-              fetchRaw={fetchGistFileRaw}
-              onContentLoaded={handleContentLoaded}
-            />
+            {templateVars.length > 0 && (
+              <div className="rounded-lg border border-border bg-muted/40 p-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-foreground">
+                    {t('gistTemplate.title', { count: templateVars.length })}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      handleCopy(renderedTemplateContent, t('gistTemplate.copied-rendered'))
+                    }
+                  >
+                    <Copy className="h-3.5 w-3.5 mr-1.5" />
+                    {t('gistTemplate.copy-rendered')}
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {templateVars.map((variable) => (
+                    <label key={variable.name} className="space-y-1 text-xs">
+                      <span className="font-mono text-muted-foreground">{`{{${variable.name}}}`}</span>
+                      <Input
+                        value={templateValues[variable.name] ?? ''}
+                        placeholder={variable.defaultValue || variable.name}
+                        onChange={(event) =>
+                          setTemplateValues((prev) => ({
+                            ...prev,
+                            [variable.name]: event.target.value,
+                          }))
+                        }
+                        className="h-8 text-xs"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            {isSvgPreviewable && viewMode === 'preview' ? (
+              <SandboxedSvgPreview svgContent={activeCopyContent} filename={activeFile.filename} />
+            ) : (
+              <HighlightedCode
+                key={`${gist.id}:${activeFile.filename}:${activeFile.raw_url ?? ''}`}
+                file={
+                  templateVars.length > 0
+                    ? { ...effectiveActiveFile!, content: renderedTemplateContent }
+                    : effectiveActiveFile!
+                }
+                fetchRaw={fetchGistFileRaw}
+                onContentLoaded={handleContentLoaded}
+              />
+            )}
           </div>
         ) : (
           <div className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground dark:border-border dark:text-muted-foreground">

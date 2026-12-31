@@ -137,5 +137,25 @@
     "backdrop-light": "Hell",
     "backdrop-dark": "Dunkel",
     "svg-frame-title": "Isolierte SVG-Vorschau für {{filename}}"
+  },
+  "gistTemplate": {
+    "title": "Template variables ({{count}})",
+    "copy-rendered": "Copy rendered",
+    "copied-rendered": "Rendered template copied"
+  },
+  "gistExport": {
+    "export-md": "Export MD",
+    "export-json": "Export JSON",
+    "exported": "Gist exported",
+    "missing-content-notice": "Content missing or truncated. Source: {{url}}"
+  },
+  "gistFolders": {
+    "title": "Folders",
+    "all": "All folders",
+    "uncategorized": "Uncategorized",
+    "assign-folder": "Assign folder",
+    "new-folder-placeholder": "New folder…",
+    "add-folder": "Add folder",
+    "delete-folder": "Delete folder"
   }
 }

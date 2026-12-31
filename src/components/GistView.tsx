@@ -9,13 +9,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
+  Download,
   FileCode2,
+  Folder,
+  FolderPlus,
   HelpCircle,
   Loader2,
   Plus,
   RefreshCw,
   Search,
   Star,
+  Trash2,
   User,
   X,
   ListFilter,
@@ -26,6 +30,13 @@ import { GistCard } from './GistCard';
 import { GistDetailModal } from './GistDetailModal';
 import { GistEditorModal } from './GistEditorModal';
 import { useGistActions, type GistCreateInput, type GistUpdateInput } from '../features/gists/hooks/useGistActions';
+import { useGistFolders } from '../features/gists/hooks/useGistFolders';
+import { buildGistsExportPayload, type GistExportFormat } from '../features/gists/application/gistExport';
+import { GIST_FILTERS_RESET_EVENT } from '../features/command-palette/application/gistFilterReset';
+import {
+  getDescendantFolderIds,
+  UNCATEGORIZED_FOLDER_ID,
+} from '../utils/gistFolderUtils';
 import { useAppStore } from '../store/useAppStore';
 import type { Gist, GistCategoryId } from '../types';
 import { filterAndSortGists, getGistCategoryItems, resolveGistAiSearchResults } from '../utils/gistUtils';
@@ -79,6 +90,8 @@ export const GistView: React.FC = () => {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [editingGist, setEditingGist] = useState<Gist | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [newFolderName, setNewFolderName] = useState('');
   const detailRequestSeqRef = useRef(0);
   const aiSearchSeqRef = useRef(0);
   const prevGistCategoryRef = useRef(selectedGistCategory);
@@ -102,6 +115,51 @@ export const GistView: React.FC = () => {
   }), [gists, starredGists, user?.login]);
 
   const currentCategoryItems = categoryItems[selectedGistCategory];
+  const gistFolders = useGistFolders(user?.login, currentCategoryItems);
+
+  const visibleGistResults = useMemo(() => {
+    if (!selectedFolderId) return gistSearchResults;
+    if (selectedFolderId === UNCATEGORIZED_FOLDER_ID) {
+      return gistSearchResults.filter((gist) => !gistFolders.snippetFolderMap[gist.id]);
+    }
+    const allowedIds = new Set([
+      selectedFolderId,
+      ...getDescendantFolderIds(selectedFolderId, gistFolders.folders),
+    ]);
+    return gistSearchResults.filter((gist) => {
+      const assigned = gistFolders.snippetFolderMap[gist.id];
+      return Boolean(assigned && allowedIds.has(assigned));
+    });
+  }, [gistFolders.folders, gistFolders.snippetFolderMap, gistSearchResults, selectedFolderId]);
+
+  useEffect(() => {
+    const handleReset = () => {
+      clearSearchDebounce();
+      cancelActiveAiSearch();
+      aiSearchSnapshotRef.current = null;
+      setQuery('');
+      setSelectedFolderId(null);
+      setGistSearchFilters({ query: '', isAnalyzed: undefined, sortBy: 'updated', sortOrder: 'desc' });
+    };
+    window.addEventListener(GIST_FILTERS_RESET_EVENT, handleReset);
+    return () => window.removeEventListener(GIST_FILTERS_RESET_EVENT, handleReset);
+  }, [cancelActiveAiSearch, clearSearchDebounce, setGistSearchFilters]);
+
+  const handleBatchExport = (format: GistExportFormat) => {
+    const payload = buildGistsExportPayload(visibleGistResults, format, {
+      customTagsMap: {},
+      formatMissingNotice: (rawUrl) => t('gistExport.missing-content-notice', { url: rawUrl }),
+    });
+    const blob = new Blob([payload.content], { type: payload.mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = payload.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
   const analyzedGistCount = currentCategoryItems.filter(
     (gist) => !!gist.analyzed_at && !gist.analysis_failed,
   ).length;
@@ -293,6 +351,99 @@ export const GistView: React.FC = () => {
               </Button>
             </div>
           </section>
+
+          <section className="app-side-section" aria-label={t('gistFolders.title')}>
+            <p className="app-section-label app-side-group-label">{t('gistFolders.title')}</p>
+            <div className="app-side-list">
+              <Button
+                type="button"
+                aria-pressed={selectedFolderId === null}
+                onClick={() => setSelectedFolderId(null)}
+                variant="ghost"
+                className="app-side-item justify-between"
+              >
+                <span className="app-side-item-label">
+                  <Folder className="h-4 w-4" />
+                  <span>{t('gistFolders.all')}</span>
+                </span>
+                <span className="app-side-count">{gistFolders.counts.total}</span>
+              </Button>
+              <Button
+                type="button"
+                aria-pressed={selectedFolderId === UNCATEGORIZED_FOLDER_ID}
+                onClick={() => setSelectedFolderId(UNCATEGORIZED_FOLDER_ID)}
+                variant="ghost"
+                className="app-side-item justify-between"
+              >
+                <span className="app-side-item-label">
+                  <Folder className="h-4 w-4" />
+                  <span>{t('gistFolders.uncategorized')}</span>
+                </span>
+                <span className="app-side-count">{gistFolders.counts.uncategorized}</span>
+              </Button>
+              {gistFolders.flatOptions.map((folder) => (
+                <div key={folder.id} className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    aria-pressed={selectedFolderId === folder.id}
+                    onClick={() => setSelectedFolderId(folder.id)}
+                    variant="ghost"
+                    className="app-side-item min-w-0 flex-1 justify-between"
+                    style={{ paddingLeft: `${0.75 + folder.depth * 0.75}rem` }}
+                  >
+                    <span className="app-side-item-label min-w-0">
+                      <Folder className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{folder.name}</span>
+                    </span>
+                    <span className="app-side-count">
+                      {gistFolders.counts.byFolderId[folder.id] ?? 0}
+                    </span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                    aria-label={t('gistFolders.delete-folder')}
+                    title={t('gistFolders.delete-folder')}
+                    onClick={() => {
+                      gistFolders.deleteFolder(folder.id);
+                      if (selectedFolderId === folder.id) setSelectedFolderId(null);
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ))}
+              <form
+                className="mt-1 flex items-center gap-1"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const created = gistFolders.createFolder(newFolderName);
+                  if (created) setNewFolderName('');
+                }}
+              >
+                <Input
+                  value={newFolderName}
+                  onChange={(event) => setNewFolderName(event.target.value)}
+                  placeholder={t('gistFolders.new-folder-placeholder')}
+                  aria-label={t('gistFolders.new-folder-placeholder')}
+                  className="h-8 min-w-0 flex-1 text-xs"
+                />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8 shrink-0"
+                  disabled={!newFolderName.trim()}
+                  aria-label={t('gistFolders.add-folder')}
+                  title={t('gistFolders.add-folder')}
+                >
+                  <FolderPlus className="h-3.5 w-3.5" />
+                </Button>
+              </form>
+            </div>
+          </section>
         </ContextSidebarBody>
         <div className="context-sidebar-foot">
           <div className="app-side-foot-status">
@@ -312,7 +463,7 @@ export const GistView: React.FC = () => {
           title={t('app:header.menu-gists')}
           meta={(
             <span className="app-workspace-meta-pill">
-              {t('gistView.v1-gists', { v1: gistSearchResults.length })}
+              {t('gistView.v1-gists', { v1: visibleGistResults.length })}
             </span>
           )}
         />
@@ -385,6 +536,26 @@ export const GistView: React.FC = () => {
                   <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
                   {t('gistView.sync')}
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleBatchExport('markdown')}
+                  disabled={visibleGistResults.length === 0}
+                  className="ui-button inline-flex items-center gap-1.5 px-3 py-2 text-sm"
+                >
+                  <Download className="h-4 w-4" />
+                  {t('gistExport.export-md')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleBatchExport('json')}
+                  disabled={visibleGistResults.length === 0}
+                  className="ui-button inline-flex items-center gap-1.5 px-3 py-2 text-sm"
+                >
+                  <Download className="h-4 w-4" />
+                  {t('gistExport.export-json')}
+                </Button>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -432,13 +603,13 @@ export const GistView: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between text-sm text-muted-foreground dark:text-muted-foreground">
-          <span>{t('gistView.v1-gists', { v1: gistSearchResults.length })}</span>
+          <span>{t('gistView.v1-gists', { v1: visibleGistResults.length })}</span>
           {gistSearchFilters.query && <span>{t('gistView.search-applied')}</span>}
         </div>
 
-        {gistSearchResults.length > 0 ? (
+        {visibleGistResults.length > 0 ? (
           <div className="app-flat-list app-gist-list">
-            {gistSearchResults.map(gist => (
+            {visibleGistResults.map(gist => (
               <GistCard
                 key={gist.id}
                 gist={gist}
@@ -464,7 +635,14 @@ export const GistView: React.FC = () => {
         )}
       </section>
 
-      <GistDetailModal gist={detailGist} isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} />
+      <GistDetailModal
+        gist={detailGist}
+        isOpen={isDetailOpen}
+        onClose={() => setIsDetailOpen(false)}
+        folderOptions={gistFolders.flatOptions}
+        selectedFolderId={detailGist ? (gistFolders.snippetFolderMap[detailGist.id] ?? null) : null}
+        onAssignFolder={gistFolders.assignGistToFolder}
+      />
       <GistEditorModal
         gist={editingGist}
         isOpen={isEditorOpen}

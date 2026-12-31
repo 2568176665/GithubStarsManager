@@ -137,5 +137,25 @@
     "backdrop-light": "淺色背景",
     "backdrop-dark": "深色背景",
     "svg-frame-title": "{{filename}} 的 SVG 安全預覽"
+  },
+  "gistTemplate": {
+    "title": "範本變數（{{count}}）",
+    "copy-rendered": "複製算繪結果",
+    "copied-rendered": "已複製算繪後的範本"
+  },
+  "gistExport": {
+    "export-md": "匯出 MD",
+    "export-json": "匯出 JSON",
+    "exported": "已匯出 Gist",
+    "missing-content-notice": "內容遺失或被截斷，來源：{{url}}"
+  },
+  "gistFolders": {
+    "title": "資料夾",
+    "all": "所有資料夾",
+    "uncategorized": "未分類",
+    "assign-folder": "指定資料夾",
+    "new-folder-placeholder": "新增資料夾…",
+    "add-folder": "新增資料夾",
+    "delete-folder": "刪除資料夾"
   }
 }
