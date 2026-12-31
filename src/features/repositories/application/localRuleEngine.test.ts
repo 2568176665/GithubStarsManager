@@ -166,7 +166,9 @@ describe('localRuleEngine', () => {
         category_locked: true,
         custom_tags: [],
       });
-      const tombstoneRepo = makeRepo(3, { star_status: 'missing_remote' });
+      const tombstoneRepo = makeRepo(3, {
+        star_status: 'missing_remote',
+      } as Partial<Repository>);
 
       const rule = makeRule('r1', {
         actions: {
@@ -219,7 +221,8 @@ describe('localRuleEngine', () => {
         actionExecutors: {
           addNote: {
             id: 'addNote',
-            apply: (_r, _actions, patch) => ({ ...patch, custom_notes: 'Tagged by plugin' }),
+            apply: (_r, _actions, patch) =>
+              ({ ...patch, custom_notes: 'Tagged by plugin' }) as Partial<Repository>,
           },
         },
       };
@@ -232,7 +235,9 @@ describe('localRuleEngine', () => {
       expect(summary.changedCount).toBe(1);
 
       const plan = buildLocalRuleCommitPlan(summary.diffs, [repo], [rule], extensions);
-      expect(plan.patches[0].patch.custom_notes).toBe('Tagged by plugin');
+      expect(
+        (plan.patches[0].patch as Partial<Repository> & { custom_notes?: string }).custom_notes,
+      ).toBe('Tagged by plugin');
     });
   });
 });

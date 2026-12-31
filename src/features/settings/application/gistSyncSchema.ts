@@ -12,6 +12,18 @@ import type {
 } from '../../../types';
 import { isAppLanguage } from '../../../i18n/languages';
 
+type SyncRepository = Repository & {
+  custom_notes?: string;
+  custom_alias?: string;
+  adoption_status?: AdoptionStatus;
+  adoption_updated_at?: string;
+  starred_version?: string | null;
+  adoption_note_version?: string | null;
+  star_status?: 'active' | 'missing_remote' | 'local_archived_unstarred';
+  tombstoned_at?: string;
+  tombstone_reason?: 'remote_missing' | 'manual_unstar';
+};
+
 export const GIST_SYNC_SCHEMA_VERSION = '1.0';
 export const GIST_SYNC_DESCRIPTION_PREFIX = '[GitHub Stars Manager · Sync]';
 export const GIST_SYNC_MANIFEST_DESCRIPTION = `${GIST_SYNC_DESCRIPTION_PREFIX} 00-Manifest`;
@@ -81,7 +93,6 @@ export interface GistSyncSettingsPayload {
   searchFilters: AppState['searchFilters'];
   aiConfigs: AIConfig[];
   activeAIConfig: string | null;
-  aiCacheSettings: AppState['aiCacheSettings'];
   webdavConfigs: WebDAVConfig[];
   activeWebDAVConfig: string | null;
   proxyConfig: ProxyConfig;
@@ -89,11 +100,8 @@ export interface GistSyncSettingsPayload {
   routeMode: AppState['routeMode'];
   backendApiSecret: string | null;
   themeMode: AppState['themeMode'];
-  themePresetLight: AppState['themePresetLight'];
-  themePresetDark: AppState['themePresetDark'];
   language: AppState['language'];
   headerMenuConfig: AppState['headerMenuConfig'];
-  pluginCustomIcons: AppState['pluginCustomIcons'];
   isSidebarCollapsed: boolean;
   releaseViewMode: AppState['releaseViewMode'];
   releaseSelectedFilters: string[];
@@ -275,7 +283,6 @@ export function extractSettingsModulePayload(
       apiKey: maskSecret(config.apiKey, includeKeys),
     })),
     activeAIConfig: state.activeAIConfig,
-    aiCacheSettings: state.aiCacheSettings,
     webdavConfigs: state.webdavConfigs.map((config) => ({
       ...config,
       password: maskSecret(config.password, includeKeys),
@@ -296,11 +303,8 @@ export function extractSettingsModulePayload(
         : MASKED_SECRET
       : null,
     themeMode: state.themeMode,
-    themePresetLight: state.themePresetLight,
-    themePresetDark: state.themePresetDark,
     language: state.language,
     headerMenuConfig: state.headerMenuConfig,
-    pluginCustomIcons: state.pluginCustomIcons,
     isSidebarCollapsed: state.isSidebarCollapsed,
     releaseViewMode: state.releaseViewMode,
     releaseSelectedFilters: state.releaseSelectedFilters,
@@ -312,7 +316,7 @@ export function extractSettingsModulePayload(
 }
 
 export function extractAnnotationsModulePayload(
-  repositories: readonly Repository[],
+  repositories: readonly SyncRepository[],
   nowIso: string = new Date().toISOString(),
 ): GistSyncAnnotationsPayload {
   const items: RepoAnnotationRecord[] = [];
@@ -1050,10 +1054,8 @@ export function validateModulePayload<K extends GistSyncModuleKey>(
       !isRecord(raw.releaseSourceSettings) ||
       !isRecord(raw.defaultCategoryOverrides) ||
       !isRecord(raw.searchFilters) ||
-      !isRecord(raw.aiCacheSettings) ||
       !isRecord(raw.proxyConfig) ||
       !isRecord(raw.rpcDownloadConfig) ||
-      !isRecord(raw.pluginCustomIcons) ||
       typeof raw.includeKeysInBackup !== 'boolean'
     ) {
       return null;
@@ -1138,8 +1140,8 @@ function createPlaceholderRepository(id: number, fullName: string): Repository {
   };
 }
 
-function applyAnnotationToRepo(repo: Repository, item: RepoAnnotationRecord): Repository {
-  const next: Repository = { ...repo };
+function applyAnnotationToRepo(repo: SyncRepository, item: RepoAnnotationRecord): SyncRepository {
+  const next: SyncRepository = { ...repo };
   delete next.custom_category;
   delete next.custom_notes;
   delete next.custom_alias;
@@ -1280,11 +1282,6 @@ export function buildGistSyncRestorePatch(
     patch.activeAIConfig = desiredActiveAiId;
   }
 
-  patch.aiCacheSettings = {
-    ...currentState.aiCacheSettings,
-    ...settings.aiCacheSettings,
-  };
-
   // WebDAV Configs
   if (Array.isArray(settings.webdavConfigs)) {
     const currentWebdavMap = new Map(currentState.webdavConfigs.map((c) => [c.id, c]));
@@ -1366,20 +1363,11 @@ export function buildGistSyncRestorePatch(
   ) {
     patch.themeMode = settings.themeMode;
   }
-  if (typeof settings.themePresetLight === 'string') {
-    patch.themePresetLight = settings.themePresetLight;
-  }
-  if (typeof settings.themePresetDark === 'string') {
-    patch.themePresetDark = settings.themePresetDark;
-  }
   if (isAppLanguage(settings.language)) {
     patch.language = settings.language;
   }
   if (Array.isArray(settings.headerMenuConfig)) {
     patch.headerMenuConfig = settings.headerMenuConfig;
-  }
-  if (isRecord(settings.pluginCustomIcons)) {
-    patch.pluginCustomIcons = settings.pluginCustomIcons;
   }
   if (typeof settings.isSidebarCollapsed === 'boolean') {
     patch.isSidebarCollapsed = settings.isSidebarCollapsed;

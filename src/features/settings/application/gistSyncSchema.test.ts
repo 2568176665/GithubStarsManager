@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { AppState, Repository } from '../../../types';
+import type { AdoptionStatus, AppState, Repository } from '../../../types';
+
+type SyncRepository = Repository & {
+  custom_notes?: string;
+  custom_alias?: string;
+  adoption_status?: AdoptionStatus;
+  adoption_updated_at?: string;
+  starred_version?: string | null;
+  adoption_note_version?: string | null;
+  star_status?: 'active' | 'missing_remote' | 'local_archived_unstarred';
+  tombstoned_at?: string;
+  tombstone_reason?: 'remote_missing' | 'manual_unstar';
+};
 import {
   buildGistSyncBundle,
   buildGistSyncRestorePatch,
@@ -18,7 +30,7 @@ import {
   validateModulePayload,
 } from './gistSyncSchema';
 
-function makeRepo(overrides: Partial<Repository> = {}): Repository {
+function makeRepo(overrides: Partial<SyncRepository> = {}): SyncRepository {
   return {
     id: 101,
     name: 'awesome-repo',
@@ -70,10 +82,6 @@ function makeTestState(overrides: Partial<AppState> = {}): AppState {
     readReleases: new Set<number>(),
     aiConfigs: [],
     activeAIConfig: null,
-    aiCacheSettings: {
-      enabled: true,
-      maxAgeDays: 30,
-    },
     webdavConfigs: [],
     activeWebDAVConfig: null,
     proxyConfig: {
@@ -93,11 +101,8 @@ function makeTestState(overrides: Partial<AppState> = {}): AppState {
     routeMode: 'auto',
     backendApiSecret: null,
     themeMode: 'system',
-    themePresetLight: 'default',
-    themePresetDark: 'default',
     language: 'en',
     headerMenuConfig: [],
-    pluginCustomIcons: {},
     isSidebarCollapsed: false,
     releaseViewMode: 'timeline',
     releaseSelectedFilters: [],
@@ -353,14 +358,14 @@ describe('gistSyncSchema', () => {
     expect(patch.customCategories).toHaveLength(1);
     expect(Array.from(patch.releaseSubscriptions ?? [])).toEqual([1, 2]);
 
-    const restoredExisting = patch.repositories?.find((r) => r.id === 1);
+    const restoredExisting = patch.repositories?.find((r) => r.id === 1) as SyncRepository | undefined;
     expect(restoredExisting?.stargazers_count).toBe(9999);
     expect(restoredExisting?.description).toBe('Keep this native description');
     expect(restoredExisting?.custom_category).toBe('ai');
     expect(restoredExisting?.custom_notes).toBe('Synced note');
     expect(restoredExisting?.ai_summary).toBe('Synced AI summary');
 
-    const restoredPlaceholder = patch.repositories?.find((r) => r.id === 2);
+    const restoredPlaceholder = patch.repositories?.find((r) => r.id === 2) as SyncRepository | undefined;
     expect(restoredPlaceholder).toBeDefined();
     expect(restoredPlaceholder?.full_name).toBe('octocat/not-synced-yet');
     expect(restoredPlaceholder?.custom_category).toBe('devtools');
@@ -384,7 +389,7 @@ describe('gistSyncSchema', () => {
     const emptyBundle = buildGistSyncBundle(makeTestState(), '2026-12-29T00:00:00Z');
 
     const patch = buildGistSyncRestorePatch(currentState, emptyBundle);
-    const restored = patch.repositories?.find((repo) => repo.id === 1);
+    const restored = patch.repositories?.find((repo) => repo.id === 1) as SyncRepository | undefined;
 
     expect(restored?.custom_notes).toBeUndefined();
     expect(restored?.custom_tags).toBeUndefined();

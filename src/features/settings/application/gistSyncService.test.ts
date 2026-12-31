@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AppState, Gist, Repository } from '../../../types';
+
+type SyncRepository = Repository & {
+  custom_notes?: string;
+};
 import {
   GIST_SYNC_MANIFEST_DESCRIPTION,
   GIST_SYNC_MANIFEST_FILE,
@@ -105,7 +109,7 @@ function createInMemoryGistClient(ownerLogin = 'AmintaCCCP') {
   return { client, store };
 }
 
-function makeRepo(id: number, overrides: Partial<Repository> = {}): Repository {
+function makeRepo(id: number, overrides: Partial<SyncRepository> = {}): SyncRepository {
   return {
     id,
     name: `repo-${id}`,
@@ -156,10 +160,6 @@ function makeState(overrides: Partial<AppState> = {}): AppState {
     readReleases: new Set<number>(),
     aiConfigs: [],
     activeAIConfig: null,
-    aiCacheSettings: {
-      enabled: true,
-      maxAgeDays: 30,
-    },
     webdavConfigs: [],
     activeWebDAVConfig: null,
     proxyConfig: {
@@ -179,11 +179,8 @@ function makeState(overrides: Partial<AppState> = {}): AppState {
     routeMode: 'auto',
     backendApiSecret: null,
     themeMode: 'system',
-    themePresetLight: 'default',
-    themePresetDark: 'default',
     language: 'en',
     headerMenuConfig: [],
-    pluginCustomIcons: {},
     isSidebarCollapsed: false,
     releaseViewMode: 'timeline',
     releaseSelectedFilters: [],

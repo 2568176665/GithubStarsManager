@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Gist, GistFolder } from '../types';
+import type { GistFolder } from '../types';
 import {
   buildFolderTree,
   computeFolderSnippetCounts,
@@ -13,6 +13,7 @@ import {
   removeFolderAndReassign,
   sanitizeFolders,
   wouldCreateFolderCycle,
+  type GistWithFolder,
 } from './gistFolderUtils';
 
 const makeFolder = (
@@ -29,7 +30,7 @@ const makeFolder = (
   updatedAt: '2026-01-01T00:00:00.000Z',
 });
 
-const makeGist = (id: string, folderId?: string | null): Gist => ({
+const makeGist = (id: string, folderId?: string | null): GistWithFolder => ({
   id,
   description: `Snippet ${id}`,
   public: false,

@@ -83,7 +83,6 @@ export function buildWorkspaceBackupPayload(
       apiKey: maskSecret(config.apiKey, includeKeys),
     })),
     activeAIConfig: state.activeAIConfig,
-    aiCacheSettings: state.aiCacheSettings,
     webdavConfigs: state.webdavConfigs.map((config) => ({
       ...config,
       password: maskSecret(config.password, includeKeys),
@@ -106,11 +105,8 @@ export function buildWorkspaceBackupPayload(
 
     // UI & workspace preferences
     themeMode: state.themeMode,
-    themePresetLight: state.themePresetLight,
-    themePresetDark: state.themePresetDark,
     language: state.language,
     headerMenuConfig: state.headerMenuConfig,
-    pluginCustomIcons: state.pluginCustomIcons,
     isSidebarCollapsed: state.isSidebarCollapsed,
     releaseViewMode: state.releaseViewMode,
     releaseSelectedFilters: state.releaseSelectedFilters,
@@ -146,10 +142,8 @@ export function parseWorkspaceBackupSummary(raw: unknown): WorkspaceBackupSummar
   const hasUiPreferences =
     raw.theme !== undefined ||
     raw.themeMode !== undefined ||
-    raw.themePreset !== undefined ||
     raw.language !== undefined ||
-    raw.headerMenuConfig !== undefined ||
-    raw.pluginCustomIcons !== undefined;
+    raw.headerMenuConfig !== undefined;
 
   const hasReleaseState =
     Array.isArray(raw.releaseSubscriptions) ||
@@ -292,13 +286,6 @@ export function buildAtomicRestorePatch(
     patch.activeAIConfig = desiredActiveAiId;
   }
 
-  if (isRecord(backupData.aiCacheSettings)) {
-    patch.aiCacheSettings = {
-      ...currentState.aiCacheSettings,
-      ...(backupData.aiCacheSettings as Partial<AppState['aiCacheSettings']>),
-    };
-  }
-
   // 6. WebDAV Configs & activeWebDAVConfig (preserving current active connection by default)
   if (Array.isArray(backupData.webdavConfigs)) {
     const currentWebdavMap = new Map(
@@ -409,20 +396,11 @@ export function buildAtomicRestorePatch(
   ) {
     patch.themeMode = backupData.themeMode;
   }
-  if (typeof backupData.themePresetLight === 'string') {
-    patch.themePresetLight = backupData.themePresetLight as AppState['themePresetLight'];
-  }
-  if (typeof backupData.themePresetDark === 'string') {
-    patch.themePresetDark = backupData.themePresetDark as AppState['themePresetDark'];
-  }
   if (typeof backupData.language === 'string') {
     patch.language = backupData.language as AppState['language'];
   }
   if (Array.isArray(backupData.headerMenuConfig)) {
     patch.headerMenuConfig = backupData.headerMenuConfig as AppState['headerMenuConfig'];
-  }
-  if (isRecord(backupData.pluginCustomIcons)) {
-    patch.pluginCustomIcons = backupData.pluginCustomIcons as AppState['pluginCustomIcons'];
   }
   if (typeof backupData.isSidebarCollapsed === 'boolean') {
     patch.isSidebarCollapsed = backupData.isSidebarCollapsed;

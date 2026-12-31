@@ -228,8 +228,13 @@ export const flattenFolderTreeOptions = (
   return options;
 };
 
+export type GistWithFolder = Gist & {
+  folderId?: string | null;
+  storageScope?: 'github' | 'local';
+};
+
 export const computeFolderSnippetCounts = (
-  gists: readonly Gist[],
+  gists: readonly GistWithFolder[],
   folders: readonly GistFolder[],
   snippetFolderMap: Record<string, string>,
 ): GistFolderCounts => {

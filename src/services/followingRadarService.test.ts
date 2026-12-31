@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitHubFollowingUser, GitHubStarredWithTimestamp, Repository } from '../types';
-import type { GitHubApiService } from './githubApi';
+import type { FollowingRadarApiClient } from './followingRadarService';
 import {
   buildFollowingRadarRepos,
   createEmptyFollowingRadarCache,
@@ -166,10 +166,10 @@ describe('followingRadarService', () => {
       },
     });
 
-    const mockApi = {
+    const mockApi: FollowingRadarApiClient = {
       getUserFollowing,
       getUserStarredWithTimestamps,
-    } as unknown as GitHubApiService;
+    };
 
     // First sync with tight budget of 2 (1 for following + 1 for first user)
     const first = await syncFollowingRadarChannel(mockApi, {
@@ -238,10 +238,10 @@ describe('followingRadarService', () => {
       });
     });
 
-    const mockApi = {
+    const mockApi: FollowingRadarApiClient = {
       getUserFollowing: vi.fn().mockResolvedValue(followingUsers),
       getUserStarredWithTimestamps,
-    } as unknown as GitHubApiService;
+    };
 
     const syncPromise = syncFollowingRadarChannel(mockApi, {
       windowDays: 30,

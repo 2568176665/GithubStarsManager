@@ -490,6 +490,5 @@ export function toLocalStarredRepository(
     default_branch: summary.default_branch,
     license: summary.license ?? null,
     open_issues_count: summary.open_issues_count,
-    star_status: 'active',
   };
 }

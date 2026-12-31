@@ -205,9 +205,14 @@ export function evaluateLocalRulesDryRun(
   let subscribeCount = 0;
 
   for (const repo of repositories) {
+    const starStatus = (
+      repo as Repository & {
+        star_status?: 'active' | 'missing_remote' | 'local_archived_unstarred';
+      }
+    ).star_status;
     if (
       skipTombstones &&
-      (repo.star_status === 'missing_remote' || repo.star_status === 'local_archived_unstarred')
+      (starStatus === 'missing_remote' || starStatus === 'local_archived_unstarred')
     ) {
       continue;
     }

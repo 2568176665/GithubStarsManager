@@ -84,6 +84,16 @@ export interface Repository {
   license?: string | null;
 }
 
+export type AdoptionStatus = 'inbox' | 'evaluating' | 'in_use' | 'reference' | 'deprecated';
+
+export const ADOPTION_STATUSES: readonly AdoptionStatus[] = [
+  'inbox',
+  'evaluating',
+  'in_use',
+  'reference',
+  'deprecated',
+];
+
 export interface ReleaseAsset {
   id: number;
   name: string;
@@ -93,6 +103,7 @@ export interface ReleaseAsset {
   content_type: string;
   created_at: string;
   updated_at: string;
+  digest?: string | null;
 }
 
 export interface Release {
@@ -206,6 +217,7 @@ export type ForkSyncStatus =
   | 'ahead'
   | 'identical'
   | 'detached'
+  | 'upstream_missing'
   | 'check_failed'
   | 'unchecked';
 
@@ -256,6 +268,7 @@ export interface ForkSyncCheckResult {
   compareUrl?: string;
   parentFullName?: string;
   parentHtmlUrl?: string;
+  parentDefaultBranch?: string;
   parentArchived?: boolean;
   riskSignals: ForkSyncRiskSignals;
   diffPreview?: ForkSyncDiffPreview;
@@ -339,6 +352,15 @@ export interface GistFile {
   size: number;
   truncated?: boolean;
   content?: string;
+}
+
+export interface GistFolder {
+  id: string;
+  name: string;
+  parentId: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Gist {
@@ -488,6 +510,32 @@ export interface WebDAVConfig {
   /** 部分服务（如 CSTCloud 数据胶囊）按 User-Agent 校验客户端，空值保持默认行为 */
   customUserAgent?: string;
   passwordStatus?: SecretStatus;
+}
+
+export type GistSyncModuleKey = 'settings' | 'annotations' | 'aiAnalysis';
+
+export interface GistSyncModuleMeta {
+  gistId: string | null;
+  hash: string | null;
+  updatedAt: string | null;
+  lastSyncedAt: string | null;
+  fileNames: string[];
+  encrypted: boolean;
+  compressed: boolean;
+  itemCount: number;
+}
+
+/**
+ * Secret Gist 多模块零配置云端同步持久化元数据（不含明文加密口令）。
+ */
+export interface GistSyncConfig {
+  manifestGistId: string | null;
+  ownerLogin: string | null;
+  requiresInitialPull: boolean;
+  encryptionEnabled: boolean;
+  lastSyncedAt: string | null;
+  lastManifestUpdatedAt: string | null;
+  modules: Record<GistSyncModuleKey, GistSyncModuleMeta>;
 }
 
 export type ProxyType = 'http' | 'socks5';
@@ -872,6 +920,81 @@ export type SortOrder = 'Descending' | 'Ascending';
 export type DiscoveryChannelId = 'trending' | 'hot-release' | 'most-popular' | 'topic' | 'x-tweet' | 'telegram' | 'weekly' | 'search' | 'code-search' | `external:${string}`;
 
 export type DiscoveryChannelIcon = 'trending' | 'rocket' | 'star' | 'tag' | 'tweet' | 'telegram' | 'weekly' | 'search';
+
+export type FollowingRadarWindowDays = 30 | 60 | 90;
+
+/** 关注雷达排序方式 */
+export type FollowingRadarSortBy = 'resonance' | 'recent';
+
+/** 关注雷达中 Star 了某仓库的关注者记录 */
+export interface FollowingRadarStargazer {
+  login: string;
+  avatar_url: string;
+  html_url?: string;
+  starred_at: string;
+}
+
+/** 仅 following-radar 频道：聚合的关注者星标共鸣信息 */
+export interface FollowingRadarMeta {
+  stargazers: FollowingRadarStargazer[];
+  resonanceCount: number;
+  latestStarredAt: string;
+}
+
+export type GitHubNotificationReason =
+  | 'assign'
+  | 'author'
+  | 'comment'
+  | 'ci_activity'
+  | 'invitation'
+  | 'manual'
+  | 'mention'
+  | 'review_requested'
+  | 'security_alert'
+  | 'security_advisory_credit'
+  | 'state_change'
+  | 'subscribed'
+  | 'team_mention'
+  | (string & {});
+
+export interface GitHubNotificationThread {
+  id: string;
+  unread: boolean;
+  reason: GitHubNotificationReason;
+  updated_at: string;
+  last_read_at: string | null;
+  url: string;
+  subscription_url?: string;
+  subject: {
+    title: string;
+    url: string | null;
+    latest_comment_url: string | null;
+    type: string;
+  };
+  repository: {
+    id: number;
+    name: string;
+    full_name: string;
+    html_url: string;
+    private?: boolean;
+    owner?: {
+      login: string;
+      avatar_url: string;
+    };
+  };
+}
+
+export interface GitHubFollowingUser {
+  id: number;
+  login: string;
+  avatar_url: string;
+  html_url: string;
+}
+
+export interface GitHubStarredWithTimestamp {
+  starred_at: string;
+  repo: Repository;
+}
 
 /** 阮一峰周刊频道：来源 issue 的引用信息（周刊收录 = labels 含 'weekly'） */
 export interface WeeklyIssueRef {

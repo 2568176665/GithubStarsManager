@@ -1,6 +1,7 @@
 import type {
   DiscoveryChannelId,
   DiscoveryRepo,
+  FollowingRadarMeta,
   FollowingRadarSortBy,
   FollowingRadarStargazer,
   FollowingRadarWindowDays,
@@ -9,13 +10,40 @@ import type {
   PaginatedDiscoveryRepositories,
   Repository,
 } from '../types';
-import type { GitHubApiService } from './githubApi';
+import { logger } from './logger';
+
 const ACTIVE_PROFILE_ID = 'default';
 const scopedKey = (base: string, profileId: string = ACTIVE_PROFILE_ID): string =>
   profileId === 'default' ? base : `${profileId}:${base}`;
-import { logger } from './logger';
 
-const FOLLOWING_RADAR_CHANNEL: DiscoveryChannelId = 'following-radar';
+export type FollowingRadarDiscoveryRepo = DiscoveryRepo & {
+  followingRadar?: FollowingRadarMeta;
+};
+
+export interface FollowingRadarApiClient {
+  getUserFollowing: (options?: {
+    perPage?: number;
+    maxPages?: number;
+    signal?: AbortSignal;
+  }) => Promise<GitHubFollowingUser[]>;
+  getUserStarredWithTimestamps: (
+    login: string,
+    options?: {
+      page?: number;
+      perPage?: number;
+      signal?: AbortSignal;
+    },
+  ) => Promise<{
+    items: GitHubStarredWithTimestamp[];
+    headers: {
+      link: string | null;
+      rateLimitRemaining: number | null;
+      retryAfterSeconds: number | null;
+    };
+  }>;
+}
+
+const FOLLOWING_RADAR_CHANNEL = 'following-radar' as unknown as DiscoveryChannelId;
 const STORAGE_BASE_KEY = 'gsm:following-radar-cache';
 const CACHE_VERSION = 1;
 const MAX_WINDOW_DAYS = 90;
@@ -188,7 +216,7 @@ export function buildFollowingRadarRepos(
     sortBy: FollowingRadarSortBy;
     nowMs?: number;
   },
-): DiscoveryRepo[] {
+): FollowingRadarDiscoveryRepo[] {
   const nowMs = options.nowMs ?? Date.now();
   const cutoffMs = nowMs - options.windowDays * MS_PER_DAY;
   const activeLogins = new Set(cache.following.map((u) => u.login.toLowerCase()));
@@ -294,9 +322,9 @@ export function buildFollowingRadarRepos(
  * 3. 若主 API 剩余配额低于安全阈值，提前停止本轮增量拉取并返回已缓存数据。
  */
 export async function syncFollowingRadarChannel(
-  api: GitHubApiService,
+  api: FollowingRadarApiClient,
   options: FollowingRadarSyncOptions,
-): Promise<FollowingRadarSyncResult> {
+): Promise<Omit<FollowingRadarSyncResult, 'repos'> & { repos: FollowingRadarDiscoveryRepo[] }> {
   const profileId = options.profileId ?? ACTIVE_PROFILE_ID;
   const nowMs = options.nowMs ?? Date.now();
   const page = Math.max(1, options.page ?? 1);
